@@ -1,0 +1,975 @@
+{
+ "key": "tech_landscape",
+ "diagrams": [
+  {
+   "q": "How do you choose between Flutter, Compose Multiplatform, React Native and fully native?",
+   "kind": "tree",
+   "root": {
+    "label": "Mobile UI choice",
+    "note": "Team skills first",
+    "icon": "phone"
+   },
+   "nodes": [
+    {
+     "label": "Flutter",
+     "note": "Own renderer, Dart, identical UI",
+     "icon": "paint"
+    },
+    {
+     "label": "Compose Multiplatform",
+     "note": "Kotlin UI + logic, Android-first teams",
+     "icon": "code"
+    },
+    {
+     "label": "React Native",
+     "note": "Native views, React/TypeScript teams",
+     "icon": "widget"
+    },
+    {
+     "label": "Fully native",
+     "note": "Best fidelity, two codebases",
+     "icon": "star"
+    }
+   ],
+   "caption": "Pick by skills, fidelity needs and how much code you share."
+  },
+  {
+   "q": "Where do scale-to-zero container platforms like Cloud Run fit?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Functions",
+     "note": "Per-call code, most constraints",
+     "icon": "bolt"
+    },
+    {
+     "label": "Scale-to-zero containers",
+     "note": "Any image, request-driven",
+     "icon": "box"
+    },
+    {
+     "label": "Managed Kubernetes",
+     "note": "Full control, you operate it",
+     "icon": "gear"
+    },
+    {
+     "label": "Virtual machines",
+     "note": "Everything is yours",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "A container you can move later, with function-like ops."
+  },
+  {
+   "q": "What are edge functions and when do they help?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User request",
+     "note": "From anywhere",
+     "icon": "user"
+    },
+    {
+     "label": "Nearest PoP",
+     "note": "Edge function in an isolate",
+     "icon": "bolt"
+    },
+    {
+     "label": "Decide fast",
+     "note": "Auth, redirect, A/B, cache",
+     "icon": "filter"
+    },
+    {
+     "label": "Origin region",
+     "note": "Only when real work is needed",
+     "icon": "cloud"
+    }
+   ],
+   "edges": [
+    "routed to",
+    "runs",
+    "if needed"
+   ],
+   "caption": "Do light decisions at the edge, heavy work near the data."
+  },
+  {
+   "q": "Why is Postgres often the default database choice today?",
+   "kind": "hub",
+   "root": {
+    "label": "Postgres",
+    "note": "One ACID store, many workloads",
+    "icon": "db"
+   },
+   "nodes": [
+    {
+     "label": "Relational + SQL",
+     "note": "Joins, constraints, transactions",
+     "icon": "data"
+    },
+    {
+     "label": "JSONB",
+     "note": "Documents with indexes",
+     "icon": "doc"
+    },
+    {
+     "label": "Full-text search",
+     "note": "tsvector + GIN index",
+     "icon": "search"
+    },
+    {
+     "label": "PostGIS",
+     "note": "Geospatial queries",
+     "icon": "route"
+    },
+    {
+     "label": "pgvector",
+     "note": "Embeddings next to rows",
+     "icon": "brain"
+    },
+    {
+     "label": "SKIP LOCKED",
+     "note": "Simple job queue",
+     "icon": "queue"
+    }
+   ],
+   "caption": "Split out a workload only when it measurably outgrows Postgres."
+  },
+  {
+   "q": "What does local-first software mean?",
+   "kind": "compare",
+   "left": {
+    "title": "Cloud-first",
+    "icon": "cloud",
+    "points": [
+     "Server is the truth",
+     "Spinner on every write",
+     "Offline is an edge case",
+     "Easy central rules"
+    ]
+   },
+   "right": {
+    "title": "Local-first",
+    "icon": "phone",
+    "points": [
+     "Device copy is primary",
+     "Instant reads and writes",
+     "Offline by default",
+     "Sync merges changes"
+    ]
+   },
+   "verdict": "Local-first wins on speed and offline; you pay in sync and migration complexity."
+  },
+  {
+   "q": "GraphQL vs REST vs gRPC vs tRPC: when does each fit?",
+   "kind": "tree",
+   "root": {
+    "label": "API style",
+    "note": "Match it to the consumers",
+    "icon": "api"
+   },
+   "nodes": [
+    {
+     "label": "REST",
+     "note": "Public APIs, HTTP caching",
+     "icon": "network"
+    },
+    {
+     "label": "GraphQL",
+     "note": "Many clients, flexible fields",
+     "icon": "filter"
+    },
+    {
+     "label": "gRPC",
+     "note": "Typed service-to-service, streams",
+     "icon": "stream"
+    },
+    {
+     "label": "tRPC",
+     "note": "TypeScript on both ends only",
+     "icon": "link"
+    }
+   ],
+   "caption": "Consumers and languages decide, not fashion."
+  },
+  {
+   "q": "What are passkeys and why are they replacing passwords?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Server sends challenge",
+     "note": "Random, single use",
+     "icon": "send"
+    },
+    {
+     "label": "User unlocks device",
+     "note": "Face, fingerprint or PIN",
+     "icon": "touch"
+    },
+    {
+     "label": "Private key signs",
+     "note": "Bound to the site's origin",
+     "icon": "key"
+    },
+    {
+     "label": "Server verifies",
+     "note": "Using the stored public key",
+     "icon": "check"
+    }
+   ],
+   "caption": "No shared secret to phish or leak."
+  },
+  {
+   "q": "What is eBPF and why does it matter for observability and networking?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "eBPF program",
+     "note": "Small, sandboxed code",
+     "icon": "code"
+    },
+    {
+     "label": "Kernel verifier",
+     "note": "Proves it is safe to run",
+     "icon": "shield"
+    },
+    {
+     "label": "Attach to hooks",
+     "note": "Syscalls, packets, functions",
+     "icon": "plug"
+    },
+    {
+     "label": "Maps to user space",
+     "note": "Metrics, traces, decisions",
+     "icon": "chart"
+    }
+   ],
+   "edges": [
+    "loaded",
+    "approved",
+    "emits"
+   ],
+   "caption": "Kernel-level visibility without changing the app."
+  },
+  {
+   "q": "What is GitOps?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Commit desired state",
+     "note": "Reviewed pull request",
+     "icon": "merge"
+    },
+    {
+     "label": "Agent pulls",
+     "note": "Argo CD or Flux",
+     "icon": "refresh"
+    },
+    {
+     "label": "Diff against live",
+     "note": "Detect drift",
+     "icon": "search"
+    },
+    {
+     "label": "Apply changes",
+     "note": "Cluster matches Git",
+     "icon": "check"
+    }
+   ],
+   "caption": "Git is the source of truth; the cluster converges to it."
+  },
+  {
+   "q": "What is a monorepo and what does it need to work well?",
+   "kind": "hub",
+   "root": {
+    "label": "Monorepo",
+    "note": "Many projects, one repo",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "Atomic changes",
+     "note": "API and callers in one PR",
+     "icon": "merge"
+    },
+    {
+     "label": "Graph-aware builds",
+     "note": "Test only what changed",
+     "icon": "tree"
+    },
+    {
+     "label": "CODEOWNERS",
+     "note": "Clear review ownership",
+     "icon": "users"
+    },
+    {
+     "label": "Shared tooling",
+     "note": "One lint, one CI setup",
+     "icon": "tool"
+    }
+   ],
+   "caption": "The repo layout is easy; the build tooling is the real work."
+  },
+  {
+   "q": "Where do AI coding assistants fit in a senior engineer's workflow?",
+   "kind": "compare",
+   "left": {
+    "title": "Delegate",
+    "icon": "robot",
+    "points": [
+     "Boilerplate and tests",
+     "Migrations and refactors",
+     "Exploring unknown code"
+    ]
+   },
+   "right": {
+    "title": "Keep human-led",
+    "icon": "user",
+    "points": [
+     "Domain rules",
+     "Security decisions",
+     "Novel design",
+     "Final review"
+    ]
+   },
+   "verdict": "Let it draft; you own the framing and the review."
+  },
+  {
+   "q": "What is WebAssembly outside the browser, and what does WASI add?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Your code",
+     "note": "Rust, C, Go, ...",
+     "icon": "code"
+    },
+    {
+     "label": "Wasm module",
+     "note": "Portable sandboxed bytecode",
+     "icon": "box"
+    },
+    {
+     "label": "WASI",
+     "note": "Granted files, clocks, sockets",
+     "icon": "key"
+    },
+    {
+     "label": "Runtime",
+     "note": "Wasmtime, WasmEdge, edge host",
+     "icon": "gear"
+    },
+    {
+     "label": "Host OS",
+     "note": "Any CPU architecture",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "Capabilities are granted, never ambient."
+  },
+  {
+   "q": "What is a CRDT and what problem does it solve?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Device A",
+     "icon": "phone",
+     "steps": [
+      "Offline: add 'milk'",
+      "Sync operations",
+      "List: milk, eggs"
+     ]
+    },
+    {
+     "title": "Device B",
+     "icon": "phone",
+     "steps": [
+      "Offline: add 'eggs'",
+      "Sync operations",
+      "List: milk, eggs"
+     ]
+    }
+   ],
+   "caption": "Merge order doesn't matter: every replica converges."
+  },
+  {
+   "q": "Dedicated vector database vs pgvector: how do you choose?",
+   "kind": "compare",
+   "left": {
+    "title": "pgvector",
+    "icon": "db",
+    "points": [
+     "Vectors beside your rows",
+     "SQL filters and joins",
+     "One backup, one system"
+    ]
+   },
+   "right": {
+    "title": "Vector database",
+    "icon": "search",
+    "points": [
+     "Huge collections",
+     "High query rates",
+     "Managed scaling",
+     "Another system to sync"
+    ]
+   },
+   "verdict": "Default to pgvector; move when measurements say so."
+  },
+  {
+   "q": "When is SQLite a good production database on a server?",
+   "kind": "compare",
+   "left": {
+    "title": "Good fit",
+    "icon": "check",
+    "points": [
+     "Read-heavy workloads",
+     "Single-node services",
+     "Database per tenant",
+     "Edge deployments"
+    ]
+   },
+   "right": {
+    "title": "Poor fit",
+    "icon": "warning",
+    "points": [
+     "Many servers writing",
+     "Heavy write contention",
+     "Shared network access"
+    ]
+   },
+   "verdict": "One writer at a time is the rule to design around."
+  },
+  {
+   "q": "How do Litestream-style and libSQL-style replication extend SQLite?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Litestream",
+     "icon": "save",
+     "steps": [
+      "App writes SQLite",
+      "WAL streamed to S3",
+      "Restore to any point"
+     ]
+    },
+    {
+     "title": "libSQL",
+     "icon": "network",
+     "steps": [
+      "Writes go to primary",
+      "Replicas near users",
+      "Local reads, fast"
+     ]
+    }
+   ],
+   "caption": "Backup vs read replicas; neither gives multi-writer."
+  },
+  {
+   "q": "HTMX and server-rendered HTML vs a SPA: what's the trade-off?",
+   "kind": "compare",
+   "left": {
+    "title": "HTMX / server HTML",
+    "icon": "doc",
+    "points": [
+     "Server owns state",
+     "Little JavaScript",
+     "No separate JSON API"
+    ]
+   },
+   "right": {
+    "title": "SPA",
+    "icon": "screen",
+    "points": [
+     "Rich client state",
+     "Offline-capable",
+     "Build pipeline + API",
+     "Validation in two places"
+    ]
+   },
+   "verdict": "CRUD and dashboards: server HTML. App-like interactivity: SPA."
+  },
+  {
+   "q": "What is server-driven UI on mobile and why do companies use it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Server builds screen",
+     "note": "JSON: components + actions",
+     "icon": "api"
+    },
+    {
+     "label": "App parses schema",
+     "note": "Versioned contract",
+     "icon": "doc"
+    },
+    {
+     "label": "Component registry",
+     "note": "type -> native widget",
+     "icon": "puzzle"
+    },
+    {
+     "label": "Native render",
+     "note": "Taps send actions back",
+     "icon": "screen"
+    }
+   ],
+   "caption": "Layouts ship from the server; components ship in the app."
+  },
+  {
+   "q": "Go vs Node vs Python vs Kotlin for a new backend service?",
+   "kind": "tree",
+   "root": {
+    "label": "Backend language",
+    "note": "Team + ecosystem first",
+    "icon": "code"
+   },
+   "nodes": [
+    {
+     "label": "Go",
+     "note": "Static binaries, goroutines, infra",
+     "icon": "speed"
+    },
+    {
+     "label": "Node.js",
+     "note": "Shared with web, npm, I/O loop",
+     "icon": "loop"
+    },
+    {
+     "label": "Python",
+     "note": "Fast to write, data and ML",
+     "icon": "brain"
+    },
+    {
+     "label": "Kotlin",
+     "note": "JVM libraries, coroutines, Android",
+     "icon": "thread"
+    }
+   ],
+   "caption": "Performance rarely decides first; people and libraries do."
+  },
+  {
+   "q": "What is platform engineering and an internal developer platform?",
+   "kind": "hub",
+   "root": {
+    "label": "Internal dev platform",
+    "note": "Self-service golden paths",
+    "icon": "gear"
+   },
+   "nodes": [
+    {
+     "label": "Service templates",
+     "note": "New service in minutes",
+     "icon": "build"
+    },
+    {
+     "label": "CI/CD",
+     "note": "Standard pipelines",
+     "icon": "loop"
+    },
+    {
+     "label": "Environments",
+     "note": "On-demand preview and staging",
+     "icon": "cloud"
+    },
+    {
+     "label": "Observability",
+     "note": "Dashboards by default",
+     "icon": "chart"
+    },
+    {
+     "label": "Catalogue / portal",
+     "note": "Owners, docs, e.g. Backstage",
+     "icon": "search"
+    }
+   ],
+   "caption": "Run it like a product with engineers as customers."
+  },
+  {
+   "q": "Build or buy: when is a feature-flag platform worth it?",
+   "kind": "compare",
+   "left": {
+    "title": "Home-grown flags",
+    "icon": "code",
+    "points": [
+     "Config booleans",
+     "Fine for a few toggles",
+     "Redeploy to change"
+    ]
+   },
+   "right": {
+    "title": "Flag platform",
+    "icon": "gear",
+    "points": [
+     "Targeting + percentages",
+     "Instant remote changes",
+     "Audit log, experiments",
+     "Cost or ops to run"
+    ]
+   },
+   "verdict": "Many teams, targeting or experiments: buy. A few toggles: build."
+  },
+  {
+   "q": "Self-hosted Kafka vs managed streaming: how do you decide?",
+   "kind": "compare",
+   "left": {
+    "title": "Self-hosted Kafka",
+    "icon": "gear",
+    "points": [
+     "Full control and tuning",
+     "You run brokers + upgrades",
+     "Needs dedicated expertise"
+    ]
+   },
+   "right": {
+    "title": "Managed streaming",
+    "icon": "cloud",
+    "points": [
+     "Ops handled for you",
+     "Higher unit cost",
+     "Non-Kafka APIs lock you in"
+    ]
+   },
+   "verdict": "No streaming team? Go managed, ideally Kafka-compatible."
+  },
+  {
+   "q": "Which tools run ML models on-device in a mobile app?",
+   "kind": "tree",
+   "root": {
+    "label": "On-device ML",
+    "note": "Private, offline, no server cost",
+    "icon": "phone"
+   },
+   "nodes": [
+    {
+     "label": "LiteRT",
+     "note": "Formerly TensorFlow Lite",
+     "icon": "cpu"
+    },
+    {
+     "label": "ML Kit",
+     "note": "Ready-made vision and text",
+     "icon": "image"
+    },
+    {
+     "label": "ONNX Runtime Mobile",
+     "note": "Run exported ONNX models",
+     "icon": "box"
+    },
+    {
+     "label": "Core ML",
+     "note": "iOS, via coremltools",
+     "icon": "brain"
+    },
+    {
+     "label": "Vision / NL frameworks",
+     "note": "Apple's built-in APIs",
+     "icon": "eye"
+    }
+   ],
+   "caption": "Quantise models and use hardware delegates to save size and battery."
+  },
+  {
+   "q": "Where does Rust fit, and when is it not worth it?",
+   "kind": "compare",
+   "left": {
+    "title": "Worth it",
+    "icon": "check",
+    "points": [
+     "Hot paths, low latency",
+     "Infra and CLIs",
+     "Wasm and shared native libs",
+     "Memory safety without GC"
+    ]
+   },
+   "right": {
+    "title": "Usually not",
+    "icon": "warning",
+    "points": [
+     "Plain CRUD services",
+     "Team new to it, tight deadline",
+     "Fast iteration matters most"
+    ]
+   },
+   "verdict": "Choose Rust where performance and safety pay for the learning curve."
+  },
+  {
+   "q": "What are the hidden costs of serverless at scale?",
+   "kind": "hub",
+   "root": {
+    "label": "Serverless at scale",
+    "note": "Costs that appear later",
+    "icon": "bolt"
+   },
+   "nodes": [
+    {
+     "label": "Cold starts",
+     "note": "Latency spikes",
+     "icon": "clock"
+    },
+    {
+     "label": "Steady-load pricing",
+     "note": "Can exceed containers",
+     "icon": "money"
+    },
+    {
+     "label": "DB connections",
+     "note": "One per instance; add a pooler",
+     "icon": "db"
+    },
+    {
+     "label": "Debugging",
+     "note": "Tracing and local testing",
+     "icon": "search"
+    },
+    {
+     "label": "Lock-in",
+     "note": "Triggers, IAM, glue code",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Great for spiky load; re-check the maths for steady high traffic."
+  },
+  {
+   "q": "Why are edge functions awkward with a central database?",
+   "kind": "compare",
+   "left": {
+    "title": "Edge + far database",
+    "icon": "warning",
+    "points": [
+     "Short hop to user",
+     "Many long hops to DB",
+     "Slower overall"
+    ]
+   },
+   "right": {
+    "title": "Compute near data",
+    "icon": "check",
+    "points": [
+     "One long hop to user",
+     "Short hops to DB",
+     "Edge does cache/auth only"
+    ]
+   },
+   "verdict": "Count round trips: put chatty code next to its data."
+  },
+  {
+   "q": "What are the practical limits of CRDTs?",
+   "kind": "tree",
+   "root": {
+    "label": "CRDT limits",
+    "note": "Converges is not correct",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Business invariants",
+     "note": "Merge can overbook a slot",
+     "icon": "error"
+    },
+    {
+     "label": "Metadata growth",
+     "note": "Tombstones need compaction",
+     "icon": "data"
+    },
+    {
+     "label": "Schema changes",
+     "note": "Every replica migrates",
+     "icon": "refresh"
+    },
+    {
+     "label": "Access control",
+     "note": "No central gatekeeper",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Use for text and lists; keep money and invariants on a server."
+  },
+  {
+   "q": "How do you roll out passkeys without locking users out?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Keep existing login",
+     "note": "Passkeys added, not forced",
+     "icon": "key"
+    },
+    {
+     "label": "Prompt after sign-in",
+     "note": "Create a passkey now",
+     "icon": "user"
+    },
+    {
+     "label": "Allow several",
+     "note": "Phone, laptop, security key",
+     "icon": "users"
+    },
+    {
+     "label": "Harden recovery",
+     "note": "Now the weakest link",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Recovery design decides whether passkeys are actually safer."
+  },
+  {
+   "q": "What breaks when a monorepo grows, and how do build tools help?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Commit",
+     "note": "Change in one package",
+     "icon": "code"
+    },
+    {
+     "label": "Affected graph",
+     "note": "Who depends on it?",
+     "icon": "tree"
+    },
+    {
+     "label": "Remote cache",
+     "note": "Reuse unchanged outputs",
+     "icon": "cache"
+    },
+    {
+     "label": "Run the rest",
+     "note": "In parallel",
+     "icon": "speed"
+    }
+   ],
+   "edges": [
+    "analyse",
+    "lookup",
+    "on miss"
+   ],
+   "caption": "Hidden inputs break caching: declare every dependency."
+  },
+  {
+   "q": "How do you adopt AI coding agents safely in a team?",
+   "kind": "hub",
+   "root": {
+    "label": "Safe agent use",
+    "note": "Same bar as human code",
+    "icon": "robot"
+   },
+   "nodes": [
+    {
+     "label": "Sandbox",
+     "note": "Least privilege, no prod secrets",
+     "icon": "shield"
+    },
+    {
+     "label": "Review + CI",
+     "note": "Same gates, small diffs",
+     "icon": "check"
+    },
+    {
+     "label": "Project rules",
+     "note": "Conventions and commands",
+     "icon": "doc"
+    },
+    {
+     "label": "Policies",
+     "note": "Licences, data handling",
+     "icon": "lock"
+    },
+    {
+     "label": "Prompt injection",
+     "note": "Untrusted files and pages",
+     "icon": "warning"
+    }
+   ],
+   "caption": "Speed comes from trust you can verify."
+  },
+  {
+   "q": "Why can GraphQL be hard to operate on the server?",
+   "kind": "tree",
+   "root": {
+    "label": "GraphQL ops pain",
+    "note": "Clients shape the load",
+    "icon": "api"
+   },
+   "nodes": [
+    {
+     "label": "N+1 queries",
+     "note": "Batch with DataLoader",
+     "icon": "db"
+    },
+    {
+     "label": "Costly queries",
+     "note": "Depth and cost limits",
+     "icon": "warning"
+    },
+    {
+     "label": "Weak HTTP caching",
+     "note": "Persisted queries",
+     "icon": "cache"
+    },
+    {
+     "label": "Field auth",
+     "note": "Check per resolver",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Flexibility for clients becomes work for the server."
+  },
+  {
+   "q": "What are the risks of server-driven UI?",
+   "kind": "hub",
+   "root": {
+    "label": "Server-driven UI risks",
+    "note": "Power moves to the backend",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Old app versions",
+     "note": "Unknown components: fallback",
+     "icon": "phone"
+    },
+    {
+     "label": "Testing",
+     "note": "Screens change at runtime",
+     "icon": "test"
+    },
+    {
+     "label": "Offline + latency",
+     "note": "Cache layouts",
+     "icon": "cache"
+    },
+    {
+     "label": "Store rules",
+     "note": "No remote purpose change",
+     "icon": "shield"
+    },
+    {
+     "label": "Debugging",
+     "note": "Spans server and client",
+     "icon": "search"
+    }
+   ],
+   "caption": "Version the schema and always render a safe fallback."
+  },
+  {
+   "q": "What does 'choose boring technology' mean, and when should you break it?",
+   "kind": "compare",
+   "left": {
+    "title": "Boring by default",
+    "icon": "check",
+    "points": [
+     "Known failure modes",
+     "Easy hiring and docs",
+     "Proven ops playbooks"
+    ]
+   },
+   "right": {
+    "title": "Spend a token",
+    "icon": "sparkle",
+    "points": [
+     "Core advantage only",
+     "Old tool truly can't do it",
+     "Team accepts rough edges"
+    ]
+   },
+   "verdict": "Innovate where it differentiates; be boring everywhere else."
+  }
+ ]
+}

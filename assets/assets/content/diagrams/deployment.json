@@ -1,0 +1,790 @@
+{
+ "key": "deployment",
+ "diagrams": [
+  {
+   "q": "What are dev, staging and prod environments for, and what is promotion?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Dev",
+     "note": "Fast feedback, shared or per-branch",
+     "icon": "code"
+    },
+    {
+     "label": "Staging",
+     "note": "Prod-like infra and config",
+     "icon": "test"
+    },
+    {
+     "label": "Production",
+     "note": "Real users and data",
+     "icon": "users"
+    }
+   ],
+   "edges": [
+    "tests pass",
+    "approval / checks"
+   ],
+   "caption": "Promote the same artifact; only config changes."
+  },
+  {
+   "q": "What stages does a CI/CD pipeline for a backend service have?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Lint + unit test",
+     "note": "Cheapest checks first",
+     "icon": "test"
+    },
+    {
+     "label": "Build image",
+     "note": "Tagged with git SHA",
+     "icon": "box"
+    },
+    {
+     "label": "Scan + push",
+     "note": "Vulnerabilities, registry",
+     "icon": "shield"
+    },
+    {
+     "label": "Deploy to staging",
+     "note": "Integration + smoke tests",
+     "icon": "cloud"
+    },
+    {
+     "label": "Promote to prod",
+     "note": "Same image digest",
+     "icon": "send"
+    }
+   ],
+   "caption": "Build once, deploy that image everywhere."
+  },
+  {
+   "q": "Why promote the same build artifact across environments instead of rebuilding?",
+   "kind": "compare",
+   "left": {
+    "title": "Build once, promote",
+    "icon": "box",
+    "points": [
+     "Tested bytes are shipped",
+     "Pinned by image digest",
+     "Config injected at deploy",
+     "Rollback = old digest"
+    ]
+   },
+   "right": {
+    "title": "Rebuild per environment",
+    "icon": "warning",
+    "points": [
+     "Dependencies may drift",
+     "latest tag can move",
+     "Config baked into image",
+     "Staging proves little"
+    ]
+   },
+   "verdict": "One immutable artifact, many configs."
+  },
+  {
+   "q": "Recreate vs rolling deployment?",
+   "kind": "compare",
+   "left": {
+    "title": "Recreate",
+    "icon": "stop",
+    "points": [
+     "Stop all, then start new",
+     "Downtime window",
+     "Never two versions live",
+     "Fine for batch jobs"
+    ]
+   },
+   "right": {
+    "title": "Rolling",
+    "icon": "refresh",
+    "points": [
+     "Replace in batches",
+     "No downtime",
+     "Old + new serve together",
+     "maxSurge / maxUnavailable"
+    ]
+   },
+   "verdict": "Rolling is the default; it requires version compatibility."
+  },
+  {
+   "q": "What are the three pillars of observability?",
+   "kind": "tree",
+   "root": {
+    "label": "Observability",
+    "icon": "eye"
+   },
+   "nodes": [
+    {
+     "label": "Metrics",
+     "note": "Is something wrong? Cheap, aggregated",
+     "icon": "chart"
+    },
+    {
+     "label": "Traces",
+     "note": "Where? Request path across services",
+     "icon": "route"
+    },
+    {
+     "label": "Logs",
+     "note": "Why? Detailed events",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Link them with a shared trace ID."
+  },
+  {
+   "q": "What is structured logging and why prefer it?",
+   "kind": "compare",
+   "left": {
+    "title": "Plain text",
+    "icon": "text",
+    "points": [
+     "\"User 42 paid 9.99 in 120ms\"",
+     "Regex to search",
+     "Format drifts per dev",
+     "Hard to aggregate"
+    ]
+   },
+   "right": {
+    "title": "Structured JSON",
+    "icon": "data",
+    "points": [
+     "{\"msg\":\"payment\",\"user\":42}",
+     "Filter by field",
+     "Consistent schema",
+     "Group by, percentiles"
+    ]
+   },
+   "verdict": "Constant message, variable data in fields."
+  },
+  {
+   "q": "What is a correlation ID and how is it propagated?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Gateway creates ID",
+     "note": "traceparent: 00-4bf9...",
+     "icon": "key"
+    },
+    {
+     "label": "Orders service",
+     "note": "Logs trace_id=4bf9",
+     "icon": "api"
+    },
+    {
+     "label": "Payments service",
+     "note": "Header forwarded",
+     "icon": "money"
+    },
+    {
+     "label": "Queue message",
+     "note": "ID in message metadata",
+     "icon": "queue"
+    },
+    {
+     "label": "Worker",
+     "note": "Same ID in its logs",
+     "icon": "robot"
+    }
+   ],
+   "edges": [
+    "header",
+    "header",
+    "metadata",
+    "consumed"
+   ],
+   "caption": "One search shows the whole request."
+  },
+  {
+   "q": "Counter vs gauge vs histogram?",
+   "kind": "tree",
+   "root": {
+    "label": "Metric types",
+    "icon": "chart"
+   },
+   "nodes": [
+    {
+     "label": "Counter",
+     "note": "Only up; use rate(): requests_total",
+     "icon": "refresh"
+    },
+    {
+     "label": "Gauge",
+     "note": "Up and down: queue_depth",
+     "icon": "speed"
+    },
+    {
+     "label": "Histogram",
+     "note": "Buckets: request_duration_seconds",
+     "icon": "data"
+    }
+   ],
+   "caption": "Rates from counters, percentiles from histograms."
+  },
+  {
+   "q": "SLI vs SLO vs SLA?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "SLA",
+     "note": "Contract: 99.5% or credits",
+     "icon": "doc"
+    },
+    {
+     "label": "SLO",
+     "note": "Internal target: 99.9% / 30 d",
+     "icon": "check"
+    },
+    {
+     "label": "SLI",
+     "note": "Measured: good / valid requests",
+     "icon": "chart"
+    }
+   ],
+   "caption": "SLA looser than SLO, SLO measured by SLIs."
+  },
+  {
+   "q": "How does a blue-green switch work in practice?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Blue (v1)",
+     "icon": "play",
+     "steps": [
+      "Serves 100%",
+      "Stays warm after flip",
+      "Rollback target"
+     ]
+    },
+    {
+     "title": "Green (v2)",
+     "icon": "build",
+     "steps": [
+      "Deployed at full size",
+      "Smoke tests, warm caches",
+      "Takes 100% after flip"
+     ]
+    },
+    {
+     "title": "Router / LB",
+     "icon": "route",
+     "steps": [
+      "Points at blue",
+      "Flip to green",
+      "Flip back if bad"
+     ]
+    }
+   ],
+   "caption": "The database is shared: schemas must suit both versions."
+  },
+  {
+   "q": "How does a canary release decide whether to continue or roll back?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Shift traffic step",
+     "note": "1% then 5%, 25%, 100%",
+     "icon": "split"
+    },
+    {
+     "label": "Bake time",
+     "note": "Collect metrics",
+     "icon": "timer"
+    },
+    {
+     "label": "Compare to baseline",
+     "note": "Errors, p99, conversions",
+     "icon": "chart"
+    },
+    {
+     "label": "Pass: next step",
+     "note": "Fail: auto rollback",
+     "icon": "check"
+    }
+   ],
+   "caption": "Automate the analysis so nobody has to watch graphs."
+  },
+  {
+   "q": "What kinds of feature flags exist, and how do you keep them from becoming debt?",
+   "kind": "tree",
+   "root": {
+    "label": "Feature flags",
+    "icon": "gear"
+   },
+   "nodes": [
+    {
+     "label": "Release toggle",
+     "note": "Hide unfinished work; days-weeks",
+     "icon": "hidden"
+    },
+    {
+     "label": "Experiment",
+     "note": "A/B tests; per user",
+     "icon": "chart"
+    },
+    {
+     "label": "Ops kill switch",
+     "note": "Shed load in incidents",
+     "icon": "stop"
+    },
+    {
+     "label": "Permission",
+     "note": "Plans, roles; long-lived",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Every release flag needs an owner and an expiry date."
+  },
+  {
+   "q": "Readiness vs liveness vs startup probes?",
+   "kind": "tree",
+   "root": {
+    "label": "Kubernetes probes",
+    "icon": "search"
+   },
+   "nodes": [
+    {
+     "label": "Startup",
+     "note": "Delays others until app boots",
+     "icon": "clock"
+    },
+    {
+     "label": "Readiness",
+     "note": "Fail: no traffic, keep running",
+     "icon": "pause"
+    },
+    {
+     "label": "Liveness",
+     "note": "Fail: container restarted",
+     "icon": "refresh"
+    }
+   ],
+   "caption": "Liveness that checks the DB turns a DB blip into a restart storm."
+  },
+  {
+   "q": "How do you manage configuration and secrets per environment?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Same image",
+     "note": "No env-specific values inside",
+     "icon": "box"
+    },
+    {
+     "label": "Config in git",
+     "note": "Overlays per env: URLs, flags",
+     "icon": "doc"
+    },
+    {
+     "label": "Secrets manager",
+     "note": "Fetched via workload identity",
+     "icon": "lock"
+    },
+    {
+     "label": "Injected at runtime",
+     "note": "Env vars or mounted files",
+     "icon": "plug"
+    }
+   ],
+   "edges": [
+    "plus",
+    "plus",
+    "into"
+   ],
+   "caption": "Secrets never live in the repo or the image."
+  },
+  {
+   "q": "How does Prometheus collect metrics, and what does Grafana add?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "App exposes /metrics",
+     "note": "Client library counters",
+     "icon": "api"
+    },
+    {
+     "label": "Prometheus scrapes",
+     "note": "Pull every 15 s",
+     "icon": "search"
+    },
+    {
+     "label": "Time-series DB",
+     "note": "Labeled series, PromQL",
+     "icon": "db"
+    },
+    {
+     "label": "Grafana dashboards",
+     "note": "Visualize queries",
+     "icon": "chart"
+    },
+    {
+     "label": "Alertmanager",
+     "note": "Routes alerts to on-call",
+     "icon": "warning"
+    }
+   ],
+   "edges": [
+    "pulled",
+    "stored",
+    "queried",
+    "rules fire"
+   ],
+   "caption": "Pull model: Prometheus knows when a target is down."
+  },
+  {
+   "q": "What is a distributed trace made of?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "GET /checkout 480 ms",
+     "note": "Root span, trace 4bf9",
+     "icon": "route"
+    },
+    {
+     "label": "orders.create 300 ms",
+     "note": "Child span, parent = root",
+     "icon": "api"
+    },
+    {
+     "label": "SELECT orders 220 ms",
+     "note": "DB span: the bottleneck",
+     "icon": "db"
+    },
+    {
+     "label": "payments.charge 120 ms",
+     "note": "Remote service span",
+     "icon": "money"
+    }
+   ],
+   "caption": "Spans nest by parent ID; the longest bar shows the bottleneck."
+  },
+  {
+   "q": "RED vs USE methods?",
+   "kind": "compare",
+   "left": {
+    "title": "RED (services)",
+    "icon": "api",
+    "points": [
+     "Rate: requests/s",
+     "Errors: failed/s",
+     "Duration: p50, p99",
+     "What users feel"
+    ]
+   },
+   "right": {
+    "title": "USE (resources)",
+    "icon": "cpu",
+    "points": [
+     "Utilization: % busy",
+     "Saturation: queue length",
+     "Errors: device/pool errors",
+     "Why it happens"
+    ]
+   },
+   "verdict": "Dashboard every service with RED, every resource with USE."
+  },
+  {
+   "q": "What is an error budget and how is it used?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "SLO 99.9% / 30 d",
+     "note": "Budget: ~43 min or 0.1%",
+     "icon": "check"
+    },
+    {
+     "label": "Ship features",
+     "note": "Budget absorbs risk",
+     "icon": "build"
+    },
+    {
+     "label": "Track burn rate",
+     "note": "Fast burn pages someone",
+     "icon": "chart"
+    },
+    {
+     "label": "Budget spent",
+     "note": "Freeze; fix reliability",
+     "icon": "stop"
+    }
+   ],
+   "caption": "The budget turns reliability vs velocity into a number."
+  },
+  {
+   "q": "Why alert on symptoms rather than causes?",
+   "kind": "compare",
+   "left": {
+    "title": "Symptom alerts",
+    "icon": "users",
+    "points": [
+     "Error rate, p99, SLO burn",
+     "Users actually affected",
+     "Catches unknown causes",
+     "Page on-call"
+    ]
+   },
+   "right": {
+    "title": "Cause alerts",
+    "icon": "cpu",
+    "points": [
+     "CPU 90%, node down",
+     "Often harmless",
+     "Misses new failures",
+     "Dashboard or ticket"
+    ]
+   },
+   "verdict": "Page on symptoms; investigate causes."
+  },
+  {
+   "q": "How do you change a database schema with zero downtime?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Expand schema",
+     "note": "Add nullable column",
+     "icon": "db"
+    },
+    {
+     "label": "Dual-write code",
+     "note": "Write both, read old",
+     "icon": "code"
+    },
+    {
+     "label": "Backfill",
+     "note": "In small batches",
+     "icon": "refresh"
+    },
+    {
+     "label": "Read new",
+     "note": "Old column unused",
+     "icon": "check"
+    },
+    {
+     "label": "Contract",
+     "note": "Drop old in a later release",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "deploy",
+    "migrate",
+    "deploy",
+    "later"
+   ],
+   "caption": "Each step is compatible with the version before it."
+  },
+  {
+   "q": "How do you roll back a release that included a database migration?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Bad release detected",
+     "note": "Errors after deploy",
+     "icon": "error"
+    },
+    {
+     "label": "Flip flag off",
+     "note": "Fastest, no redeploy",
+     "icon": "gear"
+    },
+    {
+     "label": "Redeploy previous image",
+     "note": "Works: schema was expanded",
+     "icon": "refresh"
+    },
+    {
+     "label": "Roll forward fix",
+     "note": "Avoid down-migrations",
+     "icon": "build"
+    }
+   ],
+   "edges": [
+    "first",
+    "if needed",
+    "then"
+   ],
+   "caption": "Additive migrations make code rollback safe."
+  },
+  {
+   "q": "How do pods shut down gracefully during a rolling deploy?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Pod marked Terminating",
+     "note": "Removed from endpoints",
+     "icon": "stop"
+    },
+    {
+     "label": "preStop hook",
+     "note": "Sleep ~5 s for LBs to update",
+     "icon": "pause"
+    },
+    {
+     "label": "SIGTERM",
+     "note": "Stop accepting, drain requests",
+     "icon": "bolt"
+    },
+    {
+     "label": "Clean exit",
+     "note": "Close DB pools, flush logs",
+     "icon": "check"
+    },
+    {
+     "label": "SIGKILL",
+     "note": "If grace period expires",
+     "icon": "cancel"
+    }
+   ],
+   "caption": "Handle SIGTERM or every deploy drops requests."
+  },
+  {
+   "q": "How does OpenTelemetry fit between your code and observability backends?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "App + OTel SDK",
+     "note": "Spans, metrics, logs",
+     "icon": "code"
+    },
+    {
+     "label": "OTLP export",
+     "note": "gRPC or HTTP",
+     "icon": "send"
+    },
+    {
+     "label": "OTel Collector",
+     "note": "Batch, sample, scrub",
+     "icon": "filter"
+    },
+    {
+     "label": "Backends",
+     "note": "Jaeger, Tempo, Prometheus",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "instruments",
+    "to",
+    "exports"
+   ],
+   "caption": "Instrument once; change vendors in Collector config."
+  },
+  {
+   "q": "Why use percentiles from histograms rather than average latency?",
+   "kind": "compare",
+   "left": {
+    "title": "Average",
+    "icon": "warning",
+    "points": [
+     "99 x 50 ms + 1 x 5 s",
+     "= 100 ms, looks fine",
+     "Hides slow users",
+     "Cannot be aggregated well"
+    ]
+   },
+   "right": {
+    "title": "Percentiles",
+    "icon": "chart",
+    "points": [
+     "p50 50 ms, p99 5 s",
+     "Shows the tail",
+     "From histogram buckets",
+     "Aggregate buckets, not p99s"
+    ]
+   },
+   "verdict": "Alert on p99 from summed buckets."
+  },
+  {
+   "q": "What is metric cardinality and why does high cardinality hurt?",
+   "kind": "compare",
+   "left": {
+    "title": "Bounded labels",
+    "icon": "check",
+    "points": [
+     "route=/orders/{id}",
+     "status=5xx",
+     "region=eu",
+     "Hundreds of series"
+    ]
+   },
+   "right": {
+    "title": "Unbounded labels",
+    "icon": "error",
+    "points": [
+     "user_id=82731",
+     "path=/orders/98123",
+     "request_id",
+     "Millions of series"
+    ]
+   },
+   "verdict": "High-cardinality detail belongs in traces and logs."
+  },
+  {
+   "q": "What happens during incident response?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Page + acknowledge",
+     "note": "On-call owns it",
+     "icon": "warning"
+    },
+    {
+     "label": "Declare + assign roles",
+     "note": "Commander, ops, comms",
+     "icon": "users"
+    },
+    {
+     "label": "Mitigate first",
+     "note": "Rollback, flag off, failover",
+     "icon": "shield"
+    },
+    {
+     "label": "Resolve + monitor",
+     "note": "Confirm SLIs recover",
+     "icon": "check"
+    },
+    {
+     "label": "Postmortem",
+     "note": "Within days",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Stop the bleeding before finding the root cause."
+  },
+  {
+   "q": "What makes a postmortem blameless and useful?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Incident",
+     "note": "Impact and timeline",
+     "icon": "error"
+    },
+    {
+     "label": "Blameless review",
+     "note": "How did the system allow it?",
+     "icon": "users"
+    },
+    {
+     "label": "Contributing factors",
+     "note": "Several, not one culprit",
+     "icon": "tree"
+    },
+    {
+     "label": "Action items",
+     "note": "Owner + due date",
+     "icon": "check"
+    },
+    {
+     "label": "Systems improve",
+     "note": "Fewer repeats",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Fix the system, not the person."
+  }
+ ]
+}

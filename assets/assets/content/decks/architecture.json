@@ -1,0 +1,246 @@
+{
+  "key": "architecture",
+  "title": "App architecture",
+  "cards": [
+    {
+      "q": "What is MVVM?",
+      "a": "Model-View-ViewModel: the View renders state and forwards user actions; the ViewModel holds presentation state and logic without referencing the view; the Model is data and domain logic. The view observes the ViewModel's state stream, which makes logic testable without UI.",
+      "level": "easy"
+    },
+    {
+      "q": "What is MVI?",
+      "a": "Model-View-Intent: the view sends intents (user actions), a reducer combines the current state and intent into a new immutable state, and the view renders that single state. Side effects are handled separately, giving predictable unidirectional flow.",
+      "level": "easy"
+    },
+    {
+      "q": "What is unidirectional data flow?",
+      "a": "State flows down from a single owner to the UI and events flow up to that owner, which updates state. The UI never mutates state directly, so changes have one path, which makes bugs easier to trace and state easier to test.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the repository pattern?",
+      "a": "A repository hides where data comes from (network, database, cache) behind an interface expressed in domain terms. Callers ask for data and get it without knowing about sources, which centralizes caching and sync logic and allows fakes in tests.",
+      "level": "easy"
+    },
+    {
+      "q": "What is dependency injection?",
+      "a": "Objects receive their dependencies from outside, typically via constructor parameters, instead of creating them. This decouples code from concrete implementations, lets tests pass fakes, and moves wiring to one place.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the Single Responsibility Principle?",
+      "a": "A module should have one reason to change, meaning it serves one actor or concern. A ViewModel that formats UI, calls APIs and writes to disk breaks it; split those into a ViewModel, repository and data sources.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the Dependency Inversion Principle?",
+      "a": "High-level policy should depend on abstractions, not on low-level details; details implement those abstractions. A use case depends on a Repository interface, and the HTTP-backed implementation lives in the data layer.",
+      "level": "easy"
+    },
+    {
+      "q": "What does 'single source of truth' mean in a mobile app?",
+      "a": "Each piece of data has one owner that is allowed to modify it, often the local database. Other layers observe that owner instead of keeping copies, so the UI cannot show conflicting versions of the same data.",
+      "level": "easy"
+    },
+    {
+      "q": "Why map DTOs to domain models?",
+      "a": "DTOs mirror the API's shape, which changes for backend reasons. Mapping at the data layer boundary keeps domain and UI code stable, lets you validate and normalize data once, and isolates serialization annotations.",
+      "level": "easy"
+    },
+    {
+      "q": "Coupling vs cohesion?",
+      "a": "Cohesion is how closely the contents of a module belong together; coupling is how much modules depend on each other's details. Aim for high cohesion and low coupling, so a change stays inside one module instead of rippling across many.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Clean Architecture's dependency rule?",
+      "a": "Source dependencies point inward: UI and data depend on the domain, never the reverse. The domain (entities, use cases, repository interfaces) has no framework imports. Outer layers implement inner interfaces, so frameworks can change without touching business rules.",
+      "level": "medium"
+    },
+    {
+      "q": "When are use cases worth adding?",
+      "a": "When logic is reused across screens, combines several repositories, or contains real business rules worth testing in isolation. Wrapping every single repository call in a pass-through use case adds files without value; many teams make the domain layer optional.",
+      "level": "medium"
+    },
+    {
+      "q": "MVVM vs MVI: what are the trade-offs?",
+      "a": "MVVM is simpler and flexible but state can scatter across many observable fields. MVI uses one immutable state and explicit intents, which gives predictability, easy logging and time-travel debugging at the cost of boilerplate and frequent state copying.",
+      "level": "medium"
+    },
+    {
+      "q": "Constructor injection vs a service locator?",
+      "a": "With constructor injection, dependencies are explicit in the signature and checked at compile time. A service locator (e.g. get_it used directly inside classes) hides them, so missing registrations fail at runtime and tests must configure global state.",
+      "level": "medium"
+    },
+    {
+      "q": "Explain the Open/Closed Principle with a mobile example.",
+      "a": "Code should be open for extension but closed for modification. Adding a new payment method should mean adding a new PaymentProvider implementation registered in DI, not editing a growing switch statement in checkout code.",
+      "level": "medium"
+    },
+    {
+      "q": "Explain the Liskov Substitution Principle.",
+      "a": "Subtypes must work anywhere their base type is expected without breaking caller assumptions. A cached repository that throws where the interface promises a fallback, or narrows accepted inputs, violates it even if it compiles.",
+      "level": "medium"
+    },
+    {
+      "q": "Explain the Interface Segregation Principle.",
+      "a": "Clients should not depend on methods they do not use. Rather than one large UserRepository, split into focused interfaces like ProfileReader and SessionStore, so classes depend on less and fakes stay small.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you decide between local and global state?",
+      "a": "Keep state at the lowest common owner of the widgets that need it: ephemeral UI state (text field, expansion) stays local; state shared across screens or that must survive navigation (session, cart) goes in app-level state. Over-globalizing causes coupling and needless rebuilds.",
+      "level": "medium"
+    },
+    {
+      "q": "Why prefer immutable UI state objects?",
+      "a": "Immutable state can be compared cheaply for changes, shared safely across threads, logged and replayed, and cannot be mutated behind the framework's back. Updates create a new copy (copyWith), making each transition explicit.",
+      "level": "medium"
+    },
+    {
+      "q": "How should errors cross layer boundaries?",
+      "a": "Data sources catch technical exceptions (HTTP, SQL) and map them to domain errors, often returned as a Result or sealed failure type. The UI maps domain errors to messages. Raw library exceptions should not leak into the UI layer.",
+      "level": "medium"
+    },
+    {
+      "q": "Why modularize a mobile codebase?",
+      "a": "Feature and core modules give faster incremental builds, clear ownership, enforced boundaries (a module cannot touch what it does not depend on) and easier reuse. The costs are build configuration overhead and the need to design inter-module APIs.",
+      "level": "medium"
+    },
+    {
+      "q": "What is an api/impl module split?",
+      "a": "Each feature exposes a small api module with interfaces and models, while the impl module holds the implementation. Other features depend only on api modules, so impl changes do not recompile dependents and circular dependencies are avoided.",
+      "level": "medium"
+    },
+    {
+      "q": "What is stale-while-revalidate caching?",
+      "a": "Return cached data immediately so the UI renders fast, then fetch fresh data in the background and update the cache and UI when it arrives. It trades brief staleness for responsiveness; show a freshness indicator when staleness matters.",
+      "level": "medium"
+    },
+    {
+      "q": "What is an optimistic update and how do you handle failure?",
+      "a": "The UI applies a change immediately, assuming the server will accept it, such as liking a post. If the request fails, roll back to the previous state and tell the user. Keep the previous state or a pending operation so rollback is exact.",
+      "level": "medium"
+    },
+    {
+      "q": "Where should navigation logic live in MVVM?",
+      "a": "The ViewModel decides that navigation should happen, based on state or a result, and exposes it as state or an event. The UI layer or a navigator abstraction performs it. Holding a Navigator, BuildContext or Activity in the ViewModel couples it to UI and leaks memory.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you deliver one-off UI events like a snackbar from a ViewModel?",
+      "a": "Either model them as state the UI renders and then reports as consumed, which Android's guidance recommends because nothing is lost, or emit through a Channel or stream. Plain hot streams can drop events when no one is listening, e.g. during rotation.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you handle local database schema changes in production?",
+      "a": "Version the schema and write explicit migrations for every version step, testing upgrades from each released version with real data. Avoid destructive fallback migrations for user data. For offline-first apps, also handle outbox items in the old format.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you structure a large app for 30+ engineers?",
+      "a": "Feature modules owned by teams with api/impl boundaries, a shared design system and core modules, dependency rules enforced in the build, CODEOWNERS for review, feature flags for trunk-based development, and CI with test sharding and build caching.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a sign that your architecture has too many layers?",
+      "a": "Simple changes require touching many pass-through classes (DTO, entity, model, mapper, use case) without new logic, and new team members struggle to trace a call. Collapse layers that add no rules, while keeping the boundaries that isolate volatile dependencies.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you avoid hidden coupling with an app-wide event bus?",
+      "a": "Global buses make it hard to know who reacts to what, create ordering issues and leak subscriptions. Prefer explicit dependencies: observable state in shared repositories, callbacks or typed streams owned by a clear component, with scope tied to lifecycle.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a composition root?",
+      "a": "The single place near app startup where the object graph is wired: implementations bound to interfaces and lifetimes defined (app-wide, per feature, per screen). Code elsewhere just receives dependencies, so swapping implementations or test setups needs no changes deep in the app.",
+      "level": "hard"
+    },
+    {
+      "q": "Why keep the domain layer free of Flutter or Android dependencies?",
+      "a": "A pure Dart or Kotlin domain module runs in fast plain unit tests, cannot accidentally touch UI or platform APIs, and can be reused, e.g. moved into a KMP shared module. Put it in its own package or module so the build enforces the rule.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you move a legacy app to a new architecture without a rewrite?",
+      "a": "Use a strangler approach: build new features in the target architecture, put legacy code behind interfaces so new code depends on abstractions, add characterization tests before touching risky areas, and migrate screens one at a time as they are changed anyway.",
+      "level": "hard"
+    },
+    {
+      "q": "What is MVC, and why do iOS apps get 'Massive View Controllers'?",
+      "a": "Model-View-Controller splits data and rules (model), rendering (view) and input handling (controller). In Apple's UIKit flavour the UIViewController is the controller but also owns the view lifecycle, so networking, formatting, validation and navigation pile into it until it is thousands of lines long and untestable. The fix is moving logic out into view models, services or child controllers.",
+      "level": "easy"
+    },
+    {
+      "q": "What is MVP, and how does a presenter differ from a ViewModel?",
+      "a": "Model-View-Presenter makes the view a passive interface (showLoading(), showError()) that the presenter holds and calls imperatively. A ViewModel holds no view reference; it exposes observable state the view collects. MVP was common on Android before Jetpack ViewModel; it tests well with a fake view, but the presenter must attach and detach around rotation and leaks the view if you forget.",
+      "level": "easy"
+    },
+    {
+      "q": "What is VIPER?",
+      "a": "VIPER splits each iOS screen into View (display), Interactor (business logic), Presenter (formats data, reacts to the view), Entity (plain models) and Router (navigation and module assembly), all talking through protocols. It gives isolated, very testable pieces and suits large UIKit teams, but costs five or more files per screen and lots of boilerplate, so it is rarely chosen for new SwiftUI apps.",
+      "level": "easy"
+    },
+    {
+      "q": "Layer-first vs feature-first folders: which should you use?",
+      "a": "Layer-first groups code by type (ui/, data/, domain/), so one feature is scattered across folders and every change touches all of them. Feature-first groups by capability (auth/, cart/, profile/), each with its own ui, data and domain inside, plus a shared core/. Feature-first scales better and maps to teams and later to modules; layer-first is fine only for tiny apps.",
+      "level": "easy"
+    },
+    {
+      "q": "What layers does Android's recommended app architecture define?",
+      "a": "A UI layer (Compose or Views plus state holders such as ViewModels exposing a StateFlow<UiState>), an optional domain layer of use cases for reused or complex logic, and a data layer of repositories over data sources (Room, Retrofit, DataStore). Data flows one way, state down and events up, with repositories as the single source of truth and Hilt for dependency injection.",
+      "level": "easy"
+    },
+    {
+      "q": "MVC vs MVP vs MVVM vs MVI: how do they differ and when do you pick each?",
+      "a": "They differ in who knows about the view and how state flows. MVC: a controller handles input and updates model and view. MVP: a presenter drives a passive view interface. MVVM: a view model exposes observable state and never references the view. MVI: one immutable state produced by a reducer from intents. MVVM is the default on Android, iOS and Flutter; pick MVI when state is complex and must be traceable.",
+      "level": "medium"
+    },
+    {
+      "q": "What is The Composable Architecture (TCA) on iOS?",
+      "a": "Point-Free's TCA is a Redux-style library for SwiftUI: each feature has a State struct, an Action enum and a Reducer that mutates state and returns Effects for async work, all run by a Store. Features compose with Scope, dependencies come in through @Dependency, and TestStore asserts every state change and effect. It buys predictability and thorough tests at the cost of a steep learning curve and a third-party dependency.",
+      "level": "medium"
+    },
+    {
+      "q": "How does MVVM change in SwiftUI with the Observation framework?",
+      "a": "Since iOS 17 a view model is a plain class marked @Observable. SwiftUI tracks exactly which properties a view reads, so only those changes re-render it, unlike ObservableObject where any @Published change invalidates every observer. The owning view holds it in @State, children get it as a plain property or via @Environment, and @Bindable makes bindings. Simple screens often need no view model at all.",
+      "level": "medium"
+    },
+    {
+      "q": "How is a Flutter app usually structured with Provider, Riverpod or Bloc?",
+      "a": "Flutter's own architecture guide recommends MVVM: views plus view models in a UI layer, repositories and services in a data layer, an optional domain layer, organised feature-first. Provider with ChangeNotifier suits small apps; Riverpod (Notifier view models, repository providers, overrides in tests) suits most apps; Bloc suits large teams that want explicit events and one enforced pattern.",
+      "level": "medium"
+    },
+    {
+      "q": "State container vs plain ViewModel: what is the difference?",
+      "a": "A plain ViewModel exposes state however it likes: several fields and methods that change them. A state container (Redux store, Bloc, TCA Store, Orbit) enforces one state object, a fixed input type (actions, events, intents), a pure reducer and a defined place for side effects. Containers add structure, logging and replay; a ViewModel with a single UiState StateFlow gets most of the benefit with less ceremony.",
+      "level": "medium"
+    },
+    {
+      "q": "How would you structure the same login screen in Flutter, Android and SwiftUI?",
+      "a": "The shape is identical: a view renders LoginUiState (email, password, loading, error) and sends actions; a view model validates input and calls AuthRepository.login(); the repository wraps an API client and token store. Flutter: a Riverpod AsyncNotifier or a Cubit. Android: a Hilt ViewModel exposing StateFlow, collected with collectAsStateWithLifecycle. SwiftUI: an @Observable class held in @State, calling an async repository.",
+      "level": "medium"
+    },
+    {
+      "q": "Which iOS architecture fits when: MVC, MVVM, TCA or VIPER?",
+      "a": "MVC for small UIKit apps and prototypes, as long as controllers stay thin. MVVM with SwiftUI and @Observable is today's default for most teams. TCA when many features share complex state and the team values exhaustive tests and accepts the dependency. VIPER for large legacy UIKit codebases where many engineers need strict, isolated modules; for new SwiftUI work it is mostly overhead.",
+      "level": "hard"
+    },
+    {
+      "q": "Where do side effects go in MVI and Redux-style architectures?",
+      "a": "Never in the reducer, which must be a pure (state, action) -> state function so it is testable and replayable. Effects live beside it: Redux middleware or thunks, TCA's returned Effect, Bloc's async event handlers, or a side-effect channel in an MVI ViewModel. Their results come back as new actions, so every state change still passes through the reducer and can be logged.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you pick an app architecture for your team size and app size?",
+      "a": "Match ceremony to scale. Solo or small app: feature folders, MVVM, a repository per data source, manual DI. Growing team: add a domain layer where rules are shared, a DI container and lint-enforced boundaries. Many teams: feature modules with api/impl splits, a design system and ownership rules. Prefer what the team already knows, record it in an ADR, and keep one pattern across the codebase.",
+      "level": "hard"
+    },
+    {
+      "q": "How does dependency injection differ across Spring, Koin, Hilt, Riverpod, Go and FastAPI?",
+      "a": "Spring scans annotations and builds a reflective container at startup. Hilt generates the Dagger graph and checks it at compile time. Koin is a Kotlin DSL resolved at runtime, so a missing binding fails late. Riverpod providers are compile-safe globals resolved lazily, with overrides for tests. Go uses no container: structs are wired by hand in main. FastAPI resolves Depends() functions per request.",
+      "level": "hard"
+    }
+  ]
+}

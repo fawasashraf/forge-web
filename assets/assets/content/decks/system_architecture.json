@@ -1,0 +1,231 @@
+{
+  "key": "system_architecture",
+  "title": "System architecture",
+  "cards": [
+    {
+      "q": "What is a modular monolith?",
+      "a": "One deployable unit split into modules with explicit boundaries: each module owns its tables, exposes a public interface, and hides its internals (enforced with packages, build modules or tools like ArchUnit). You get most of the design benefits of microservices without network calls, distributed transactions or many pipelines. It is the usual best starting point.",
+      "level": "easy"
+    },
+    {
+      "q": "When should you split a monolith into microservices?",
+      "a": "When a real force demands it: teams blocking each other on one deploy, parts with very different scaling or reliability needs, or a boundary that must be isolated (payments, compliance). Split along stable bounded contexts, not technical layers. Gotcha: splitting before the domain is understood bakes wrong boundaries into network contracts that are expensive to move.",
+      "level": "easy"
+    },
+    {
+      "q": "What does Conway's law mean for architecture?",
+      "a": "Systems end up mirroring the communication structure of the organisation that builds them. Three teams sharing one service produce coordination overhead; one team owning five services produces a distributed monolith. The 'inverse Conway manoeuvre' shapes teams around the boundaries you want, so service and team ownership line up.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a bounded context in DDD?",
+      "a": "A boundary inside which one model and its terms have a single, consistent meaning. 'Customer' in Billing (payment method, invoices) differs from 'Customer' in Support (tickets, SLA), so each context keeps its own model and they translate at the edge. Bounded contexts are the best candidates for module or service boundaries.",
+      "level": "easy"
+    },
+    {
+      "q": "What is ubiquitous language and why does it matter?",
+      "a": "The shared vocabulary that domain experts and engineers use in conversation, docs and code within one bounded context: if the business says 'policy lapses', the code has Policy.lapse(), not updateStatus(3). It removes translation errors and makes wrong models visible early. A word that means two things is a hint you have two contexts.",
+      "level": "easy"
+    },
+    {
+      "q": "Event vs command: what is the difference?",
+      "a": "A command asks one specific handler to do something and can be rejected: PlaceOrder, imperative, usually one receiver. An event states a fact that already happened: OrderPlaced, past tense, immutable, any number of subscribers, and the publisher does not know or care who reacts. Mixing them up ('events' that expect a reply) creates hidden coupling.",
+      "level": "easy"
+    },
+    {
+      "q": "What does an API gateway do?",
+      "a": "A single entry point in front of services that handles cross-cutting edge concerns: routing, TLS termination, authentication, rate limiting, request shaping and sometimes response aggregation. Clients see one host instead of many services. Gotcha: keep business logic out of it, or the gateway becomes a shared bottleneck every team must change.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the Backend-for-Frontend (BFF) pattern?",
+      "a": "A dedicated backend per client type (mobile, web, partner) that aggregates and shapes data from downstream services for exactly what that UI needs. The mobile BFF can return one compact payload per screen and handle versioning for old app builds. It is owned by the frontend team; the risk is duplicated logic across BFFs, so keep domain rules in services.",
+      "level": "easy"
+    },
+    {
+      "q": "What does 'each service owns its data' mean?",
+      "a": "Only the owning service reads or writes its tables; everyone else goes through its API or consumes its events. A shared database lets other teams couple to your schema, so a column rename breaks services you have never heard of. Ownership is about access, not necessarily separate servers: separate schemas with separate credentials can be enough.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the strangler fig pattern?",
+      "a": "Replace a legacy system incrementally: put a routing facade (proxy or gateway) in front of it, rebuild one capability at a time in the new system, switch that route over, and repeat until the old system can be retired. Each step is small and reversible, unlike a big-bang rewrite. Keep the facade thin and track which routes are migrated.",
+      "level": "easy"
+    },
+    {
+      "q": "What is an architecture decision record (ADR)?",
+      "a": "A short, versioned document for one significant decision: context, the decision, options considered and the consequences (good and bad). Stored next to the code, numbered, and never edited after acceptance; a later ADR supersedes it. It answers 'why is it built like this?' years later, when the people who decided have moved on.",
+      "level": "easy"
+    },
+    {
+      "q": "What are quality attributes in architecture?",
+      "a": "The non-functional properties a design is judged on: availability, latency, throughput, scalability, cost, security, operability, modifiability. Requirements are usually functional; architecture is mostly driven by these. Make them measurable ('p99 under 300 ms at 2k rps', '99.9% monthly') because vague goals cannot settle trade-offs.",
+      "level": "easy"
+    },
+    {
+      "q": "Layered vs hexagonal architecture for a backend service?",
+      "a": "Layered stacks controller -> service -> repository, and the domain often ends up depending on the database layer. Hexagonal (ports and adapters) puts the domain in the centre and defines ports (interfaces) it needs; HTTP, Kafka and Postgres are adapters plugged in from outside. Hexagonal makes the core testable without infrastructure and lets you swap adapters.",
+      "level": "medium"
+    },
+    {
+      "q": "Hexagonal vs clean vs onion architecture: do they really differ?",
+      "a": "Mostly in vocabulary. All three put the domain at the centre and point dependencies inward, so infrastructure depends on the core, never the reverse. Clean adds named rings (entities, use cases, interface adapters); hexagonal talks of driving and driven ports. In interviews, explain the dependency rule and its payoff rather than arguing labels.",
+      "level": "medium"
+    },
+    {
+      "q": "What is an aggregate and how big should it be?",
+      "a": "A cluster of entities treated as one consistency unit with a single root (Order with its OrderLines); outside code only references the root by ID, and each transaction modifies one aggregate. Keep them small: big aggregates cause lock contention and slow loads. Rules that span aggregates are enforced with eventual consistency via domain events.",
+      "level": "medium"
+    },
+    {
+      "q": "Choreography vs orchestration for multi-service workflows?",
+      "a": "Choreography: each service reacts to events and emits its own, with no central brain; loosely coupled but the overall flow is implicit and hard to trace. Orchestration: a coordinator (a saga orchestrator, Temporal, Step Functions) tells each service what to do next; the flow is explicit and easy to monitor, but the orchestrator knows everyone. Use orchestration for long, business-critical flows.",
+      "level": "medium"
+    },
+    {
+      "q": "What is event sourcing?",
+      "a": "Instead of storing current state, you store the append-only sequence of domain events (Deposited, Withdrew) and rebuild state by replaying them. You get a complete audit log, time travel and new projections from old history. Costs: event schema evolution forever, snapshots for long streams, and querying needs separate read models.",
+      "level": "medium"
+    },
+    {
+      "q": "What is CQRS and when is it worth it?",
+      "a": "Command Query Responsibility Segregation: separate the write model (validates commands, enforces invariants) from one or more read models optimised for queries, often updated asynchronously from events. Worth it when reads and writes have very different shapes or scale. Gotcha: async read models are eventually consistent, so the UI must handle lag.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you design compensations in a saga?",
+      "a": "Every step that can be followed by a failure needs a semantic undo: ReserveStock -> ReleaseStock, ChargeCard -> Refund. Compensations are new business actions, not rollbacks, and must be idempotent and retryable. Order steps so the hard-to-undo ones (send email, ship) come last, after the pivot step that decides success.",
+      "level": "medium"
+    },
+    {
+      "q": "Outbox relay: polling vs change data capture?",
+      "a": "Both publish rows written to the outbox table in the same transaction as the business change. Polling: a worker selects unsent rows (FOR UPDATE SKIP LOCKED), publishes and marks them; simple, adds DB load and latency. CDC: Debezium tails the write-ahead log and streams inserts to Kafka; low latency, more infrastructure. Either way delivery is at-least-once.",
+      "level": "medium"
+    },
+    {
+      "q": "What is read-your-writes consistency and how do you provide it?",
+      "a": "A user always sees their own updates immediately, even if others may see them later. Provide it by routing that user's reads to the primary for a short window after a write, by passing a version or LSN token and reading from a replica only once it has caught up, or by having the client merge its own pending writes optimistically.",
+      "level": "medium"
+    },
+    {
+      "q": "What do a service mesh and sidecars give you?",
+      "a": "A sidecar proxy (Envoy) runs next to each service instance and handles traffic; the mesh control plane (Istio, Linkerd) configures them all. You get mTLS, retries, timeouts, traffic splitting and uniform telemetry without code changes. Costs: extra latency hop, memory per pod and real operational complexity; only worth it at many services.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a bulkhead?",
+      "a": "Isolating resources so one failing part cannot sink the rest, like watertight compartments in a ship. Give each downstream dependency its own connection pool or thread pool, separate queues per tenant or priority, or separate deployments for critical paths. Then a slow recommendation service exhausts only its own pool, and checkout keeps working.",
+      "level": "medium"
+    },
+    {
+      "q": "What is backpressure and how do you apply it?",
+      "a": "A way for a slow consumer to signal producers to slow down instead of being overwhelmed. Apply it with bounded queues that block or reject when full, pull-based consumption (Kafka consumers fetch at their pace), HTTP 429 or 503 with Retry-After, and load shedding of low-priority work. An unbounded queue just converts overload into memory exhaustion and huge latency.",
+      "level": "medium"
+    },
+    {
+      "q": "Multi-tenancy: shared schema vs schema-per-tenant vs database-per-tenant?",
+      "a": "Shared tables with a tenant_id column are cheapest and simplest to operate, but every query must filter (use row-level security) and noisy neighbours share resources. Schema-per-tenant isolates better but migrations multiply. Database-per-tenant gives the strongest isolation, per-tenant backups and residency, at the highest cost. Many SaaS products mix: pooled by default, dedicated for big customers.",
+      "level": "medium"
+    },
+    {
+      "q": "Why is exactly-once delivery a myth, and what do you build instead?",
+      "a": "Over an unreliable network a sender cannot tell a lost message from a lost ack, so it must either retry (possible duplicates) or not (possible loss). What systems call exactly-once (Kafka transactions) is exactly-once processing inside one system. Across boundaries you build at-least-once delivery plus idempotent consumers, which gives effectively-once outcomes.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you make a message consumer idempotent?",
+      "a": "Give every message a stable ID and record processed IDs in the same transaction as the side effect (an inbox or processed_messages table with a unique key), so a redelivery is detected and skipped. Alternatively make the operation naturally idempotent: upserts, set-to-value instead of increment, or version checks. External calls need an idempotency key too.",
+      "level": "hard"
+    },
+    {
+      "q": "What goes wrong with event sourcing in production?",
+      "a": "Events are forever, so schema changes need upcasters or versioned events; replaying millions of events is slow without snapshots; rebuilding projections can take hours; GDPR erasure clashes with immutability (use crypto-shredding of per-user keys); and teams leak internal events as public contracts. Use it for domains that truly need history, not everywhere.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you recognise and avoid a distributed monolith?",
+      "a": "Symptoms: services must deploy together, one request fans out through long synchronous call chains, a shared database or shared domain library, and one outage takes everything down. Avoid it by drawing boundaries around business capabilities, preferring async events between contexts, owning data per service and versioning contracts so services ship independently.",
+      "level": "hard"
+    },
+    {
+      "q": "How does a service get data owned by another service?",
+      "a": "Options: call the owner's API at request time (simple, but adds latency and runtime coupling), API composition in a gateway or BFF for read screens, or keep a local read-only replica built from the owner's events (fast and resilient, but eventually consistent and more storage). Never read the other service's tables directly.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you evaluate an architecture trade-off?",
+      "a": "Name the quality attributes that matter most for this system and rank them, list two or three real options, and score each against concrete scenarios ('a region fails', 'traffic triples', 'a new team joins'), as in ATAM. Make costs explicit: run cost, operability, team skills, reversibility. Prefer the cheapest reversible option and record the decision in an ADR.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you extract a service's data from a shared database safely?",
+      "a": "Move ownership in steps: route all access through the new service's API first, then create its own store, dual-write or stream changes with CDC while backfilling, compare reads between old and new (shadow reads), switch reads, then writes, and finally revoke other services' access and drop the old tables. Each step is reversible and verified.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you handle noisy neighbours in a multi-tenant system?",
+      "a": "Measure usage per tenant first. Then add per-tenant rate limits and quotas, fair-share queues (one queue or weight per tenant instead of FIFO for everyone), bulkheaded worker pools, and query timeouts. Move outlier tenants to dedicated cells or shards. Cell-based architecture caps the blast radius of any one tenant to its cell.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you evolve event schemas without breaking consumers?",
+      "a": "Only make backward-compatible changes: add optional fields with defaults, never rename or change a field's meaning. Enforce it with a schema registry (Avro or Protobuf with compatibility checks in CI). For a breaking change, publish a new versioned event type alongside the old one, migrate consumers, then retire the old one. Consumers must ignore unknown fields.",
+      "level": "hard"
+    },
+    {
+      "q": "Domain events vs integration events?",
+      "a": "Domain events are internal to a bounded context, fine-grained and free to change with the model (LineItemAdded). Integration events are published to other contexts as a stable, versioned contract, usually coarser and carrying the data consumers need (OrderSubmitted with totals). Translating domain to integration events keeps your internal model private.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a layered (n-tier) architecture, and what is the sinkhole anti-pattern?",
+      "a": "Code is split into horizontal layers, typically presentation, business, persistence and database, each calling only the layer below (closed layers); tiers are the same idea deployed separately. It is simple and familiar and fits small CRUD apps. The sinkhole anti-pattern is when most requests just pass through layers that add no logic, and every feature change still touches every layer.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the microkernel (plug-in) architecture style?",
+      "a": "A minimal core system provides the shared runtime and a plug-in contract; features live in independent plug-ins registered through it. IDEs (VS Code extensions, IntelliJ plugins), browsers and rules or claims-processing engines work this way. It suits products that need customer-specific or third-party extensions. The hard parts are a stable plug-in API, versioning and isolating a faulty plug-in.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the pipes-and-filters architecture style?",
+      "a": "Processing is a chain of independent filters, each doing one transformation, connected by pipes that carry data one way. Unix shell pipelines, compilers, ETL jobs and media processing work like this. Filters are reusable, testable alone and can be reordered or scaled independently. It fits staged data transformation, not interactive workflows with lots of shared state.",
+      "level": "easy"
+    },
+    {
+      "q": "Event-driven architecture: broker vs mediator topology?",
+      "a": "In the broker topology, services publish events to a broker such as Kafka, and whoever is interested reacts and publishes further events; nothing is in charge, so it scales and decouples well but the end-to-end flow is hard to see and error handling is scattered. In the mediator topology, an orchestrator receives the initiating event and directs each step, gaining control and error handling at the cost of coupling to it.",
+      "level": "medium"
+    },
+    {
+      "q": "SOA vs microservices: what actually differs?",
+      "a": "Both split a system into services, but classic SOA shares a lot: an enterprise service bus (ESB) holding routing and transformation logic, canonical data models and often shared databases, with services sized for enterprise-wide reuse. Microservices keep smart endpoints and dumb pipes, give each service its own data and deploy pipeline, and size services around one bounded context and team.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a serverless (function-based) architecture and when does it fit?",
+      "a": "The app is built from short-lived functions (AWS Lambda, Azure Functions, Cloud Run functions) triggered by HTTP, queues, storage events or schedules, with managed services such as DynamoDB and S3 holding state. You pay per invocation and scale to zero. It fits spiky or low traffic, event glue and background jobs; it fits poorly for steady high load, long-running work and latency paths hurt by cold starts.",
+      "level": "medium"
+    },
+    {
+      "q": "What is space-based architecture?",
+      "a": "Processing units each hold the application plus a replica of an in-memory data grid, so requests are served from memory with no central database on the hot path. Middleware handles routing, replication and elastic scaling, and data pumps write changes asynchronously to the database. It fits extreme, spiky concurrency such as ticket sales or auctions, at the cost of complexity, delayed persistence and hard testing.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a cell-based architecture and why do large platforms use it?",
+      "a": "The system is split into many identical, independent cells, each a full copy of the stack with its own data serving a subset of customers, behind a thin router that maps each customer or tenant to a cell. A bad deploy, poison request or overload hits only one cell's users, shrinking the blast radius. AWS and Slack use it; the costs are the routing layer, rebalancing tenants and cross-cell features.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you choose an architecture style for a new system?",
+      "a": "Start from the driving quality attributes, not fashion: domain partitioning and team count point to a modular monolith or services; extreme elasticity to space-based or serverless; extensibility to microkernel; staged data processing to pipes and filters; asynchronous reactions to event-driven. Weigh cost, team skills and operability, pick the simplest style that meets the top two attributes, and record why in an ADR.",
+      "level": "hard"
+    },
+    {
+      "q": "Same Clean Architecture in Go, Kotlin and Python: what changes?",
+      "a": "The dependency rule is the same; the idioms differ. Go: small interfaces declared in the consuming package, satisfied implicitly, wired by hand in main. Kotlin: interfaces in a domain module the build enforces, suspend functions and Flow at the ports, DI via Spring, Koin or Hilt. Python: typing.Protocol ports, duck typing, FastAPI Depends() or a composition root, and only discipline or import-linter enforces boundaries.",
+      "level": "hard"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "key": "senior_eng",
+  "title": "Senior engineering",
+  "cards": [
+    {
+      "q": "What separates a senior engineer from a mid-level one?",
+      "a": "Scope and judgement, not just code quality. A senior engineer turns an ambiguous problem into a plan, spots risks before they bite, makes trade-offs explicit, delivers through others (reviews, docs, unblocking) and owns outcomes after launch. Mid-level engineers execute well-defined tasks; seniors define the tasks.",
+      "level": "easy"
+    },
+    {
+      "q": "What goes into a good design doc?",
+      "a": "Context and the problem, goals and explicit non-goals, the proposed design, alternatives considered with why they lost, risks and open questions, rollout and rollback plan, and how success is measured. Keep it short enough to be read (often 2-6 pages); the alternatives and non-goals sections are where reviewers find the real value.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a spike and when should you run one?",
+      "a": "A short, time-boxed investigation (a day or two) to answer one specific question that blocks an estimate or decision: 'can this SDK stream audio in the background?' The output is an answer and a recommendation, not production code, so throw the code away. Run one when uncertainty, not effort, dominates the estimate.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a walking skeleton?",
+      "a": "The thinnest end-to-end version of a system that actually runs in production-like conditions: UI -> API -> database -> deploy pipeline, doing one trivial thing. It flushes out integration, infrastructure and deployment risks in week one instead of at the end, and gives every later feature a working path to plug into.",
+      "level": "easy"
+    },
+    {
+      "q": "What makes a code review comment teach rather than block?",
+      "a": "It explains the why and the risk, not just the fix ('this runs on the main thread, so a slow disk will drop frames; move it to an isolate'), separates blocking issues from nits (prefix 'nit:'), asks questions when unsure, and points to a doc or example. Praise good choices too. Review the design first, style last, and let linters handle formatting.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a blameless postmortem?",
+      "a": "A written review after an incident that looks for systemic causes, not a person to blame: timeline, impact, contributing factors, what went well, and action items with owners and dates. Blamelessness matters because people hide information when they fear punishment. Ask 'what made this mistake easy to make?' instead of 'who did it?'.",
+      "level": "easy"
+    },
+    {
+      "q": "What are SLIs, SLOs and error budgets?",
+      "a": "An SLI is a measured indicator of user experience (share of requests under 300 ms, share of successful checkouts). An SLO is the target for it over a window (99.9% over 28 days). The error budget is what is left (0.1%): while budget remains, ship features; when it burns out, prioritise reliability. Define SLIs from the user's view, not CPU usage.",
+      "level": "easy"
+    },
+    {
+      "q": "What does 'choose boring technology' mean?",
+      "a": "Prefer well-understood tools whose failure modes are known (Postgres, a monolith, a queue you already run) and spend your limited 'innovation tokens' only where new tech gives a real competitive edge. Every new technology adds operations, hiring, debugging and on-call cost that lasts long after the excitement fades.",
+      "level": "easy"
+    },
+    {
+      "q": "Why measure before optimizing?",
+      "a": "Intuition about bottlenecks is usually wrong; the slow part is often I/O, a query in a loop or a lock, not the code you suspected. Profile first (Flutter DevTools, Android Studio profiler, pprof, EXPLAIN ANALYZE), set a target, change one thing, and measure again. Otherwise you add complexity without proof of benefit.",
+      "level": "easy"
+    },
+    {
+      "q": "What does ownership mean beyond writing the code?",
+      "a": "Owning the outcome: it is monitored, documented, on-call can operate it, it meets its SLO, and it actually solved the user's problem. Owners follow up after launch, read the dashboards, fix the flaky test they found and close the loop with stakeholders. 'It works on my machine and the ticket is closed' is not ownership.",
+      "level": "easy"
+    },
+    {
+      "q": "What are the common staff engineer archetypes?",
+      "a": "Tech lead (guides one team's execution and direction), architect (owns technical direction across an area), solver (dives into the hardest problems wherever they are) and right hand (extends an executive's reach across the org). Knowing which one a role expects helps you answer 'what would your first 90 days look like?'.",
+      "level": "easy"
+    },
+    {
+      "q": "How do you communicate a technical trade-off to non-engineers?",
+      "a": "Translate options into what they care about: time, cost, risk and user impact. Present two or three options in a table ('ship in 2 weeks with manual retry vs 5 weeks fully automated'), state your recommendation and why, and say what you would need to change your mind. Avoid jargon and do not hide the downside of your pick.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you estimate work with high uncertainty?",
+      "a": "Break it into pieces, estimate each as a range (best/likely/worst), and flag the unknowns explicitly. Spike the riskiest unknowns first, then re-estimate. Communicate a range with confidence ('3-5 weeks, 80% sure once the API spike is done') rather than a single date, and update it as you learn instead of waiting to miss it.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you manage technical debt deliberately?",
+      "a": "Treat it like financial debt: record it (a debt register with cost and 'interest' paid each sprint), take it on knowingly with a payoff plan, and pay it down where it slows the work you are about to do. Fold fixes into feature work near that code, or reserve steady capacity (say 15-20%). Untracked debt only gets noticed during incidents.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you decide build vs buy?",
+      "a": "Build what differentiates you; buy or adopt what is a commodity (auth, payments, email, analytics). Compare total cost of ownership, not licence vs salary: integration, maintenance, on-call, upgrades and lock-in on one side; time-to-market and vendor risk on the other. Check the exit path: can you migrate off it if pricing or quality changes?",
+      "level": "medium"
+    },
+    {
+      "q": "How do you say no to a feature request without damaging trust?",
+      "a": "Start from the underlying goal ('what problem does this solve?'), then make the cost visible against current priorities: 'yes, if we drop X' or 'not this quarter, here is why'. Offer a smaller alternative that meets most of the need. Saying no to the solution while serving the goal keeps trust; a silent 'maybe' that never ships destroys it.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you lead an incident as incident commander?",
+      "a": "Coordinate, do not debug: declare the incident and severity, assign roles (ops lead, communications), keep a timeline in one channel, and post regular status updates to stakeholders. Prioritise mitigation over root cause: roll back, fail over or disable the flag first. Hand off explicitly if it runs long, and schedule the postmortem.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you use an error budget to balance features and reliability?",
+      "a": "Agree in advance on a policy: while the budget is healthy, teams ship freely and can take risks; when burn rate alerts fire or the budget is spent, feature releases pause and the team works on reliability until it recovers. It turns 'ops vs product' arguments into a shared, data-driven rule decided before the pressure is on.",
+      "level": "medium"
+    },
+    {
+      "q": "What is observability-driven development?",
+      "a": "Designing a feature's telemetry as part of building it: decide which questions you will need to answer in production, then add structured logs, metrics and trace spans (OpenTelemetry) with useful attributes like user tier or app version. After deploy, check the dashboards to confirm it behaves as expected. You ship features you can debug without a redeploy.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you keep an API backward compatible?",
+      "a": "Make only additive changes: new optional fields and endpoints, never removed or renamed fields or changed meanings. For breaking changes use expand-and-contract: add the new shape, migrate clients, watch usage metrics, then remove the old one after a published deprecation window. Mobile makes this strict, because old app versions live for years.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you mentor someone and raise the team's level?",
+      "a": "Agree on goals, then give stretch work with a safety net: pair on the first part, let them drive the rest, review with questions rather than answers. Delegate decisions, not just tasks. Scale yourself with docs, templates, brown-bag talks and good review comments, so knowledge does not depend on you being in the room.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you keep on-call healthy?",
+      "a": "Page only on actionable, user-impacting symptoms (SLO burn), not on every CPU spike; every alert needs a runbook. Track pages per shift and treat noisy alerts as bugs to fix or delete. Have a fair rotation with a secondary, hand-offs and time off after bad nights, and feed recurring issues into planning so the same page does not come back.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you evaluate a new tool or framework for the team?",
+      "a": "Start from the problem it solves and what you use today. Check maturity (releases, maintainers, issue response), ecosystem, licence, security record, migration and exit cost, and fit with team skills. Run a time-boxed proof of concept on a real but low-risk slice with success criteria set upfront, then write the decision up as an ADR.",
+      "level": "medium"
+    },
+    {
+      "q": "What does security and privacy by default look like day to day?",
+      "a": "Least privilege for services and people, secrets in a secret manager (never in code or logs), input validation and parameterised queries, dependency scanning in CI, and data minimisation: collect only what you need, redact PII from logs, set retention. Threat-model new features briefly in the design doc instead of bolting security on at the end.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you plan a large migration safely?",
+      "a": "Define the end state and why it is worth it, then break it into small reversible steps: build the new path behind a flag, dual-run or shadow traffic to compare results, migrate in cohorts (internal users, 1%, 10%, all), and keep rollback ready at every step. Track progress with a visible burndown and finish the last 10%; half-done migrations cost double.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you run a performance investigation end to end?",
+      "a": "Define the user-visible symptom and a target (p95 screen load under 1 s), reproduce it with realistic data, measure to find the bottleneck (traces, profiler, flame graphs), form one hypothesis, change one thing, re-measure against the baseline, and guard the win with a regression test or dashboard alert so it does not silently come back.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you get an RFC adopted?",
+      "a": "Socialise before you publish: talk to the people most affected, learn their constraints and fold them in, so the doc holds no surprises. Lead with the problem and evidence, show alternatives fairly, and name a decision maker and a deadline for comments. Resolve objections in the doc or in a short meeting, then record the outcome.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you scope a big project to deliver value early?",
+      "a": "Cut it into vertical slices that each deliver something usable end to end, rather than horizontal layers (all of the backend, then all of the UI). Find the smallest slice that tests the riskiest assumption, ship it to real users, and let the results reorder the rest. Write down what is explicitly out of scope to stop silent growth.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you make the case to leadership for paying down tech debt?",
+      "a": "Frame it in business terms with data: lead time for changes in that area, incident count and minutes, onboarding time, or features delayed because of it. Propose a bounded investment with a measurable outcome ('two sprints to cut checkout deploy time from 2 days to 2 hours'), then report the result to earn trust for the next one.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you resolve a deadlocked design debate?",
+      "a": "Move from opinions to criteria: agree on the requirements and what matters most, list each option's trade-offs against them, and identify what evidence would settle it (a benchmark, a spike). If it is still split and the decision is reversible, let the owner decide quickly and commit; escalate only irreversible ones. Record it in an ADR.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you roll out a risky change safely?",
+      "a": "Separate deploy from release: ship the code dark behind a feature flag, enable it for internal users, then canary to a small percentage while watching error rates, latency and business metrics against the control. Define rollback triggers in advance and make rollback a flag flip. Remove the flag afterwards so flags do not become debt.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you answer 'Tell me about a hard trade-off you made'?",
+      "a": "Use a real decision with two good options. Give the context and constraints, the options and what each cost, the criteria you used and who you involved, the decision and how you mitigated its downside, then the measured outcome and what you would change. Interviewers look for explicit criteria and owning the cost, not a perfect result.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you improve reliability of a system you just joined?",
+      "a": "Listen and measure first: read recent incidents and postmortems, talk to on-call, and find what users actually experience. Define SLIs and SLOs for the key journeys, then attack the biggest sources of user-facing failure (often deploys, dependencies and missing timeouts). Show quick wins, then invest in the systemic fixes the data points to.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you choose what to work on as a staff engineer?",
+      "a": "Look for work that is important and that only you are positioned to do: problems spanning teams, risks nobody owns, decisions blocking several roadmaps. Check alignment with company priorities, prefer leverage (a platform or standard that helps many teams) over heroics, and drop or delegate work others can do well. Revisit the list each quarter.",
+      "level": "hard"
+    }
+  ]
+}

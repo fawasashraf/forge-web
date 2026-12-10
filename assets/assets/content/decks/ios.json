@@ -1,0 +1,141 @@
+{
+  "key": "ios",
+  "title": "iOS & Swift",
+  "cards": [
+    {
+      "q": "Struct vs class in Swift?",
+      "a": "Structs are value types, copied on assignment, with no inheritance; classes are reference types with shared identity, inheritance and deinit. Prefer structs for models for predictable, thread-friendly semantics; use classes when identity or shared mutable state is needed.",
+      "level": "easy"
+    },
+    {
+      "q": "How does ARC manage memory?",
+      "a": "Automatic Reference Counting inserts retain and release calls at compile time and frees an object when its strong reference count hits zero. It is deterministic, unlike a tracing GC, but cannot break reference cycles by itself.",
+      "level": "easy"
+    },
+    {
+      "q": "strong vs weak vs unowned references?",
+      "a": "Strong references keep an object alive. weak does not, is optional and becomes nil when the object is freed. unowned does not either and is non-optional; accessing it after deallocation crashes. Use unowned only when the referent outlives the reference.",
+      "level": "easy"
+    },
+    {
+      "q": "What is an optional and how do you unwrap one safely?",
+      "a": "Optional<T> holds a value or nil. Unwrap with if let, guard let, optional chaining (?.) or nil-coalescing (??). Force unwrapping (!) crashes on nil and should be limited to true invariants.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Codable?",
+      "a": "A typealias for Encodable & Decodable. The compiler synthesizes conformance for types whose properties are Codable, used with JSONEncoder and JSONDecoder. CodingKeys rename fields and custom init(from:) handles irregular payloads.",
+      "level": "easy"
+    },
+    {
+      "q": "@State vs @Binding in SwiftUI?",
+      "a": "@State is local, view-owned value storage that SwiftUI keeps across view re-creation. @Binding is a two-way reference to state owned elsewhere, passed with $value, so a child can read and write the parent's state.",
+      "level": "easy"
+    },
+    {
+      "q": "What does async/await give over completion handlers?",
+      "a": "Linear code that reads top to bottom, errors thrown and caught with try, no forgotten completion calls, and built-in cancellation through tasks. The compiler checks that async functions are awaited from async contexts.",
+      "level": "easy"
+    },
+    {
+      "q": "Keychain vs UserDefaults?",
+      "a": "UserDefaults is an unencrypted plist for small preferences. The Keychain stores secrets like tokens and passwords encrypted, with access control options, and items can persist across app reinstalls. Never put credentials in UserDefaults.",
+      "level": "easy"
+    },
+    {
+      "q": "How do closures cause retain cycles and how do you fix them?",
+      "a": "A closure stored on an object that captures self strongly makes object and closure keep each other alive. Use a capture list like [weak self] and unwrap with guard let self. Non-escaping closures cannot create such cycles.",
+      "level": "medium"
+    },
+    {
+      "q": "What is copy-on-write?",
+      "a": "Standard collections like Array and Dictionary share storage when copied and only duplicate it when one copy is mutated and the buffer is not uniquely referenced. Value semantics stay cheap. Custom types can implement it with isKnownUniquelyReferenced.",
+      "level": "medium"
+    },
+    {
+      "q": "some vs any in Swift?",
+      "a": "some P is an opaque type: one concrete type chosen by the implementation, fixed and known to the compiler, so it is fast and keeps associated types. any P is an existential box that can hold any conforming type at runtime, with dynamic dispatch and some limits.",
+      "level": "medium"
+    },
+    {
+      "q": "@Observable vs ObservableObject?",
+      "a": "ObservableObject with @Published invalidates every view observing the object when any published property changes. The Observation framework's @Observable macro (iOS 17+) tracks which properties each view reads and updates only those views, with less boilerplate.",
+      "level": "medium"
+    },
+    {
+      "q": "@StateObject vs @ObservedObject?",
+      "a": "@StateObject makes the view own the object and creates it once for the view's lifetime. @ObservedObject does not own it, so if the view creates it inline, it may be recreated on every parent update and lose state. With @Observable, use @State to own instead.",
+      "level": "medium"
+    },
+    {
+      "q": "How does SwiftUI view identity work?",
+      "a": "Views have structural identity from their position in the hierarchy and explicit identity via id() or ForEach IDs. When identity changes, SwiftUI treats it as a new view, resets its state and plays transitions. Unstable IDs cause lost state and poor performance.",
+      "level": "medium"
+    },
+    {
+      "q": "What is an actor in Swift?",
+      "a": "An actor is a reference type that protects its mutable state by serializing access: outside code must await calls, and only one task runs on the actor at a time. This prevents data races, though not logical races across suspension points.",
+      "level": "medium"
+    },
+    {
+      "q": "What does @MainActor do?",
+      "a": "It isolates a function, property or type to the main actor, so its code runs on the main thread. Callers outside must await. It replaces DispatchQueue.main.async for UI updates and is checked by the compiler.",
+      "level": "medium"
+    },
+    {
+      "q": "What is Sendable?",
+      "a": "A marker protocol for types safe to pass across concurrency domains: value types with Sendable members, actors, immutable final classes, or classes with internal synchronization. Closures can be @Sendable. Swift 6 checks this at compile time.",
+      "level": "medium"
+    },
+    {
+      "q": "Task vs Task.detached?",
+      "a": "Task { } inherits the current actor, priority and task-local values but is unstructured, so you must hold it to cancel it. Task.detached inherits none of these. Prefer structured async let or task groups; use detached rarely.",
+      "level": "medium"
+    },
+    {
+      "q": "async let vs TaskGroup?",
+      "a": "async let starts a fixed number of child tasks in parallel that you await later. withTaskGroup handles a dynamic number of child tasks and collects results as they finish. Both are structured: children are cancelled if the scope exits early.",
+      "level": "medium"
+    },
+    {
+      "q": "Which Instruments would you use for memory and CPU issues?",
+      "a": "Time Profiler for CPU hot spots, Allocations for growth and abandoned memory with generations, Leaks for unreachable cycles, and Xcode's Memory Graph Debugger to see who retains an object. Hangs and Animation Hitches cover main-thread stalls.",
+      "level": "medium"
+    },
+    {
+      "q": "What does Swift 6 language mode change about concurrency?",
+      "a": "Data-race safety checking becomes errors, not warnings: the compiler verifies actor isolation and Sendable across boundaries. Migration often means isolating UI types to @MainActor, making models Sendable, and using actors for shared mutable state.",
+      "level": "hard"
+    },
+    {
+      "q": "What is actor reentrancy and why can it cause bugs?",
+      "a": "When an actor method awaits, the actor can run other calls in the meantime. State you checked before the await may have changed after it. Re-check state after each await, or cache in-flight tasks, e.g. keep a Task per key to dedupe.",
+      "level": "hard"
+    },
+    {
+      "q": "What did Swift 6.2's approachable concurrency change?",
+      "a": "Modules can opt into main-actor default isolation, so code runs on the main actor unless marked otherwise. Nonisolated async functions can run on the caller's actor (nonisolated(nonsending)), and @concurrent explicitly moves work off the actor.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you bridge a delegate or callback API to async/await?",
+      "a": "Use withCheckedContinuation or withCheckedThrowingContinuation and resume exactly once; resuming twice crashes and never resuming leaks the task. For multiple values, wrap the delegate in an AsyncStream and finish it on completion.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you schedule background work on iOS?",
+      "a": "Use BGTaskScheduler with BGAppRefreshTask for short updates and BGProcessingTask for longer maintenance, registered at launch with identifiers in Info.plist. The system decides when to run them based on usage and power, so they are not exact.",
+      "level": "hard"
+    },
+    {
+      "q": "How do provisioning profiles and code signing fit together?",
+      "a": "A signing certificate proves the developer identity; an App ID with entitlements defines capabilities; a provisioning profile ties certificate, App ID, entitlements and (for development or ad hoc) device list together. A mismatch with the build's entitlements fails installation.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you debug a SwiftUI view that re-renders too often?",
+      "a": "Use Self._printChanges() in body to log which dependency changed, and the SwiftUI instrument to see update counts. Fixes include @Observable for fine-grained tracking, splitting views, avoiding new identities or closures in body, and stable ForEach IDs.",
+      "level": "hard"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "key": "cross_platform",
+  "title": "Cross-platform",
+  "cards": [
+    {
+      "q": "How does Flutter render UI differently from React Native?",
+      "a": "Flutter draws every pixel itself with its own engine and widget set, so UI looks identical across platforms. React Native maps React components to real native platform views, so it gets native look and behavior but depends on each platform's widgets.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Kotlin Multiplatform?",
+      "a": "A Kotlin technology for sharing code such as networking, persistence and business logic across Android, iOS, desktop, web and server, compiling to JVM bytecode, native binaries via Kotlin/Native, JS or Wasm. UI can stay native or be shared with Compose Multiplatform.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Compose Multiplatform?",
+      "a": "JetBrains' framework that brings Jetpack Compose's declarative UI to iOS, desktop and web on top of KMP. Its iOS support became stable in version 1.8.0 in 2025. On iOS it renders with Skia, like Flutter, rather than UIKit views.",
+      "level": "easy"
+    },
+    {
+      "q": "What is expect/actual in KMP?",
+      "a": "Common code declares an expect function, class or property; each platform source set provides the actual implementation. It suits small platform APIs (UUID, file paths); for larger features, a common interface with platform implementations injected via DI is often cleaner.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Hermes?",
+      "a": "A JavaScript engine built for React Native that compiles JS to bytecode at build time, reducing startup time and memory. It is the default engine, and Hermes V1 became the default in React Native 0.84.",
+      "level": "easy"
+    },
+    {
+      "q": "What was the problem with React Native's old bridge?",
+      "a": "JS and native communicated by asynchronous, batched JSON messages over a bridge. Serialization overhead, no synchronous calls and eager loading of all native modules caused latency, slow startup and janky interactions like gestures.",
+      "level": "easy"
+    },
+    {
+      "q": "What makes up React Native's New Architecture?",
+      "a": "JSI lets JS hold references to C++ objects and call them directly, even synchronously. Fabric is the new C++ renderer, TurboModules are lazily loaded native modules, and Codegen creates typed bindings from TypeScript or Flow specs. Bridgeless mode removes the old bridge.",
+      "level": "medium"
+    },
+    {
+      "q": "Which React Native version made the New Architecture mandatory?",
+      "a": "It became the default in 0.76 and is the only architecture from 0.82 (October 2025); setting it off has no effect. 0.81 and Expo SDK 54 were the last releases that allowed the legacy architecture.",
+      "level": "medium"
+    },
+    {
+      "q": "What does Fabric enable beyond performance?",
+      "a": "Its shared C++ core and synchronous layout let React Native support concurrent React features like transitions and Suspense, synchronous measurement for tooltips and layout effects, and consistent behavior across platforms.",
+      "level": "medium"
+    },
+    {
+      "q": "How does KMP shared code appear to Swift today?",
+      "a": "Kotlin/Native exports an Objective-C framework that Swift consumes, so some features degrade: sealed classes lose exhaustiveness, suspend functions become callbacks or async calls, and generics are limited. Tools like SKIE improve this, and direct Swift export is still in development.",
+      "level": "medium"
+    },
+    {
+      "q": "Flutter vs KMP: when would you pick each?",
+      "a": "Flutter when one team should ship identical UI fast on many platforms and custom design matters more than native widgets. KMP when you want native UI or already have native apps and want to share logic gradually, keeping full platform API access.",
+      "level": "medium"
+    },
+    {
+      "q": "What does choosing Flutter cost in app size and platform fidelity?",
+      "a": "The engine and framework add several megabytes to the binary. Widgets mimic Material and Cupertino rather than using native controls, so new OS UI features and behaviors need Flutter or plugin updates before you can adopt them.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you call a platform SDK from React Native vs Flutter?",
+      "a": "React Native uses native modules, ideally TurboModules with Codegen-typed specs, and native components via Fabric. Flutter uses platform channels, Pigeon for typed channels, or FFI and jnigen for direct calls. Both wrap the SDK in Kotlin/Swift code.",
+      "level": "medium"
+    },
+    {
+      "q": "What is Expo's role in React Native development?",
+      "a": "Expo provides a managed toolchain, SDK modules, config plugins to modify native projects without manual edits, EAS cloud builds and over-the-air updates. Its prebuild flow generates native projects, so most apps can stay in JS while still using custom native code.",
+      "level": "medium"
+    },
+    {
+      "q": "What are over-the-air updates and their limits?",
+      "a": "React Native apps can ship new JS bundles and assets without store review (EAS Update, CodePush-style tools), but native code changes still need a store release. Store policies forbid OTA changes that alter the app's core purpose.",
+      "level": "medium"
+    },
+    {
+      "q": "Can Flutter ship code updates without a store release?",
+      "a": "Not with the standard toolchain, since release builds are AOT-compiled native code. Third-party services like Shorebird patch Dart code at runtime within store rules. Server-driven UI is the other common approach.",
+      "level": "medium"
+    },
+    {
+      "q": "What are typical libraries in a KMP shared module?",
+      "a": "Ktor for networking, kotlinx.serialization for JSON, SQLDelight or Room (now multiplatform) for storage, kotlinx.coroutines and Flow for async, Koin or manual DI, and kotlinx-datetime. Each platform supplies engines or drivers via platform-specific dependencies.",
+      "level": "medium"
+    },
+    {
+      "q": "How does Kotlin/Native manage memory, and what changed?",
+      "a": "It uses a tracing garbage collector, integrated with Swift/Objective-C ARC for objects that cross the interop boundary. The new memory manager, default since Kotlin 1.7.20, removed the old object-freezing rules so objects can be shared between threads freely, like on the JVM.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you integrate KMP into an existing iOS and Android app?",
+      "a": "Start with one low-risk shared module (models, validation, API client), publish it to iOS as an XCFramework or via SPM/CocoaPods, and keep UI native. Agree on API design friendly to Swift, set up CI for both targets, and expand only after the team is comfortable.",
+      "level": "hard"
+    },
+    {
+      "q": "What are the hardest parts of running a Flutter app inside an existing native app?",
+      "a": "Engine startup cost and memory, navigation and back-stack coordination across native and Flutter screens, sharing state and auth between both sides, plugin registration per engine, and build integration (AAR, frameworks) for native teams without Flutter tooling.",
+      "level": "hard"
+    },
+    {
+      "q": "Why might a team migrate from React Native to native or vice versa?",
+      "a": "Away from RN: heavy native features, performance-critical UI or shrinking JS skills. Toward RN: one product team, web reuse with React, faster iteration. The key factors are team skills, required platform APIs and the cost of a partial rewrite.",
+      "level": "hard"
+    },
+    {
+      "q": "How do JSI-based synchronous calls change React Native design?",
+      "a": "Native functions can return immediately to JS, enabling things like synchronous storage reads and worklet libraries. But synchronous native calls on the JS thread block it, so long-running work should still be asynchronous or run on another thread.",
+      "level": "hard"
+    }
+  ]
+}

@@ -1,0 +1,1074 @@
+{
+ "key": "go",
+ "diagrams": [
+  {
+   "q": "Why is Go a popular choice for backend services?",
+   "kind": "hub",
+   "root": {
+    "label": "Go backend",
+    "note": "Small language, big stdlib",
+    "icon": "cloud"
+   },
+   "nodes": [
+    {
+     "label": "Static binary",
+     "note": "One file, tiny container image",
+     "icon": "box"
+    },
+    {
+     "label": "Goroutines",
+     "note": "Thousands of cheap concurrent tasks",
+     "icon": "thread"
+    },
+    {
+     "label": "net/http in stdlib",
+     "note": "Production server, no framework",
+     "icon": "network"
+    },
+    {
+     "label": "Fast compiles",
+     "note": "Quick build and test loop",
+     "icon": "speed"
+    },
+    {
+     "label": "gofmt + go vet",
+     "note": "One style, built-in checks",
+     "icon": "tool"
+    }
+   ],
+   "caption": "Simplicity and cheap concurrency, at the cost of expressiveness."
+  },
+  {
+   "q": "What are Go modules and what does go.mod contain?",
+   "kind": "tree",
+   "root": {
+    "label": "go.mod",
+    "note": "Root of a module",
+    "icon": "doc"
+   },
+   "nodes": [
+    {
+     "label": "module path",
+     "note": "example.com/shop: import prefix",
+     "icon": "link"
+    },
+    {
+     "label": "go 1.23",
+     "note": "Language version for the module",
+     "icon": "code"
+    },
+    {
+     "label": "require",
+     "note": "Dependencies with minimum versions",
+     "icon": "puzzle"
+    },
+    {
+     "label": "replace / exclude",
+     "note": "Local forks, skip bad versions",
+     "icon": "route"
+    },
+    {
+     "label": "go.sum (beside it)",
+     "note": "Checksums verify downloads",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Minimal version selection makes builds reproducible."
+  },
+  {
+   "q": "What are zero values in Go?",
+   "kind": "tree",
+   "root": {
+    "label": "var x T",
+    "note": "Declared without a value",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "int, float: 0",
+     "icon": "data"
+    },
+    {
+     "label": "bool: false",
+     "icon": "check"
+    },
+    {
+     "label": "string: \"\"",
+     "icon": "text"
+    },
+    {
+     "label": "pointer, slice, map: nil",
+     "note": "Also chan, func, interface",
+     "icon": "hidden"
+    },
+    {
+     "label": "struct: fields zeroed",
+     "note": "sync.Mutex{} is ready to use",
+     "icon": "layers"
+    }
+   ],
+   "caption": "No uninitialised memory; design types so zero is usable."
+  },
+  {
+   "q": "How do value receivers differ from pointer receivers?",
+   "kind": "compare",
+   "left": {
+    "title": "func (u User)",
+    "icon": "box",
+    "points": [
+     "Gets a copy",
+     "Mutations are lost",
+     "Fine for small immutable types",
+     "Both T and *T have it"
+    ]
+   },
+   "right": {
+    "title": "func (u *User)",
+    "icon": "link",
+    "points": [
+     "Shares the original",
+     "Can mutate fields",
+     "No copy of big structs",
+     "Only *T's method set"
+    ]
+   },
+   "verdict": "Mutates, is large or holds a Mutex: pointer receiver."
+  },
+  {
+   "q": "How are interfaces satisfied in Go?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "type Reader interface",
+     "note": "Read(p []byte) (int, error)",
+     "icon": "puzzle"
+    },
+    {
+     "label": "type File struct",
+     "note": "No 'implements' declared",
+     "icon": "box"
+    },
+    {
+     "label": "func (f *File) Read(...)",
+     "note": "Method set now matches",
+     "icon": "function"
+    },
+    {
+     "label": "var r io.Reader = f",
+     "note": "Compiler checks it here",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "any type",
+    "adds method",
+    "satisfies"
+   ],
+   "caption": "Having the methods is the declaration."
+  },
+  {
+   "q": "How does Go handle errors?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "v, err := load(id)",
+     "note": "error is the last return",
+     "icon": "function"
+    },
+    {
+     "label": "if err != nil",
+     "note": "Check right away",
+     "icon": "filter"
+    },
+    {
+     "label": "return fmt.Errorf(...)",
+     "note": "Add context, pass up",
+     "icon": "error"
+    },
+    {
+     "label": "use v",
+     "note": "Happy path stays left-aligned",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "call",
+    "failed",
+    "ok"
+   ],
+   "caption": "Failure paths are visible in the code, not thrown."
+  },
+  {
+   "q": "What does defer do and when do deferred calls run?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "defer A()",
+     "note": "Args evaluated now",
+     "icon": "pause"
+    },
+    {
+     "label": "defer B()",
+     "note": "Pushed on a stack",
+     "icon": "pause"
+    },
+    {
+     "label": "function body runs",
+     "note": "May return or panic",
+     "icon": "play"
+    },
+    {
+     "label": "B() runs",
+     "note": "Last deferred, first run",
+     "icon": "refresh"
+    },
+    {
+     "label": "A() runs",
+     "note": "Then the function exits",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "",
+    "",
+    "return",
+    "LIFO"
+   ],
+   "caption": "Defer cleanup right after acquiring the resource."
+  },
+  {
+   "q": "How do maps behave in Go?",
+   "kind": "hub",
+   "root": {
+    "label": "map[string]int",
+    "note": "Hash table, reference type",
+    "icon": "db"
+   },
+   "nodes": [
+    {
+     "label": "v, ok := m[k]",
+     "note": "ok=false for a missing key",
+     "icon": "search"
+    },
+    {
+     "label": "delete(m, k)",
+     "note": "Safe on a missing key",
+     "icon": "trash"
+    },
+    {
+     "label": "Random range order",
+     "note": "Never rely on ordering",
+     "icon": "refresh"
+    },
+    {
+     "label": "nil map write panics",
+     "note": "Use make or a literal",
+     "icon": "warning"
+    },
+    {
+     "label": "Not goroutine-safe",
+     "note": "Mutex or sync.Map",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Use comma-ok, make it first, guard it across goroutines."
+  },
+  {
+   "q": "What is a goroutine?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Goroutines (G)",
+     "note": "go f(); KB-sized growable stacks",
+     "icon": "thread"
+    },
+    {
+     "label": "Go scheduler (P)",
+     "note": "GOMAXPROCS run queues",
+     "icon": "gear"
+    },
+    {
+     "label": "OS threads (M)",
+     "note": "Blocked syscalls get extra threads",
+     "icon": "cpu"
+    },
+    {
+     "label": "CPU cores",
+     "icon": "speed"
+    }
+   ],
+   "caption": "Many goroutines multiplexed onto few threads."
+  },
+  {
+   "q": "How do len, cap and append work on a slice?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "s := make([]int, 2, 4)",
+     "note": "len 2, cap 4",
+     "icon": "data"
+    },
+    {
+     "label": "append(s, 3)",
+     "note": "len 3 <= cap: written in place",
+     "icon": "check"
+    },
+    {
+     "label": "append(s, 4, 5)",
+     "note": "Exceeds cap 4",
+     "icon": "warning"
+    },
+    {
+     "label": "New array allocated",
+     "note": "Copy, cap about doubles",
+     "icon": "memory"
+    },
+    {
+     "label": "s = append(...)",
+     "note": "Always keep the returned slice",
+     "icon": "save"
+    }
+   ],
+   "edges": [
+    "room left",
+    "full",
+    "grow",
+    "reassign"
+   ],
+   "caption": "append may return a slice on a different array."
+  },
+  {
+   "q": "Why can two slices unexpectedly modify each other?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "a := []int{1,2,3,4}",
+     "note": "One backing array",
+     "icon": "data"
+    },
+    {
+     "label": "b := a[1:3]",
+     "note": "Same array, cap 3",
+     "icon": "link"
+    },
+    {
+     "label": "b = append(b, 9)",
+     "note": "Fits in spare capacity",
+     "icon": "warning"
+    },
+    {
+     "label": "a is now [1 2 3 9]",
+     "note": "a[3] silently overwritten",
+     "icon": "error"
+    },
+    {
+     "label": "Fix: a[1:3:3] or Clone",
+     "note": "Forces a separate array",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "slice",
+    "append",
+    "shared",
+    "avoid"
+   ],
+   "caption": "Subslices alias; copy when ownership matters."
+  },
+  {
+   "q": "How do you wrap errors and inspect them with errors.Is and errors.As?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "sql.ErrNoRows",
+     "note": "Sentinel at the bottom",
+     "icon": "db"
+    },
+    {
+     "label": "%w: \"find user: ...\"",
+     "note": "Repository wraps",
+     "icon": "box"
+    },
+    {
+     "label": "%w: \"load profile: ...\"",
+     "note": "Service wraps",
+     "icon": "box"
+    },
+    {
+     "label": "errors.Is(err, target)",
+     "note": "Matches a value in the chain",
+     "icon": "search"
+    },
+    {
+     "label": "errors.As(err, &pe)",
+     "note": "Matches a type, extracts it",
+     "icon": "filter"
+    }
+   ],
+   "edges": [
+    "wrap",
+    "wrap",
+    "inspect",
+    "or"
+   ],
+   "caption": "%w keeps the cause; %v loses it."
+  },
+  {
+   "q": "Buffered vs unbuffered channels?",
+   "kind": "compare",
+   "left": {
+    "title": "make(chan T)",
+    "icon": "send",
+    "points": [
+     "No storage",
+     "Send waits for receiver",
+     "Guaranteed handoff",
+     "Synchronises goroutines"
+    ]
+   },
+   "right": {
+    "title": "make(chan T, n)",
+    "icon": "queue",
+    "points": [
+     "Holds up to n values",
+     "Send blocks only when full",
+     "Decouples speeds",
+     "Semaphore / bounded work"
+    ]
+   },
+   "verdict": "Need a sync point: unbuffered. Need bounded slack: buffered."
+  },
+  {
+   "q": "Who should close a channel, and what happens after it is closed?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Sender: close(ch)",
+     "note": "Means: no more values",
+     "icon": "stop"
+    },
+    {
+     "label": "Buffered values drain",
+     "note": "Receivers still get them",
+     "icon": "inbox"
+    },
+    {
+     "label": "v, ok := <-ch",
+     "note": "Zero value, ok == false",
+     "icon": "check"
+    },
+    {
+     "label": "for range ch exits",
+     "note": "Loop ends cleanly",
+     "icon": "loop"
+    },
+    {
+     "label": "Send or close again",
+     "note": "Panics",
+     "icon": "error"
+    }
+   ],
+   "edges": [
+    "then",
+    "empty",
+    "so",
+    "but"
+   ],
+   "caption": "Senders close; receivers detect it with ok or range."
+  },
+  {
+   "q": "What does select do?",
+   "kind": "hub",
+   "root": {
+    "label": "select { ... }",
+    "note": "Run the first ready case",
+    "icon": "split"
+   },
+   "nodes": [
+    {
+     "label": "case v := <-jobs",
+     "note": "Receive work",
+     "icon": "inbox"
+    },
+    {
+     "label": "case out <- r",
+     "note": "Send a result",
+     "icon": "send"
+    },
+    {
+     "label": "case <-ctx.Done()",
+     "note": "Cancelled: return",
+     "icon": "cancel"
+    },
+    {
+     "label": "case <-time.After(d)",
+     "note": "Timeout",
+     "icon": "timer"
+    },
+    {
+     "label": "default",
+     "note": "Nothing ready: don't block",
+     "icon": "bolt"
+    }
+   ],
+   "caption": "Several ready cases: one is chosen at random."
+  },
+  {
+   "q": "When do you use sync.WaitGroup vs sync.Mutex?",
+   "kind": "compare",
+   "left": {
+    "title": "sync.WaitGroup",
+    "icon": "users",
+    "points": [
+     "Waits for goroutines",
+     "Add before go",
+     "defer wg.Done()",
+     "wg.Wait() blocks"
+    ]
+   },
+   "right": {
+    "title": "sync.Mutex",
+    "icon": "lock",
+    "points": [
+     "Guards shared data",
+     "Lock / defer Unlock",
+     "RWMutex for many readers",
+     "Never copy after use"
+    ]
+   },
+   "verdict": "Waiting for completion: WaitGroup. Protecting data: Mutex."
+  },
+  {
+   "q": "How do you write an HTTP handler and middleware with net/http?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "http.Server",
+     "note": "One goroutine per request",
+     "icon": "network"
+    },
+    {
+     "label": "Logging middleware",
+     "note": "func(next) http.Handler",
+     "icon": "doc"
+    },
+    {
+     "label": "Auth middleware",
+     "note": "Reject early with 401",
+     "icon": "shield"
+    },
+    {
+     "label": "ServeMux",
+     "note": "\"GET /users/{id}\"",
+     "icon": "route"
+    },
+    {
+     "label": "Handler",
+     "note": "r.PathValue(\"id\"); write w",
+     "icon": "function"
+    }
+   ],
+   "edges": [
+    "request",
+    "next",
+    "next",
+    "match"
+   ],
+   "caption": "Middleware wraps handlers; order is outside-in."
+  },
+  {
+   "q": "How do struct tags control encoding/json?",
+   "kind": "tree",
+   "root": {
+    "label": "Struct field tags",
+    "note": "type User struct { ... }",
+    "icon": "code"
+   },
+   "nodes": [
+    {
+     "label": "`json:\"user_id\"`",
+     "note": "Rename the JSON key",
+     "icon": "text"
+    },
+    {
+     "label": ",omitempty",
+     "note": "Skip zero values",
+     "icon": "filter"
+    },
+    {
+     "label": "`json:\"-\"`",
+     "note": "Never encode this field",
+     "icon": "hidden"
+    },
+    {
+     "label": "Lowercase field",
+     "note": "Unexported: silently skipped",
+     "icon": "warning"
+    },
+    {
+     "label": "DisallowUnknownFields",
+     "note": "Strict decoding via Decoder",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Only exported fields cross the JSON boundary."
+  },
+  {
+   "q": "How do you write a table-driven test in Go?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "tests := []struct{...}",
+     "note": "name, in, want",
+     "icon": "data"
+    },
+    {
+     "label": "for _, tc := range tests",
+     "note": "One loop for all cases",
+     "icon": "loop"
+    },
+    {
+     "label": "t.Run(tc.name, ...)",
+     "note": "Named subtest",
+     "icon": "test"
+    },
+    {
+     "label": "got != tc.want",
+     "note": "t.Errorf with case name",
+     "icon": "error"
+    },
+    {
+     "label": "go test -run Parse/empty",
+     "note": "Rerun a single case",
+     "icon": "play"
+    }
+   ],
+   "edges": [
+    "iterate",
+    "per case",
+    "compare",
+    "debug"
+   ],
+   "caption": "New behaviour = one new row in the table."
+  },
+  {
+   "q": "Why does Go favour small interfaces?",
+   "kind": "tree",
+   "root": {
+    "label": "io.ReadWriter",
+    "note": "Composed by embedding",
+    "icon": "puzzle"
+   },
+   "nodes": [
+    {
+     "label": "io.Reader",
+     "note": "Read(p []byte) (n, err)",
+     "icon": "inbox"
+    },
+    {
+     "label": "io.Writer",
+     "note": "Write(p []byte) (n, err)",
+     "icon": "send"
+    },
+    {
+     "label": "Satisfied by many",
+     "note": "File, bytes.Buffer, conn, gzip",
+     "icon": "users"
+    },
+    {
+     "label": "Defined by consumer",
+     "note": "Only the methods it calls",
+     "icon": "user"
+    },
+    {
+     "label": "Easy to fake",
+     "note": "Tests pass a tiny stub",
+     "icon": "test"
+    }
+   ],
+   "caption": "Accept interfaces, return structs."
+  },
+  {
+   "q": "What happens when a goroutine panics, and how does recover work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "panic(\"bad state\")",
+     "note": "Normal flow stops",
+     "icon": "error"
+    },
+    {
+     "label": "Deferred calls run",
+     "note": "Each frame as it unwinds",
+     "icon": "refresh"
+    },
+    {
+     "label": "defer: recover()",
+     "note": "Only direct call in defer",
+     "icon": "shield"
+    },
+    {
+     "label": "Recovered: return error",
+     "note": "Goroutine continues",
+     "icon": "check"
+    },
+    {
+     "label": "No recover: crash",
+     "note": "Whole process exits",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "unwind",
+    "reaches",
+    "caught",
+    "else"
+   ],
+   "caption": "recover works per goroutine; recover in every spawned one."
+  },
+  {
+   "q": "How does context.Context propagate cancellation and deadlines?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "r.Context()",
+     "note": "Cancelled if client leaves",
+     "icon": "network"
+    },
+    {
+     "label": "WithTimeout(ctx, 2s)",
+     "note": "defer cancel()",
+     "icon": "timer"
+    },
+    {
+     "label": "db.QueryContext(ctx)",
+     "note": "Driver aborts the query",
+     "icon": "db"
+    },
+    {
+     "label": "http call with ctx",
+     "note": "Request is cancelled too",
+     "icon": "api"
+    },
+    {
+     "label": "<-ctx.Done()",
+     "note": "Err: DeadlineExceeded",
+     "icon": "cancel"
+    }
+   ],
+   "edges": [
+    "derive",
+    "pass",
+    "pass",
+    "fires"
+   ],
+   "caption": "Cancellation flows down the tree, never up."
+  },
+  {
+   "q": "What is a data race and how does the race detector find it?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Goroutine A",
+     "icon": "thread",
+     "steps": [
+      "read count (5)",
+      "count = 5 + 1",
+      "write 6"
+     ]
+    },
+    {
+     "title": "Goroutine B",
+     "icon": "thread",
+     "steps": [
+      "read count (5)",
+      "count = 5 + 1",
+      "write 6 (lost update)"
+     ]
+    },
+    {
+     "title": "go test -race",
+     "icon": "search",
+     "steps": [
+      "Instruments accesses",
+      "Sees unsynced write",
+      "Prints both stacks"
+     ]
+    }
+   ],
+   "caption": "Fix with a Mutex, atomic or channel; catch it with -race in CI."
+  },
+  {
+   "q": "How do you prevent goroutine leaks?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "go worker(ch)",
+     "note": "Started per request",
+     "icon": "thread"
+    },
+    {
+     "label": "Caller times out",
+     "note": "Stops reading ch",
+     "icon": "timer"
+    },
+    {
+     "label": "ch <- result blocks",
+     "note": "Forever: leak",
+     "icon": "error"
+    },
+    {
+     "label": "Fix: select ctx.Done()",
+     "note": "Or buffered chan of 1",
+     "icon": "check"
+    },
+    {
+     "label": "Detect: pprof goroutines",
+     "note": "Or goleak in tests",
+     "icon": "search"
+    }
+   ],
+   "edges": [
+    "",
+    "nobody reads",
+    "avoid",
+    "verify"
+   ],
+   "caption": "Every goroutine needs a guaranteed way to exit."
+  },
+  {
+   "q": "How do generics work in Go (type parameters and constraints)?",
+   "kind": "tree",
+   "root": {
+    "label": "func Max[T cmp.Ordered]",
+    "note": "Type parameter + constraint",
+    "icon": "function"
+   },
+   "nodes": [
+    {
+     "label": "any",
+     "note": "No operations needed",
+     "icon": "box"
+    },
+    {
+     "label": "comparable",
+     "note": "== and map keys",
+     "icon": "check"
+    },
+    {
+     "label": "~int | ~float64",
+     "note": "Type set; ~ means underlying",
+     "icon": "filter"
+    },
+    {
+     "label": "cmp.Ordered",
+     "note": "Supports < and >",
+     "icon": "chart"
+    },
+    {
+     "label": "Type inference",
+     "note": "Max(3, 7): T is int",
+     "icon": "sparkle"
+    }
+   ],
+   "caption": "Constraints are interfaces; no type params on methods."
+  },
+  {
+   "q": "What was the loop variable capture gotcha before Go 1.22?",
+   "kind": "compare",
+   "left": {
+    "title": "go < 1.22",
+    "icon": "warning",
+    "points": [
+     "One v for whole loop",
+     "Goroutines see last value",
+     "&v aliases one address",
+     "Fix: v := v"
+    ]
+   },
+   "right": {
+    "title": "go >= 1.22",
+    "icon": "check",
+    "points": [
+     "Fresh v each iteration",
+     "Closures capture own copy",
+     "Set by go.mod version",
+     "No shadowing needed"
+    ]
+   },
+   "verdict": "Check go.mod's go line before trusting closures in loops."
+  },
+  {
+   "q": "Why can an interface holding a nil pointer be non-nil?",
+   "kind": "compare",
+   "left": {
+    "title": "return nil",
+    "icon": "check",
+    "points": [
+     "(type nil, value nil)",
+     "err == nil is true",
+     "Correct success path"
+    ]
+   },
+   "right": {
+    "title": "return (*MyErr)(nil)",
+    "icon": "error",
+    "points": [
+     "(type *MyErr, value nil)",
+     "err == nil is false",
+     "Caller sees a fake error"
+    ]
+   },
+   "verdict": "Return the error interface and a literal nil on success."
+  },
+  {
+   "q": "Is golang-standards/project-layout the official Go project layout?",
+   "kind": "compare",
+   "left": {
+    "title": "Myth",
+    "icon": "cancel",
+    "points": [
+     "Official Go standard",
+     "Always add pkg/",
+     "Start with many folders"
+    ]
+   },
+   "right": {
+    "title": "Official guide",
+    "icon": "check",
+    "points": [
+     "Start simple, flat",
+     "cmd/<app> for binaries",
+     "internal/ is enforced",
+     "pkg/ means nothing"
+    ]
+   },
+   "verdict": "Follow go.dev/doc/modules/layout."
+  },
+  {
+   "q": "Should a Go service be packaged by layer or by feature?",
+   "kind": "compare",
+   "left": {
+    "title": "By layer",
+    "icon": "layers",
+    "points": [
+     "controllers/ services/",
+     "Vague: services.Order",
+     "Import cycles"
+    ]
+   },
+   "right": {
+    "title": "By feature",
+    "icon": "puzzle",
+    "points": [
+     "internal/order",
+     "Clear: order.Service",
+     "Cohesive packages",
+     "main wires them"
+    ]
+   },
+   "verdict": "Package by what it provides."
+  },
+  {
+   "q": "Where should interfaces live in a layered Go service?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "order package",
+     "note": "Declares OrderStore interface",
+     "icon": "box"
+    },
+    {
+     "label": "OrderStore",
+     "note": "Get, Save: only what it needs",
+     "icon": "plug"
+    },
+    {
+     "label": "postgres.Store",
+     "note": "Concrete type, no import of order",
+     "icon": "db"
+    },
+    {
+     "label": "main",
+     "note": "Passes the store to order",
+     "icon": "gear"
+    }
+   ],
+   "edges": [
+    "needs",
+    "satisfied implicitly by",
+    "wired in"
+   ],
+   "caption": "Accept interfaces, return structs."
+  },
+  {
+   "q": "How do you wire dependencies in a Go service without a DI framework?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Read config",
+     "note": "Env, flags",
+     "icon": "gear"
+    },
+    {
+     "label": "Open database",
+     "note": "sql.Open, pool",
+     "icon": "db"
+    },
+    {
+     "label": "Stores",
+     "note": "postgres.NewStore(db)",
+     "icon": "box"
+    },
+    {
+     "label": "Services",
+     "note": "order.NewService(store, clock)",
+     "icon": "function"
+    },
+    {
+     "label": "Handlers",
+     "note": "http handlers get services",
+     "icon": "api"
+    },
+    {
+     "label": "Start server",
+     "note": "ListenAndServe",
+     "icon": "play"
+    }
+   ],
+   "caption": "Plain constructors in main; no globals, no init()."
+  },
+  {
+   "q": "What does hexagonal architecture look like in idiomatic Go?",
+   "kind": "hub",
+   "root": {
+    "label": "domain package",
+    "note": "Types, rules, port interfaces",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "http adapter",
+     "note": "Driving: calls the domain",
+     "icon": "api"
+    },
+    {
+     "label": "postgres adapter",
+     "note": "Driven: implements Repository",
+     "icon": "db"
+    },
+    {
+     "label": "smtp adapter",
+     "note": "Driven: implements Notifier",
+     "icon": "send"
+    },
+    {
+     "label": "main",
+     "note": "Assembles adapters",
+     "icon": "gear"
+    }
+   ],
+   "caption": "Adapters import the domain, never the reverse."
+  }
+ ]
+}

@@ -1,0 +1,1389 @@
+{
+  "key": "architecture",
+  "diagrams": [
+    {
+      "q": "What is MVVM?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "View",
+          "note": "Renders state, forwards user actions",
+          "icon": "screen"
+        },
+        {
+          "label": "ViewModel",
+          "note": "Presentation state + logic, no view ref",
+          "icon": "state"
+        },
+        {
+          "label": "Model",
+          "note": "Data and domain logic",
+          "icon": "db"
+        }
+      ],
+      "caption": "The view observes the ViewModel's state stream."
+    },
+    {
+      "q": "What is MVI?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "View",
+          "note": "Renders one state",
+          "icon": "screen"
+        },
+        {
+          "label": "Intent",
+          "note": "User action as a value",
+          "icon": "touch"
+        },
+        {
+          "label": "Reducer",
+          "note": "(state, intent) -> new state",
+          "icon": "function"
+        },
+        {
+          "label": "New state",
+          "note": "Immutable, single object",
+          "icon": "state"
+        }
+      ],
+      "edges": [
+        "emits",
+        "dispatched to",
+        "produces",
+        "rendered by"
+      ],
+      "caption": "Side effects run outside the reducer."
+    },
+    {
+      "q": "What is unidirectional data flow?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "State owner",
+          "note": "ViewModel or store",
+          "icon": "state"
+        },
+        {
+          "label": "UI",
+          "note": "Renders, never mutates",
+          "icon": "screen"
+        },
+        {
+          "label": "Event",
+          "note": "Tap, input, result",
+          "icon": "event"
+        }
+      ],
+      "edges": [
+        "state flows down",
+        "events flow up",
+        "owner updates state"
+      ],
+      "caption": "One path for every change."
+    },
+    {
+      "q": "What is the repository pattern?",
+      "kind": "hub",
+      "root": {
+        "label": "Repository",
+        "note": "Domain-shaped interface",
+        "icon": "box"
+      },
+      "nodes": [
+        {
+          "label": "Remote API",
+          "note": "Network source",
+          "icon": "cloud"
+        },
+        {
+          "label": "Local DB",
+          "note": "Offline copy",
+          "icon": "db"
+        },
+        {
+          "label": "Memory cache",
+          "note": "Fast reads",
+          "icon": "cache"
+        },
+        {
+          "label": "Callers",
+          "note": "Ask in domain terms",
+          "icon": "users"
+        },
+        {
+          "label": "Fakes in tests",
+          "note": "Same interface",
+          "icon": "test"
+        }
+      ],
+      "caption": "Callers never know where data comes from."
+    },
+    {
+      "q": "What is dependency injection?",
+      "kind": "compare",
+      "left": {
+        "title": "Creates its own",
+        "icon": "warning",
+        "points": [
+          "ApiClient() inside the class",
+          "Hidden dependency",
+          "Hard to fake in tests"
+        ]
+      },
+      "right": {
+        "title": "Receives from outside",
+        "icon": "check",
+        "points": [
+          "Constructor parameter",
+          "Wiring in one place",
+          "Tests pass fakes"
+        ]
+      },
+      "verdict": "Ask for dependencies; don't build them."
+    },
+    {
+      "q": "What is the Single Responsibility Principle?",
+      "kind": "compare",
+      "left": {
+        "title": "God ViewModel",
+        "icon": "warning",
+        "points": [
+          "Formats UI",
+          "Calls the API",
+          "Writes to disk",
+          "Many reasons to change"
+        ]
+      },
+      "right": {
+        "title": "Split",
+        "icon": "check",
+        "points": [
+          "ViewModel: UI state",
+          "Repository: data",
+          "Data sources: IO"
+        ]
+      },
+      "verdict": "One actor, one reason to change."
+    },
+    {
+      "q": "What is the Dependency Inversion Principle?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Use case",
+          "note": "High-level policy",
+          "icon": "gear"
+        },
+        {
+          "label": "Repository interface",
+          "note": "Abstraction, lives in domain",
+          "icon": "plug"
+        },
+        {
+          "label": "HttpRepository",
+          "note": "Detail: implements it in data",
+          "icon": "network"
+        }
+      ],
+      "caption": "Both sides depend on the abstraction."
+    },
+    {
+      "q": "What does 'single source of truth' mean in a mobile app?",
+      "kind": "hub",
+      "root": {
+        "label": "Local database",
+        "note": "The one owner allowed to write",
+        "icon": "db"
+      },
+      "nodes": [
+        {
+          "label": "Network sync",
+          "note": "Writes into the DB",
+          "icon": "cloud"
+        },
+        {
+          "label": "List screen",
+          "note": "Observes",
+          "icon": "screen"
+        },
+        {
+          "label": "Detail screen",
+          "note": "Observes",
+          "icon": "screen"
+        },
+        {
+          "label": "Badge widget",
+          "note": "Observes",
+          "icon": "eye"
+        }
+      ],
+      "caption": "Observe the owner; never keep copies."
+    },
+    {
+      "q": "Why map DTOs to domain models?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "API JSON",
+          "note": "Shape set by the backend",
+          "icon": "api"
+        },
+        {
+          "label": "DTO",
+          "note": "Mirrors API, has annotations",
+          "icon": "data"
+        },
+        {
+          "label": "Mapper",
+          "note": "Validate and normalise once",
+          "icon": "filter"
+        },
+        {
+          "label": "Domain model",
+          "note": "Stable for domain and UI",
+          "icon": "box"
+        }
+      ],
+      "edges": [
+        "parsed into",
+        "at data boundary",
+        "produces"
+      ],
+      "caption": "Backend changes stop at the mapper."
+    },
+    {
+      "q": "Coupling vs cohesion?",
+      "kind": "compare",
+      "left": {
+        "title": "Aim for",
+        "icon": "check",
+        "points": [
+          "High cohesion",
+          "Related code together",
+          "Low coupling",
+          "Change stays local"
+        ]
+      },
+      "right": {
+        "title": "Avoid",
+        "icon": "warning",
+        "points": [
+          "Low cohesion",
+          "Grab-bag modules",
+          "High coupling",
+          "Changes ripple out"
+        ]
+      },
+      "verdict": "Together inside, loose between."
+    },
+    {
+      "q": "What is Clean Architecture's dependency rule?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Frameworks & drivers",
+          "note": "UI, DB, HTTP, Flutter, Android",
+          "icon": "phone"
+        },
+        {
+          "label": "Interface adapters",
+          "note": "ViewModels, repository impls",
+          "icon": "plug"
+        },
+        {
+          "label": "Use cases",
+          "note": "Application rules",
+          "icon": "gear"
+        },
+        {
+          "label": "Entities",
+          "note": "Core rules, no framework imports",
+          "icon": "box"
+        }
+      ],
+      "caption": "Source dependencies point inward (down)."
+    },
+    {
+      "q": "When are use cases worth adding?",
+      "kind": "compare",
+      "left": {
+        "title": "Worth it",
+        "icon": "check",
+        "points": [
+          "Reused across screens",
+          "Combines repositories",
+          "Real business rules"
+        ]
+      },
+      "right": {
+        "title": "Skip it",
+        "icon": "cancel",
+        "points": [
+          "Pass-through to one repo",
+          "No logic of its own",
+          "Only adds files"
+        ]
+      },
+      "verdict": "Add a domain layer where logic lives."
+    },
+    {
+      "q": "MVVM vs MVI: what are the trade-offs?",
+      "kind": "compare",
+      "left": {
+        "title": "MVVM",
+        "icon": "state",
+        "points": [
+          "Simple, flexible",
+          "Several observable fields",
+          "State can scatter"
+        ]
+      },
+      "right": {
+        "title": "MVI",
+        "icon": "loop",
+        "points": [
+          "One immutable state",
+          "Explicit intents",
+          "Logging, time travel",
+          "More boilerplate"
+        ]
+      },
+      "verdict": "MVVM by default; MVI for complex state."
+    },
+    {
+      "q": "Constructor injection vs a service locator?",
+      "kind": "compare",
+      "left": {
+        "title": "Constructor injection",
+        "icon": "check",
+        "points": [
+          "Deps in the signature",
+          "Checked at compile time",
+          "Tests pass fakes"
+        ]
+      },
+      "right": {
+        "title": "Service locator",
+        "icon": "warning",
+        "points": [
+          "get_it called inside",
+          "Hidden dependencies",
+          "Fails at runtime",
+          "Global test setup"
+        ]
+      },
+      "verdict": "Inject; keep the locator at the root."
+    },
+    {
+      "q": "Explain the Open/Closed Principle with a mobile example.",
+      "kind": "tree",
+      "root": {
+        "label": "PaymentProvider",
+        "note": "Interface checkout depends on",
+        "icon": "plug"
+      },
+      "nodes": [
+        {
+          "label": "CardProvider",
+          "note": "Existing",
+          "icon": "money"
+        },
+        {
+          "label": "PayPalProvider",
+          "note": "Existing",
+          "icon": "money"
+        },
+        {
+          "label": "GooglePayProvider",
+          "note": "Existing",
+          "icon": "money"
+        },
+        {
+          "label": "UpiProvider",
+          "note": "New: added in DI, no edits",
+          "icon": "sparkle"
+        }
+      ],
+      "caption": "Extend by adding, not by editing a switch."
+    },
+    {
+      "q": "Explain the Liskov Substitution Principle.",
+      "kind": "compare",
+      "left": {
+        "title": "Substitutable",
+        "icon": "check",
+        "points": [
+          "Honours the contract",
+          "Same inputs accepted",
+          "Same fallback promised"
+        ]
+      },
+      "right": {
+        "title": "Violates LSP",
+        "icon": "error",
+        "points": [
+          "Throws where base falls back",
+          "Narrows accepted inputs",
+          "Compiles, still breaks"
+        ]
+      },
+      "verdict": "A subtype must keep the base's promises."
+    },
+    {
+      "q": "Explain the Interface Segregation Principle.",
+      "kind": "compare",
+      "left": {
+        "title": "One fat interface",
+        "icon": "warning",
+        "points": [
+          "UserRepository: 15 methods",
+          "Clients see unused methods",
+          "Huge fakes"
+        ]
+      },
+      "right": {
+        "title": "Focused interfaces",
+        "icon": "check",
+        "points": [
+          "ProfileReader",
+          "SessionStore",
+          "Small deps, small fakes"
+        ]
+      },
+      "verdict": "Depend only on what you call."
+    },
+    {
+      "q": "How do you decide between local and global state?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "App-level state",
+          "note": "Session, cart: shared, survives navigation",
+          "icon": "users"
+        },
+        {
+          "label": "Screen state",
+          "note": "Shared by one screen's widgets",
+          "icon": "screen"
+        },
+        {
+          "label": "Local widget state",
+          "note": "Text field, expansion, focus",
+          "icon": "widget"
+        }
+      ],
+      "caption": "Keep state at the lowest common owner."
+    },
+    {
+      "q": "Why prefer immutable UI state objects?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Old state",
+          "note": "Never mutated",
+          "icon": "state"
+        },
+        {
+          "label": "copyWith(change)",
+          "note": "Explicit transition",
+          "icon": "code"
+        },
+        {
+          "label": "New state",
+          "note": "A fresh object",
+          "icon": "state"
+        },
+        {
+          "label": "Cheap comparison",
+          "note": "old != new -> rebuild, log",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "update",
+        "returns",
+        "framework compares"
+      ],
+      "caption": "Each change is visible, safe and replayable."
+    },
+    {
+      "q": "How should errors cross layer boundaries?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Data source",
+          "note": "SocketException, SQL error",
+          "icon": "error"
+        },
+        {
+          "label": "Mapped to domain error",
+          "note": "NetworkFailure in a Result",
+          "icon": "shield"
+        },
+        {
+          "label": "ViewModel",
+          "note": "Puts failure in UI state",
+          "icon": "state"
+        },
+        {
+          "label": "UI message",
+          "note": "\"Check your connection\"",
+          "icon": "chat"
+        }
+      ],
+      "edges": [
+        "catch + map",
+        "returns",
+        "renders"
+      ],
+      "caption": "Raw library exceptions never reach the UI."
+    },
+    {
+      "q": "Why modularize a mobile codebase?",
+      "kind": "hub",
+      "root": {
+        "label": "Feature + core modules",
+        "icon": "puzzle"
+      },
+      "nodes": [
+        {
+          "label": "Faster builds",
+          "note": "Only changed modules rebuild",
+          "icon": "speed"
+        },
+        {
+          "label": "Clear ownership",
+          "note": "A team per module",
+          "icon": "users"
+        },
+        {
+          "label": "Enforced boundaries",
+          "note": "No dep, no access",
+          "icon": "shield"
+        },
+        {
+          "label": "Reuse",
+          "note": "Core shared across features",
+          "icon": "refresh"
+        },
+        {
+          "label": "Cost",
+          "note": "Build config, module APIs",
+          "icon": "warning"
+        }
+      ]
+    },
+    {
+      "q": "What is an api/impl module split?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "feature-a",
+          "note": "Needs profile data",
+          "icon": "puzzle"
+        },
+        {
+          "label": "profile:api",
+          "note": "Interfaces + models only",
+          "icon": "plug"
+        },
+        {
+          "label": "profile:impl",
+          "note": "The implementation",
+          "icon": "build"
+        },
+        {
+          "label": "app module",
+          "note": "Binds impl to api in DI",
+          "icon": "box"
+        }
+      ],
+      "edges": [
+        "depends on",
+        "implemented by",
+        "wired in"
+      ],
+      "caption": "Impl changes don't recompile dependents."
+    },
+    {
+      "q": "What is stale-while-revalidate caching?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Screen opens",
+          "icon": "screen"
+        },
+        {
+          "label": "Return cached data",
+          "note": "Renders instantly",
+          "icon": "cache"
+        },
+        {
+          "label": "Fetch in background",
+          "note": "Network refresh",
+          "icon": "cloud"
+        },
+        {
+          "label": "Update cache and UI",
+          "note": "Fresh data replaces stale",
+          "icon": "refresh"
+        }
+      ],
+      "edges": [
+        "now",
+        "meanwhile",
+        "when it arrives"
+      ],
+      "caption": "Brief staleness for speed."
+    },
+    {
+      "q": "What is an optimistic update and how do you handle failure?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "User taps Like",
+          "icon": "touch"
+        },
+        {
+          "label": "UI updates now",
+          "note": "Keep previous state",
+          "icon": "bolt"
+        },
+        {
+          "label": "Send request",
+          "icon": "send"
+        },
+        {
+          "label": "Success: keep it",
+          "icon": "check"
+        },
+        {
+          "label": "Failure: roll back",
+          "note": "Restore previous, tell user",
+          "icon": "refresh"
+        }
+      ],
+      "edges": [
+        "applies",
+        "then",
+        "ok",
+        "or error"
+      ]
+    },
+    {
+      "q": "Where should navigation logic live in MVVM?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "User action / result",
+          "icon": "touch"
+        },
+        {
+          "label": "ViewModel decides",
+          "note": "Exposes NavigateTo as state/event",
+          "icon": "state"
+        },
+        {
+          "label": "UI or navigator",
+          "note": "Performs the navigation",
+          "icon": "route"
+        },
+        {
+          "label": "Next screen",
+          "icon": "screen"
+        }
+      ],
+      "edges": [
+        "sent to",
+        "observed by",
+        "opens"
+      ],
+      "caption": "No Navigator, BuildContext or Activity in the VM."
+    },
+    {
+      "q": "How do you deliver one-off UI events like a snackbar from a ViewModel?",
+      "kind": "compare",
+      "left": {
+        "title": "Event as state",
+        "icon": "state",
+        "points": [
+          "UiState.message",
+          "UI shows, reports consumed",
+          "Nothing is lost"
+        ]
+      },
+      "right": {
+        "title": "Channel / stream",
+        "icon": "stream",
+        "points": [
+          "Channel.receiveAsFlow()",
+          "Simple to emit",
+          "Hot streams can drop"
+        ]
+      },
+      "verdict": "State is safest; Channel if you must."
+    },
+    {
+      "q": "How do you handle local database schema changes in production?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Bump schema version",
+          "note": "v3 -> v4",
+          "icon": "db"
+        },
+        {
+          "label": "Write step migration",
+          "note": "3 -> 4, additive",
+          "icon": "code"
+        },
+        {
+          "label": "Test from every release",
+          "note": "Real data, each old version",
+          "icon": "test"
+        },
+        {
+          "label": "Migrate outbox items",
+          "note": "Old pending formats too",
+          "icon": "inbox"
+        },
+        {
+          "label": "Ship, never destructive",
+          "note": "No drop-and-recreate",
+          "icon": "shield"
+        }
+      ]
+    },
+    {
+      "q": "How would you structure a large app for 30+ engineers?",
+      "kind": "hub",
+      "root": {
+        "label": "App shell",
+        "note": "Thin, wires features",
+        "icon": "box"
+      },
+      "nodes": [
+        {
+          "label": "Feature modules",
+          "note": "Team-owned, api/impl",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Design system",
+          "note": "Shared components",
+          "icon": "paint"
+        },
+        {
+          "label": "Core modules",
+          "note": "Network, storage, auth",
+          "icon": "layers"
+        },
+        {
+          "label": "CODEOWNERS",
+          "note": "Review by owners",
+          "icon": "users"
+        },
+        {
+          "label": "Feature flags",
+          "note": "Trunk-based development",
+          "icon": "gear"
+        },
+        {
+          "label": "CI",
+          "note": "Test sharding, build cache",
+          "icon": "build"
+        }
+      ]
+    },
+    {
+      "q": "What is a sign that your architecture has too many layers?",
+      "kind": "compare",
+      "left": {
+        "title": "Too many",
+        "icon": "warning",
+        "points": [
+          "DTO -> entity -> model",
+          "Pass-through use cases",
+          "Mappers with no logic",
+          "Hard to trace a call"
+        ]
+      },
+      "right": {
+        "title": "Right-sized",
+        "icon": "check",
+        "points": [
+          "Layers that add rules",
+          "Boundary at volatile deps",
+          "Short call path"
+        ]
+      },
+      "verdict": "Collapse layers that add nothing."
+    },
+    {
+      "q": "How do you avoid hidden coupling with an app-wide event bus?",
+      "kind": "compare",
+      "left": {
+        "title": "Global event bus",
+        "icon": "warning",
+        "points": [
+          "Who reacts? Unknown",
+          "Ordering issues",
+          "Leaked subscriptions"
+        ]
+      },
+      "right": {
+        "title": "Explicit dependencies",
+        "icon": "check",
+        "points": [
+          "Observable repo state",
+          "Typed streams with an owner",
+          "Lifecycle-scoped"
+        ]
+      },
+      "verdict": "Make who-listens-to-whom visible."
+    },
+    {
+      "q": "What is a composition root?",
+      "kind": "hub",
+      "root": {
+        "label": "Composition root",
+        "note": "main / app startup",
+        "icon": "gear"
+      },
+      "nodes": [
+        {
+          "label": "Bind interfaces",
+          "note": "Impl for each abstraction",
+          "icon": "plug"
+        },
+        {
+          "label": "App-wide singletons",
+          "note": "HTTP client, database",
+          "icon": "box"
+        },
+        {
+          "label": "Feature scope",
+          "note": "Lives with the feature",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Screen scope",
+          "note": "Lives with the screen",
+          "icon": "screen"
+        },
+        {
+          "label": "Test overrides",
+          "note": "Swap fakes in one place",
+          "icon": "test"
+        }
+      ],
+      "caption": "Wire once; everything else just receives."
+    },
+    {
+      "q": "Why keep the domain layer free of Flutter or Android dependencies?",
+      "kind": "hub",
+      "root": {
+        "label": "Pure domain module",
+        "note": "Plain Dart or Kotlin",
+        "icon": "box"
+      },
+      "nodes": [
+        {
+          "label": "Fast unit tests",
+          "note": "No device, no emulator",
+          "icon": "speed"
+        },
+        {
+          "label": "No UI access",
+          "note": "Can't touch platform APIs",
+          "icon": "shield"
+        },
+        {
+          "label": "Reusable",
+          "note": "e.g. a KMP shared module",
+          "icon": "refresh"
+        },
+        {
+          "label": "Build-enforced",
+          "note": "Own package, no SDK dep",
+          "icon": "build"
+        }
+      ]
+    },
+    {
+      "q": "How would you move a legacy app to a new architecture without a rewrite?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Characterization tests",
+          "note": "Pin current behaviour",
+          "icon": "test"
+        },
+        {
+          "label": "Legacy behind interfaces",
+          "note": "New code sees abstractions",
+          "icon": "plug"
+        },
+        {
+          "label": "New features, new arch",
+          "note": "Target pattern from day one",
+          "icon": "sparkle"
+        },
+        {
+          "label": "Migrate screens on touch",
+          "note": "One at a time",
+          "icon": "refresh"
+        },
+        {
+          "label": "Delete the old code",
+          "icon": "trash"
+        }
+      ],
+      "caption": "Strangle it gradually; never big-bang."
+    },
+    {
+      "q": "What is MVC, and why do iOS apps get 'Massive View Controllers'?",
+      "kind": "compare",
+      "left": {
+        "title": "Intended MVC",
+        "icon": "check",
+        "points": [
+          "Model: data, rules",
+          "View: rendering",
+          "Controller: input glue"
+        ]
+      },
+      "right": {
+        "title": "UIKit reality",
+        "icon": "warning",
+        "points": [
+          "VC owns view lifecycle",
+          "Plus networking, validation",
+          "Plus navigation",
+          "1000s of lines, untested"
+        ]
+      },
+      "verdict": "Move logic into view models and services."
+    },
+    {
+      "q": "What is MVP, and how does a presenter differ from a ViewModel?",
+      "kind": "compare",
+      "left": {
+        "title": "Presenter (MVP)",
+        "icon": "user",
+        "points": [
+          "Holds view interface",
+          "Calls view.showError()",
+          "Attach/detach on rotation"
+        ]
+      },
+      "right": {
+        "title": "ViewModel (MVVM)",
+        "icon": "state",
+        "points": [
+          "No view reference",
+          "Exposes observable state",
+          "View collects it"
+        ]
+      },
+      "verdict": "MVP pushes to the view; MVVM is observed."
+    },
+    {
+      "q": "What is VIPER?",
+      "kind": "hub",
+      "root": {
+        "label": "One screen module",
+        "note": "Pieces talk via protocols",
+        "icon": "puzzle"
+      },
+      "nodes": [
+        {
+          "label": "View",
+          "note": "Displays, forwards input",
+          "icon": "screen"
+        },
+        {
+          "label": "Interactor",
+          "note": "Business logic",
+          "icon": "gear"
+        },
+        {
+          "label": "Presenter",
+          "note": "Formats data for the view",
+          "icon": "paint"
+        },
+        {
+          "label": "Entity",
+          "note": "Plain models",
+          "icon": "data"
+        },
+        {
+          "label": "Router",
+          "note": "Navigation, assembly",
+          "icon": "route"
+        }
+      ],
+      "caption": "Very testable, but 5+ files per screen."
+    },
+    {
+      "q": "Layer-first vs feature-first folders: which should you use?",
+      "kind": "compare",
+      "left": {
+        "title": "Layer-first",
+        "icon": "layers",
+        "points": [
+          "ui/  data/  domain/",
+          "Feature spread everywhere",
+          "Every change touches all"
+        ]
+      },
+      "right": {
+        "title": "Feature-first",
+        "icon": "puzzle",
+        "points": [
+          "auth/  cart/  profile/",
+          "Each has ui, data, domain",
+          "Maps to teams, modules"
+        ]
+      },
+      "verdict": "Feature-first, with a shared core/."
+    },
+    {
+      "q": "What layers does Android's recommended app architecture define?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "UI layer",
+          "note": "Compose + ViewModel, StateFlow<UiState>",
+          "icon": "screen"
+        },
+        {
+          "label": "Domain layer (optional)",
+          "note": "Use cases for shared logic",
+          "icon": "gear"
+        },
+        {
+          "label": "Data layer",
+          "note": "Repositories: source of truth",
+          "icon": "box"
+        },
+        {
+          "label": "Data sources",
+          "note": "Room, Retrofit, DataStore",
+          "icon": "db"
+        }
+      ],
+      "caption": "State flows down, events flow up; Hilt wires it."
+    },
+    {
+      "q": "MVC vs MVP vs MVVM vs MVI: how do they differ and when do you pick each?",
+      "kind": "tree",
+      "root": {
+        "label": "Presentation patterns",
+        "note": "Who knows the view?",
+        "icon": "screen"
+      },
+      "nodes": [
+        {
+          "label": "MVC",
+          "note": "Controller updates model and view",
+          "icon": "gear"
+        },
+        {
+          "label": "MVP",
+          "note": "Presenter drives passive view",
+          "icon": "user"
+        },
+        {
+          "label": "MVVM",
+          "note": "Observable state, no view ref",
+          "icon": "state"
+        },
+        {
+          "label": "MVI",
+          "note": "Reducer -> one immutable state",
+          "icon": "loop"
+        }
+      ],
+      "caption": "MVVM by default; MVI for complex, traceable state."
+    },
+    {
+      "q": "What is The Composable Architecture (TCA) on iOS?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "View",
+          "note": "Sends actions to the Store",
+          "icon": "screen"
+        },
+        {
+          "label": "Action",
+          "note": "Enum case",
+          "icon": "event"
+        },
+        {
+          "label": "Reducer",
+          "note": "Mutates State",
+          "icon": "function"
+        },
+        {
+          "label": "Effect",
+          "note": "Async work, sends actions",
+          "icon": "bolt"
+        },
+        {
+          "label": "State",
+          "note": "Struct the view observes",
+          "icon": "state"
+        }
+      ],
+      "edges": [
+        "send",
+        "into",
+        "returns",
+        "feeds back"
+      ],
+      "caption": "TestStore asserts every change."
+    },
+    {
+      "q": "How does MVVM change in SwiftUI with the Observation framework?",
+      "kind": "compare",
+      "left": {
+        "title": "ObservableObject",
+        "icon": "eye",
+        "points": [
+          "@Published properties",
+          "Any change: all observers",
+          "@StateObject to own"
+        ]
+      },
+      "right": {
+        "title": "@Observable (iOS 17+)",
+        "icon": "sparkle",
+        "points": [
+          "Plain properties",
+          "Only read props re-render",
+          "@State to own",
+          "@Bindable for bindings"
+        ]
+      },
+      "verdict": "Use @Observable on iOS 17+."
+    },
+    {
+      "q": "How is a Flutter app usually structured with Provider, Riverpod or Bloc?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Views",
+          "note": "Widgets per feature",
+          "icon": "widget"
+        },
+        {
+          "label": "View models",
+          "note": "ChangeNotifier / Notifier / Bloc",
+          "icon": "state"
+        },
+        {
+          "label": "Repositories",
+          "note": "Source of truth, domain models",
+          "icon": "box"
+        },
+        {
+          "label": "Services",
+          "note": "HTTP, SQLite, platform APIs",
+          "icon": "api"
+        }
+      ],
+      "caption": "Small: Provider. Most: Riverpod. Big teams: Bloc."
+    },
+    {
+      "q": "State container vs plain ViewModel: what is the difference?",
+      "kind": "compare",
+      "left": {
+        "title": "Plain ViewModel",
+        "icon": "state",
+        "points": [
+          "State shaped freely",
+          "Methods change it",
+          "Little ceremony"
+        ]
+      },
+      "right": {
+        "title": "State container",
+        "icon": "box",
+        "points": [
+          "One state object",
+          "Fixed input: actions",
+          "Pure reducer",
+          "Defined effect spot"
+        ]
+      },
+      "verdict": "One UiState StateFlow gets most of it."
+    },
+    {
+      "q": "How would you structure the same login screen in Flutter, Android and SwiftUI?",
+      "kind": "lanes",
+      "lanes": [
+        {
+          "title": "Flutter",
+          "icon": "widget",
+          "steps": [
+            "LoginPage widget",
+            "AsyncNotifier / Cubit",
+            "AuthRepository"
+          ]
+        },
+        {
+          "title": "Android",
+          "icon": "phone",
+          "steps": [
+            "LoginScreen composable",
+            "Hilt ViewModel",
+            "AuthRepository"
+          ]
+        },
+        {
+          "title": "SwiftUI",
+          "icon": "screen",
+          "steps": [
+            "LoginView",
+            "@Observable model",
+            "AuthRepository"
+          ]
+        }
+      ],
+      "caption": "Same shape: view -> view model -> repository."
+    },
+    {
+      "q": "Which iOS architecture fits when: MVC, MVVM, TCA or VIPER?",
+      "kind": "tree",
+      "root": {
+        "label": "iOS app",
+        "icon": "phone"
+      },
+      "nodes": [
+        {
+          "label": "MVC",
+          "note": "Small UIKit apps, prototypes",
+          "icon": "gear"
+        },
+        {
+          "label": "MVVM + @Observable",
+          "note": "Default for SwiftUI teams",
+          "icon": "state"
+        },
+        {
+          "label": "TCA",
+          "note": "Complex shared state, exhaustive tests",
+          "icon": "loop"
+        },
+        {
+          "label": "VIPER",
+          "note": "Large legacy UIKit, many devs",
+          "icon": "puzzle"
+        }
+      ]
+    },
+    {
+      "q": "Where do side effects go in MVI and Redux-style architectures?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Action",
+          "icon": "event"
+        },
+        {
+          "label": "Pure reducer",
+          "note": "(state, action) -> state",
+          "icon": "function"
+        },
+        {
+          "label": "Effect runner",
+          "note": "Middleware, Effect, handler",
+          "icon": "bolt"
+        },
+        {
+          "label": "Result as new action",
+          "note": "API response, error",
+          "icon": "inbox"
+        },
+        {
+          "label": "Reducer again",
+          "note": "Every change is logged",
+          "icon": "function"
+        }
+      ],
+      "edges": [
+        "dispatched",
+        "requests effect",
+        "completes",
+        "dispatched"
+      ],
+      "caption": "Reducers stay pure and replayable."
+    },
+    {
+      "q": "How do you pick an app architecture for your team size and app size?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Many teams",
+          "note": "Feature modules, api/impl, owners",
+          "icon": "users"
+        },
+        {
+          "label": "Growing team",
+          "note": "Domain layer, DI container, lint",
+          "icon": "user"
+        },
+        {
+          "label": "Solo / small app",
+          "note": "Feature folders, MVVM, manual DI",
+          "icon": "phone"
+        }
+      ],
+      "caption": "Add ceremony only as scale demands; record it in an ADR."
+    },
+    {
+      "q": "How does dependency injection differ across Spring, Koin, Hilt, Riverpod, Go and FastAPI?",
+      "kind": "tree",
+      "root": {
+        "label": "DI styles",
+        "icon": "plug"
+      },
+      "nodes": [
+        {
+          "label": "Spring",
+          "note": "Annotation scan, runtime",
+          "icon": "gear"
+        },
+        {
+          "label": "Hilt",
+          "note": "Dagger graph, compile time",
+          "icon": "build"
+        },
+        {
+          "label": "Koin",
+          "note": "Kotlin DSL, runtime",
+          "icon": "code"
+        },
+        {
+          "label": "Riverpod",
+          "note": "Lazy providers, overrides",
+          "icon": "state"
+        },
+        {
+          "label": "Go",
+          "note": "Hand wiring in main",
+          "icon": "function"
+        },
+        {
+          "label": "FastAPI",
+          "note": "Depends() per request",
+          "icon": "api"
+        }
+      ]
+    }
+  ]
+}

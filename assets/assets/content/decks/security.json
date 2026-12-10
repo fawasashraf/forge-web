@@ -1,0 +1,136 @@
+{
+  "key": "security",
+  "title": "Security & auth",
+  "cards": [
+    {
+      "q": "Authentication vs authorization?",
+      "a": "Authentication (authn) proves who the caller is: password, passkey, OAuth login, token signature. Authorization (authz) decides what that identity may do: can user 42 read order 17? Authn happens once per session or token, authz on every request and every object. Most real breaches are authz bugs, such as checking the user is logged in but not that they own the resource.",
+      "level": "easy"
+    },
+    {
+      "q": "How should a server store user passwords?",
+      "a": "Never store plaintext or a fast hash like SHA-256 or MD5, which GPUs crack at billions per second. Use a slow, salted password hash: Argon2id (preferred), scrypt or bcrypt with a tuned cost factor. The library generates a unique salt per password and stores it inside the hash string. Verify with the library's compare function, and rehash on login when you raise the cost.",
+      "level": "easy"
+    },
+    {
+      "q": "Sessions vs JWT for keeping a user logged in?",
+      "a": "A server-side session stores state in Redis or a database and gives the client an opaque ID in an HttpOnly cookie: easy to revoke, but every request needs a lookup. A JWT is a signed, self-contained token that any service can verify without a lookup, but it stays valid until it expires, so revocation needs extra machinery. For a single web app, sessions are usually simpler and safer.",
+      "level": "easy"
+    },
+    {
+      "q": "Why split access tokens and refresh tokens?",
+      "a": "The access token is short-lived (minutes) and sent with every API call, so if it leaks the damage window is small and resource servers can verify it statelessly. The refresh token is long-lived, sent only to the auth server to get new access tokens, and stored more carefully, so the auth server can revoke it and check the session on each refresh.",
+      "level": "easy"
+    },
+    {
+      "q": "What is SQL injection and how do parameterized queries stop it?",
+      "a": "SQL injection happens when user input is concatenated into a SQL string, so input like ' OR 1=1 -- changes the query's structure. Parameterized queries (prepared statements with ? or $1 placeholders) send the SQL and the values separately, so the database never parses values as code. Escaping by hand is fragile; ORMs are safe unless you use their raw-SQL string APIs.",
+      "level": "easy"
+    },
+    {
+      "q": "What is XSS and how do you prevent it?",
+      "a": "Cross-site scripting lets an attacker run JavaScript in another user's browser by getting input rendered as HTML: stored (saved in the DB), reflected (from the URL) or DOM-based (client code writes input into the page). Prevent it with context-aware output encoding (frameworks escape by default; avoid innerHTML and dangerouslySetInnerHTML), a Content-Security-Policy, and HttpOnly cookies so stolen script cannot read the session.",
+      "level": "easy"
+    },
+    {
+      "q": "Why must secrets never live in source code, and where should they go?",
+      "a": "Anything in a repository spreads to every clone, CI log, fork and backup, and git history keeps it even after deletion, so a committed key must be rotated. Store secrets in a secret manager (Vault, AWS Secrets Manager, GCP Secret Manager) or CI secret store, inject them at runtime as env vars or mounted files, and scan commits with tools like gitleaks. Anything shipped inside a mobile app is public.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the principle of least privilege?",
+      "a": "Every user, service and credential gets only the permissions it needs, for only as long as it needs them. In practice: a database user per service with only its tables, IAM roles scoped to specific resources and actions, read-only by default, short-lived credentials, and no shared admin accounts. It limits the blast radius when something is compromised.",
+      "level": "easy"
+    },
+    {
+      "q": "What is MFA and which second factors are strongest?",
+      "a": "Multi-factor authentication combines things you know (password), have (device, key) and are (biometric), so a stolen password alone is not enough. SMS codes are weakest (SIM swap, interception), TOTP apps are better but phishable, push approvals suffer fatigue attacks, and FIDO2/WebAuthn security keys or passkeys are strongest because they are bound to the site's origin and cannot be phished.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a salt and what is a pepper in password hashing?",
+      "a": "A salt is a unique random value per password, stored with the hash, so identical passwords hash differently and precomputed rainbow tables are useless; attackers must crack each hash separately. A pepper is a secret added to every password but stored outside the database (in an HSM or secret manager), so a database dump alone is not enough to crack hashes. Salts are mandatory; peppers are optional defense in depth.",
+      "level": "medium"
+    },
+    {
+      "q": "What does a JWT contain and what must a server verify?",
+      "a": "A JWT is three base64url parts: header (alg, kid), payload (claims like sub, iss, aud, exp) and signature. The payload is only encoded, not encrypted, so never put secrets in it. A server must verify the signature with an allowlisted algorithm (reject alg none and HS/RS confusion), then check exp, nbf, iss and aud before trusting any claim.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you revoke a JWT before it expires?",
+      "a": "A JWT is valid until exp by design, so revocation needs extra state. Options: keep access tokens very short (5–15 minutes) and revoke the refresh token; keep a denylist of revoked jti values in Redis until they expire; store a per-user token version or 'valid after' timestamp and reject older tokens; or use opaque tokens with introspection. Each adds a lookup, trading away pure statelessness.",
+      "level": "medium"
+    },
+    {
+      "q": "How does refresh token rotation detect token theft?",
+      "a": "Each time a refresh token is used, the auth server issues a new refresh token and invalidates the old one, tracking them as a family. If an old, already-used token is presented again, either the attacker or the real client is replaying a stolen copy, so the server revokes the whole family and forces a fresh login. Clients must handle concurrent refreshes so they do not trigger this themselves.",
+      "level": "medium"
+    },
+    {
+      "q": "Walk through the OAuth 2.0 authorization code flow with PKCE.",
+      "a": "The app creates a random code_verifier and sends its SHA-256 hash (code_challenge) with the authorization request, opened in the system browser. The user logs in and consents, and the auth server redirects back with a one-time code. The app exchanges the code plus the original code_verifier for tokens. An intercepted code is useless without the verifier, which is why public clients like mobile apps need PKCE instead of a client secret.",
+      "level": "medium"
+    },
+    {
+      "q": "What does OpenID Connect add on top of OAuth 2.0?",
+      "a": "OAuth 2.0 is about delegated authorization (an access token for an API), not about who the user is. OpenID Connect adds an identity layer: the openid scope, a signed ID token (JWT) with sub, iss, aud, exp and nonce, a UserInfo endpoint, and discovery via /.well-known/openid-configuration with JWKS keys. Use the ID token to log the user in; never send it to APIs as an access token.",
+      "level": "medium"
+    },
+    {
+      "q": "What does CORS protect, and what does it not?",
+      "a": "CORS is a browser rule that relaxes the same-origin policy: the server's Access-Control-Allow-Origin header decides which other origins' JavaScript may read its responses. It protects users' browsers, not your server: curl, mobile apps and attackers ignore it, and simple requests are still sent. Never reflect any Origin while allowing credentials; CORS is not authentication or CSRF protection.",
+      "level": "medium"
+    },
+    {
+      "q": "What is CSRF and how do SameSite cookies and tokens prevent it?",
+      "a": "Cross-site request forgery tricks a logged-in user's browser into sending a state-changing request to your site from another site, and the browser attaches the session cookie automatically. Defenses: SameSite=Lax or Strict cookies (not sent on cross-site POSTs), an anti-CSRF token in a header or form field that other sites cannot read, and never changing state on GET. Bearer tokens in headers are not sent automatically, so they are not exposed.",
+      "level": "medium"
+    },
+    {
+      "q": "RBAC vs ABAC?",
+      "a": "Role-based access control grants permissions to roles (admin, editor, viewer) and roles to users: simple to reason about and audit, but roles multiply when rules depend on context. Attribute-based access control evaluates policies over attributes of user, resource, action and environment, such as owner == user and region == EU, using engines like OPA or Cedar: flexible but harder to audit. Many systems combine roles with ownership checks.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you protect a login endpoint from brute force and credential stuffing?",
+      "a": "Rate limit per account and per IP (and per device or ASN), with progressive delays rather than hard lockouts that let attackers lock out victims. Return the same generic error for unknown user and wrong password, check passwords against breached lists (Have I Been Pwned k-anonymity API), add CAPTCHA or MFA step-up on suspicious patterns, and alert on spikes in failures.",
+      "level": "medium"
+    },
+    {
+      "q": "What happens in a TLS 1.3 handshake?",
+      "a": "The client sends ClientHello with supported cipher suites and a key share (ECDHE). The server replies with ServerHello and its key share, and both derive session keys; the server then sends its certificate and a signature proving it holds the private key, encrypted already. The client validates the certificate chain to a trusted root and the hostname, and data flows after one round trip, giving forward secrecy.",
+      "level": "hard"
+    },
+    {
+      "q": "What are the trade-offs of certificate pinning in a mobile app?",
+      "a": "Pinning makes the app accept only specific keys, defeating MITM via rogue or user-installed CAs. The cost: when the certificate rotates without a matching pin, every installed copy stops working until users update. Pin the SPKI hash of a CA or intermediate plus a backup key, set an expiry or remote kill switch, and remember a rooted device with Frida can still bypass it.",
+      "level": "hard"
+    },
+    {
+      "q": "Where should a mobile app store tokens, and why is that not enough?",
+      "a": "Store tokens in the iOS Keychain (with an accessibility class like AfterFirstUnlockThisDeviceOnly) or encrypted with an Android Keystore-backed key, not in UserDefaults, SharedPreferences or plain files; Flutter's flutter_secure_storage wraps both. This protects against casual extraction and backups, but on a rooted or jailbroken device the attacker controls the runtime, so keep tokens short-lived and server-revocable.",
+      "level": "hard"
+    },
+    {
+      "q": "Why must the server never trust the mobile client?",
+      "a": "Anyone can decompile the app, read embedded strings, patch logic with Frida, and replay or forge API calls through a proxy on their own device. So the server must authenticate and authorize every request, validate every input and price, and enforce limits itself; client-side checks are only UX. Play Integrity and App Attest add useful signals, but treat them as risk scores, not proof.",
+      "level": "hard"
+    },
+    {
+      "q": "What is BOLA (IDOR) and how do you prevent it?",
+      "a": "Broken object level authorization, number one in the OWASP API Security Top 10, happens when an endpoint like GET /orders/{id} checks the user is logged in but not that the order belongs to them, so changing the ID reads other users' data. Enforce ownership in every query (WHERE id = ? AND owner_id = ?) or via a central policy, test with two users, and do not rely on unguessable IDs.",
+      "level": "hard"
+    },
+    {
+      "q": "What are the main themes of the OWASP Top 10?",
+      "a": "The OWASP Top 10 ranks the most critical web application risks. The 2021 list: broken access control (top), cryptographic failures, injection, insecure design, security misconfiguration, vulnerable components, authentication failures, software and data integrity failures, logging and monitoring failures, and SSRF. The 2025 update keeps access control first and adds software supply chain failures. Know an example and defense for each.",
+      "level": "hard"
+    },
+    {
+      "q": "What is envelope encryption and why do KMS services use it?",
+      "a": "Data is encrypted locally with a random data encryption key (DEK), and the DEK is then encrypted by a key encryption key (KEK) held in a KMS or HSM that never leaves it. You store the encrypted DEK next to the data. This keeps bulk data off the KMS (fast, no size limits), lets you rotate or revoke the KEK without re-encrypting everything, and audits every decrypt via the KMS.",
+      "level": "hard"
+    }
+  ]
+}

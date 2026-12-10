@@ -1,0 +1,1032 @@
+{
+  "key": "senior_eng",
+  "diagrams": [
+    {
+      "q": "What separates a senior engineer from a mid-level one?",
+      "kind": "compare",
+      "left": {
+        "title": "Mid-level",
+        "icon": "user",
+        "points": [
+          "Executes defined tasks",
+          "Owns their code",
+          "Asks for direction",
+          "Done = merged"
+        ]
+      },
+      "right": {
+        "title": "Senior",
+        "icon": "star",
+        "points": [
+          "Defines the tasks",
+          "Makes trade-offs explicit",
+          "Delivers through others",
+          "Done = outcome achieved"
+        ]
+      },
+      "verdict": "Scope and judgement, not just code quality."
+    },
+    {
+      "q": "What goes into a good design doc?",
+      "kind": "tree",
+      "root": {
+        "label": "Design doc",
+        "note": "2-6 pages",
+        "icon": "doc"
+      },
+      "nodes": [
+        {
+          "label": "Context & problem",
+          "icon": "search"
+        },
+        {
+          "label": "Goals / non-goals",
+          "note": "Non-goals stop scope creep",
+          "icon": "check"
+        },
+        {
+          "label": "Proposed design",
+          "icon": "build"
+        },
+        {
+          "label": "Alternatives",
+          "note": "And why they lost",
+          "icon": "split"
+        },
+        {
+          "label": "Risks & rollout",
+          "note": "Rollback plan included",
+          "icon": "warning"
+        },
+        {
+          "label": "Success metrics",
+          "icon": "chart"
+        }
+      ],
+      "caption": "Reviewers find the value in alternatives and non-goals."
+    },
+    {
+      "q": "What is a spike and when should you run one?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Blocking question",
+          "note": "\"Can the SDK do X?\"",
+          "icon": "search"
+        },
+        {
+          "label": "Time-box 1-2 days",
+          "icon": "timer"
+        },
+        {
+          "label": "Throwaway prototype",
+          "note": "Not production code",
+          "icon": "code"
+        },
+        {
+          "label": "Answer + recommendation",
+          "note": "Then re-estimate",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "set",
+        "build",
+        "output"
+      ],
+      "caption": "Run one when uncertainty, not effort, dominates."
+    },
+    {
+      "q": "What is a walking skeleton?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "UI",
+          "note": "One trivial screen",
+          "icon": "screen"
+        },
+        {
+          "label": "API",
+          "note": "One endpoint",
+          "icon": "api"
+        },
+        {
+          "label": "Database",
+          "note": "One table",
+          "icon": "db"
+        },
+        {
+          "label": "Deploy pipeline",
+          "note": "To a prod-like env",
+          "icon": "build"
+        }
+      ],
+      "caption": "Thin end to end first; features plug in later."
+    },
+    {
+      "q": "What makes a code review comment teach rather than block?",
+      "kind": "compare",
+      "left": {
+        "title": "Blocks",
+        "icon": "stop",
+        "points": [
+          "\"Change this.\"",
+          "No reason given",
+          "Nits and bugs mixed",
+          "Style debates by hand"
+        ]
+      },
+      "right": {
+        "title": "Teaches",
+        "icon": "brain",
+        "points": [
+          "Why + risk + fix",
+          "\"nit:\" marks optional",
+          "Asks when unsure",
+          "Links docs; lint for style"
+        ]
+      },
+      "verdict": "Design first, style last."
+    },
+    {
+      "q": "What is a blameless postmortem?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Incident resolved",
+          "icon": "check"
+        },
+        {
+          "label": "Timeline + impact",
+          "note": "Facts, no names to blame",
+          "icon": "clock"
+        },
+        {
+          "label": "Contributing factors",
+          "note": "What made it easy to fail?",
+          "icon": "search"
+        },
+        {
+          "label": "Action items",
+          "note": "Owner + due date",
+          "icon": "doc"
+        },
+        {
+          "label": "Shared widely",
+          "note": "Org learns",
+          "icon": "users"
+        }
+      ],
+      "caption": "Blame hides information; systems get fixed."
+    },
+    {
+      "q": "What are SLIs, SLOs and error budgets?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Error budget",
+          "note": "0.1% may fail",
+          "icon": "money"
+        },
+        {
+          "label": "SLO",
+          "note": "99.9% over 28 days",
+          "icon": "check"
+        },
+        {
+          "label": "SLI",
+          "note": "% requests < 300 ms",
+          "icon": "chart"
+        },
+        {
+          "label": "User experience",
+          "note": "What users actually feel",
+          "icon": "user"
+        }
+      ],
+      "caption": "Budget left: ship. Budget spent: fix reliability."
+    },
+    {
+      "q": "What does 'choose boring technology' mean?",
+      "kind": "compare",
+      "left": {
+        "title": "Boring",
+        "icon": "check",
+        "points": [
+          "Postgres, a monolith",
+          "Known failure modes",
+          "Easy to hire for",
+          "Cheap to operate"
+        ]
+      },
+      "right": {
+        "title": "Shiny",
+        "icon": "sparkle",
+        "points": [
+          "New DB, new runtime",
+          "Unknown failure modes",
+          "Ops and on-call cost",
+          "Spend an innovation token"
+        ]
+      },
+      "verdict": "Spend innovation only where it differentiates."
+    },
+    {
+      "q": "Why measure before optimizing?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "Measure baseline",
+          "note": "Profiler, traces",
+          "icon": "chart"
+        },
+        {
+          "label": "Find bottleneck",
+          "note": "Often I/O or a lock",
+          "icon": "search"
+        },
+        {
+          "label": "Change one thing",
+          "icon": "tool"
+        },
+        {
+          "label": "Re-measure",
+          "note": "Against the target",
+          "icon": "speed"
+        }
+      ],
+      "caption": "No profile, no optimisation."
+    },
+    {
+      "q": "What does ownership mean beyond writing the code?",
+      "kind": "hub",
+      "root": {
+        "label": "Owner",
+        "note": "Owns the outcome",
+        "icon": "user"
+      },
+      "nodes": [
+        {
+          "label": "Monitored",
+          "note": "Dashboards, alerts",
+          "icon": "eye"
+        },
+        {
+          "label": "Documented",
+          "note": "Runbook for on-call",
+          "icon": "doc"
+        },
+        {
+          "label": "Meets SLO",
+          "icon": "check"
+        },
+        {
+          "label": "Solved the problem",
+          "note": "Checked after launch",
+          "icon": "star"
+        },
+        {
+          "label": "Loop closed",
+          "note": "Stakeholders informed",
+          "icon": "chat"
+        }
+      ],
+      "caption": "A closed ticket is not a solved problem."
+    },
+    {
+      "q": "What are the common staff engineer archetypes?",
+      "kind": "tree",
+      "root": {
+        "label": "Staff archetypes",
+        "icon": "star"
+      },
+      "nodes": [
+        {
+          "label": "Tech lead",
+          "note": "One team's direction",
+          "icon": "users"
+        },
+        {
+          "label": "Architect",
+          "note": "Direction across an area",
+          "icon": "layers"
+        },
+        {
+          "label": "Solver",
+          "note": "Hardest problems anywhere",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Right hand",
+          "note": "Extends an exec's reach",
+          "icon": "link"
+        }
+      ],
+      "caption": "Know which one the role expects."
+    },
+    {
+      "q": "How do you communicate a technical trade-off to non-engineers?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Options",
+          "note": "Two or three",
+          "icon": "split"
+        },
+        {
+          "label": "Translate",
+          "note": "Time, cost, risk, users",
+          "icon": "money"
+        },
+        {
+          "label": "Side-by-side table",
+          "note": "2 weeks manual vs 5 auto",
+          "icon": "data"
+        },
+        {
+          "label": "Recommend + why",
+          "note": "State the downside",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "in their terms",
+        "show",
+        "then"
+      ],
+      "caption": "No jargon, no hidden costs."
+    },
+    {
+      "q": "How do you estimate work with high uncertainty?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Break into pieces",
+          "icon": "split"
+        },
+        {
+          "label": "Range per piece",
+          "note": "Best / likely / worst",
+          "icon": "chart"
+        },
+        {
+          "label": "Spike the unknowns",
+          "note": "Riskiest first",
+          "icon": "search"
+        },
+        {
+          "label": "Re-estimate",
+          "icon": "refresh"
+        },
+        {
+          "label": "Range + confidence",
+          "note": "\"3-5 wks, 80%\"",
+          "icon": "send"
+        }
+      ],
+      "caption": "Update early instead of missing late."
+    },
+    {
+      "q": "How do you manage technical debt deliberately?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "Take on knowingly",
+          "note": "With a payoff plan",
+          "icon": "doc"
+        },
+        {
+          "label": "Record in register",
+          "note": "Cost and interest",
+          "icon": "data"
+        },
+        {
+          "label": "Pay where you work",
+          "note": "Near upcoming features",
+          "icon": "tool"
+        },
+        {
+          "label": "Reserve capacity",
+          "note": "15-20% steady",
+          "icon": "timer"
+        }
+      ],
+      "caption": "Tracked debt is a tool; untracked debt is a surprise."
+    },
+    {
+      "q": "How do you decide build vs buy?",
+      "kind": "compare",
+      "left": {
+        "title": "Build",
+        "icon": "build",
+        "points": [
+          "It differentiates you",
+          "Full control",
+          "You own maintenance, on-call",
+          "Slower to market"
+        ]
+      },
+      "right": {
+        "title": "Buy",
+        "icon": "money",
+        "points": [
+          "Commodity: auth, email",
+          "Fast to market",
+          "Vendor and lock-in risk",
+          "Check the exit path"
+        ]
+      },
+      "verdict": "Compare total cost of ownership, not licence vs salary."
+    },
+    {
+      "q": "How do you say no to a feature request without damaging trust?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Request arrives",
+          "icon": "inbox"
+        },
+        {
+          "label": "Find the real goal",
+          "note": "\"What problem does it solve?\"",
+          "icon": "search"
+        },
+        {
+          "label": "Show the cost",
+          "note": "\"Yes, if we drop X\"",
+          "icon": "money"
+        },
+        {
+          "label": "Offer smaller option",
+          "note": "Meets most of the need",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "ask",
+        "trade-off",
+        "alternative"
+      ],
+      "caption": "No to the solution, yes to the goal."
+    },
+    {
+      "q": "How do you lead an incident as incident commander?",
+      "kind": "hub",
+      "root": {
+        "label": "Incident commander",
+        "note": "Coordinates, does not debug",
+        "icon": "user"
+      },
+      "nodes": [
+        {
+          "label": "Declare + severity",
+          "icon": "warning"
+        },
+        {
+          "label": "Assign roles",
+          "note": "Ops lead, comms",
+          "icon": "users"
+        },
+        {
+          "label": "One channel timeline",
+          "icon": "clock"
+        },
+        {
+          "label": "Status updates",
+          "note": "On a fixed cadence",
+          "icon": "chat"
+        },
+        {
+          "label": "Mitigate first",
+          "note": "Rollback, failover, flag",
+          "icon": "refresh"
+        }
+      ],
+      "caption": "Stop the bleeding before finding the root cause."
+    },
+    {
+      "q": "How do you use an error budget to balance features and reliability?",
+      "kind": "lanes",
+      "lanes": [
+        {
+          "title": "Budget healthy",
+          "icon": "check",
+          "steps": [
+            "Ship freely",
+            "Take measured risks",
+            "Experiments OK"
+          ]
+        },
+        {
+          "title": "Budget burnt",
+          "icon": "warning",
+          "steps": [
+            "Burn-rate alert fires",
+            "Feature releases pause",
+            "Reliability work",
+            "Resume on recovery"
+          ]
+        }
+      ],
+      "caption": "A policy agreed before the pressure is on."
+    },
+    {
+      "q": "What is observability-driven development?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Questions for prod",
+          "note": "What will we need to know?",
+          "icon": "search"
+        },
+        {
+          "label": "Instrument",
+          "note": "Logs, metrics, spans",
+          "icon": "code"
+        },
+        {
+          "label": "Rich attributes",
+          "note": "Tier, app version",
+          "icon": "data"
+        },
+        {
+          "label": "Deploy and verify",
+          "note": "Watch the dashboards",
+          "icon": "eye"
+        }
+      ],
+      "edges": [
+        "design",
+        "add",
+        "ship"
+      ],
+      "caption": "Debuggable without a redeploy."
+    },
+    {
+      "q": "How do you keep an API backward compatible?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Expand",
+          "note": "Add new field / endpoint",
+          "icon": "build"
+        },
+        {
+          "label": "Migrate clients",
+          "note": "Old fields still served",
+          "icon": "phone"
+        },
+        {
+          "label": "Watch usage",
+          "note": "Old shape traffic -> 0",
+          "icon": "chart"
+        },
+        {
+          "label": "Contract",
+          "note": "Remove after deprecation",
+          "icon": "trash"
+        }
+      ],
+      "edges": [
+        "then",
+        "then",
+        "then"
+      ],
+      "caption": "Old app versions live for years: additive only."
+    },
+    {
+      "q": "How do you mentor someone and raise the team's level?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Agree goals",
+          "icon": "check"
+        },
+        {
+          "label": "Pair on first part",
+          "icon": "users"
+        },
+        {
+          "label": "They drive",
+          "note": "You review with questions",
+          "icon": "play"
+        },
+        {
+          "label": "Delegate decisions",
+          "note": "Not just tasks",
+          "icon": "key"
+        },
+        {
+          "label": "Scale via docs/talks",
+          "note": "Knowledge without you",
+          "icon": "doc"
+        }
+      ],
+      "caption": "Stretch work with a safety net."
+    },
+    {
+      "q": "How do you keep on-call healthy?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "Page on SLO burn",
+          "note": "Actionable, user-facing",
+          "icon": "bolt"
+        },
+        {
+          "label": "Runbook for each",
+          "icon": "doc"
+        },
+        {
+          "label": "Track pages/shift",
+          "note": "Noisy alert = bug",
+          "icon": "chart"
+        },
+        {
+          "label": "Fix root causes",
+          "note": "Into planning",
+          "icon": "tool"
+        }
+      ],
+      "caption": "Fair rotation, secondary, rest after bad nights."
+    },
+    {
+      "q": "How do you evaluate a new tool or framework for the team?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Problem + status quo",
+          "icon": "search"
+        },
+        {
+          "label": "Due diligence",
+          "note": "Maturity, licence, security",
+          "icon": "shield"
+        },
+        {
+          "label": "Exit cost",
+          "note": "Can we leave?",
+          "icon": "route"
+        },
+        {
+          "label": "Time-boxed PoC",
+          "note": "Criteria set upfront",
+          "icon": "test"
+        },
+        {
+          "label": "ADR",
+          "note": "Decision written up",
+          "icon": "doc"
+        }
+      ],
+      "caption": "Evidence over enthusiasm."
+    },
+    {
+      "q": "What does security and privacy by default look like day to day?",
+      "kind": "hub",
+      "root": {
+        "label": "Secure by default",
+        "icon": "shield"
+      },
+      "nodes": [
+        {
+          "label": "Least privilege",
+          "note": "Services and people",
+          "icon": "lock"
+        },
+        {
+          "label": "Secret manager",
+          "note": "Never in code or logs",
+          "icon": "key"
+        },
+        {
+          "label": "Validate input",
+          "note": "Parameterised queries",
+          "icon": "filter"
+        },
+        {
+          "label": "Dependency scans",
+          "note": "In CI",
+          "icon": "search"
+        },
+        {
+          "label": "Data minimisation",
+          "note": "Redact PII, retention",
+          "icon": "hidden"
+        },
+        {
+          "label": "Threat model",
+          "note": "In the design doc",
+          "icon": "doc"
+        }
+      ],
+      "caption": "Built in from the start, not bolted on."
+    },
+    {
+      "q": "How do you plan a large migration safely?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "End state + why",
+          "icon": "star"
+        },
+        {
+          "label": "New path behind flag",
+          "icon": "build"
+        },
+        {
+          "label": "Shadow / dual-run",
+          "note": "Compare results",
+          "icon": "eye"
+        },
+        {
+          "label": "Cohorts",
+          "note": "Internal, 1%, 10%, all",
+          "icon": "users"
+        },
+        {
+          "label": "Remove old path",
+          "note": "Finish the last 10%",
+          "icon": "trash"
+        }
+      ],
+      "caption": "Rollback ready at every step."
+    },
+    {
+      "q": "How do you run a performance investigation end to end?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Symptom + target",
+          "note": "p95 load < 1 s",
+          "icon": "speed"
+        },
+        {
+          "label": "Reproduce",
+          "note": "Realistic data",
+          "icon": "test"
+        },
+        {
+          "label": "Measure",
+          "note": "Traces, flame graphs",
+          "icon": "chart"
+        },
+        {
+          "label": "One change",
+          "note": "One hypothesis",
+          "icon": "tool"
+        },
+        {
+          "label": "Re-measure + guard",
+          "note": "Regression alert",
+          "icon": "shield"
+        }
+      ],
+      "caption": "Baseline, change, compare, protect."
+    },
+    {
+      "q": "How do you get an RFC adopted?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Socialise early",
+          "note": "Talk to the affected",
+          "icon": "chat"
+        },
+        {
+          "label": "Fold in constraints",
+          "note": "No surprises",
+          "icon": "merge"
+        },
+        {
+          "label": "Publish RFC",
+          "note": "Problem, evidence, options",
+          "icon": "doc"
+        },
+        {
+          "label": "Decider + deadline",
+          "icon": "clock"
+        },
+        {
+          "label": "Record outcome",
+          "icon": "save"
+        }
+      ],
+      "caption": "Adoption is won before the doc is published."
+    },
+    {
+      "q": "How do you scope a big project to deliver value early?",
+      "kind": "compare",
+      "left": {
+        "title": "Horizontal",
+        "icon": "layers",
+        "points": [
+          "All backend, then all UI",
+          "Value only at the end",
+          "Risks found late"
+        ]
+      },
+      "right": {
+        "title": "Vertical slices",
+        "icon": "split",
+        "points": [
+          "Thin end-to-end features",
+          "Riskiest assumption first",
+          "Users see value early",
+          "Results reorder the rest"
+        ]
+      },
+      "verdict": "Ship slices; write down what is out of scope."
+    },
+    {
+      "q": "How do you make the case to leadership for paying down tech debt?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Collect data",
+          "note": "Lead time, incidents",
+          "icon": "chart"
+        },
+        {
+          "label": "Business framing",
+          "note": "Delays, cost, risk",
+          "icon": "money"
+        },
+        {
+          "label": "Bounded proposal",
+          "note": "2 sprints -> deploy 2h",
+          "icon": "doc"
+        },
+        {
+          "label": "Report the result",
+          "note": "Earn the next one",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "translate",
+        "ask",
+        "deliver"
+      ],
+      "caption": "Speak in outcomes, not code smells."
+    },
+    {
+      "q": "How do you resolve a deadlocked design debate?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Agree criteria",
+          "note": "What matters most",
+          "icon": "check"
+        },
+        {
+          "label": "Score options",
+          "note": "Trade-offs vs criteria",
+          "icon": "data"
+        },
+        {
+          "label": "Get evidence",
+          "note": "Benchmark or spike",
+          "icon": "test"
+        },
+        {
+          "label": "Reversible?",
+          "note": "Owner decides, all commit",
+          "icon": "route"
+        },
+        {
+          "label": "Record ADR",
+          "icon": "doc"
+        }
+      ],
+      "caption": "Escalate only irreversible decisions."
+    },
+    {
+      "q": "How do you roll out a risky change safely?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Deploy dark",
+          "note": "Behind a feature flag",
+          "icon": "hidden"
+        },
+        {
+          "label": "Internal users",
+          "icon": "users"
+        },
+        {
+          "label": "Canary 1-5%",
+          "note": "Compare vs control",
+          "icon": "chart"
+        },
+        {
+          "label": "Ramp to 100%",
+          "note": "Rollback = flag flip",
+          "icon": "play"
+        },
+        {
+          "label": "Delete the flag",
+          "icon": "trash"
+        }
+      ],
+      "caption": "Deploy is not release."
+    },
+    {
+      "q": "How do you answer 'Tell me about a hard trade-off you made'?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Context",
+          "note": "Constraints, stakes",
+          "icon": "search"
+        },
+        {
+          "label": "Two good options",
+          "note": "And their costs",
+          "icon": "split"
+        },
+        {
+          "label": "Criteria + people",
+          "note": "How you decided",
+          "icon": "users"
+        },
+        {
+          "label": "Decision + mitigation",
+          "note": "Own the downside",
+          "icon": "check"
+        },
+        {
+          "label": "Outcome + lesson",
+          "note": "Measured",
+          "icon": "chart"
+        }
+      ],
+      "caption": "Explicit criteria beat a perfect ending."
+    },
+    {
+      "q": "How would you improve reliability of a system you just joined?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Listen and read",
+          "note": "Incidents, on-call",
+          "icon": "search"
+        },
+        {
+          "label": "Measure users",
+          "note": "What actually fails",
+          "icon": "chart"
+        },
+        {
+          "label": "SLIs / SLOs",
+          "note": "Key journeys",
+          "icon": "check"
+        },
+        {
+          "label": "Top failure sources",
+          "note": "Deploys, deps, timeouts",
+          "icon": "warning"
+        },
+        {
+          "label": "Quick wins then systemic",
+          "icon": "tool"
+        }
+      ],
+      "caption": "Data decides the order."
+    },
+    {
+      "q": "How do you choose what to work on as a staff engineer?",
+      "kind": "tree",
+      "root": {
+        "label": "What to work on",
+        "icon": "star"
+      },
+      "nodes": [
+        {
+          "label": "Spans teams",
+          "note": "Nobody else can own it",
+          "icon": "users"
+        },
+        {
+          "label": "Unowned risk",
+          "icon": "warning"
+        },
+        {
+          "label": "Blocks roadmaps",
+          "icon": "block"
+        },
+        {
+          "label": "High leverage",
+          "note": "Platform, standard",
+          "icon": "scale"
+        },
+        {
+          "label": "Delegate the rest",
+          "note": "Others can do it well",
+          "icon": "send"
+        }
+      ],
+      "caption": "Important, and uniquely yours. Revisit quarterly."
+    }
+  ]
+}

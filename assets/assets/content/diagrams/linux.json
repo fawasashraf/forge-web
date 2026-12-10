@@ -1,0 +1,1051 @@
+{
+ "key": "linux",
+ "diagrams": [
+  {
+   "q": "Process vs thread?",
+   "kind": "compare",
+   "left": {
+    "title": "Process",
+    "icon": "box",
+    "points": [
+     "Own address space",
+     "Own descriptor table",
+     "Isolated: crash stays local",
+     "IPC to communicate"
+    ]
+   },
+   "right": {
+    "title": "Thread",
+    "icon": "thread",
+    "points": [
+     "Shares process memory",
+     "Shares open files",
+     "Cheap to create",
+     "Needs locks; crash kills all"
+    ]
+   },
+   "verdict": "Isolation: processes. Cheap shared-memory concurrency: threads."
+  },
+  {
+   "q": "What do fork and exec do?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Parent process",
+     "note": "e.g. the shell",
+     "icon": "box"
+    },
+    {
+     "label": "fork()",
+     "note": "Copy-on-write child",
+     "icon": "split"
+    },
+    {
+     "label": "Child: exec()",
+     "note": "Replaced by new program",
+     "icon": "play"
+    },
+    {
+     "label": "Parent: wait()",
+     "note": "Collects exit status",
+     "icon": "pause"
+    }
+   ],
+   "edges": [
+    "calls",
+    "child runs",
+    "parent"
+   ],
+   "caption": "fork copies, exec replaces, wait reaps."
+  },
+  {
+   "q": "What does 'everything is a file' mean in Linux?",
+   "kind": "hub",
+   "root": {
+    "label": "File descriptor",
+    "note": "Small int in the open-file table",
+    "icon": "doc"
+   },
+   "nodes": [
+    {
+     "label": "Regular files",
+     "note": "/var/log/app.log",
+     "icon": "doc"
+    },
+    {
+     "label": "Devices",
+     "note": "/dev/sda, /dev/null",
+     "icon": "cpu"
+    },
+    {
+     "label": "Pipes",
+     "note": "cmd1 | cmd2",
+     "icon": "stream"
+    },
+    {
+     "label": "Sockets",
+     "note": "TCP connections",
+     "icon": "network"
+    },
+    {
+     "label": "/proc and /sys",
+     "note": "Kernel state as files",
+     "icon": "gear"
+    }
+   ],
+   "caption": "One API (read, write, close) for all of them; watch ulimit -n."
+  },
+  {
+   "q": "How do stdin, stdout, stderr, pipes and redirection work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "stdin (0)",
+     "note": "< input.txt",
+     "icon": "inbox"
+    },
+    {
+     "label": "Process",
+     "note": "grep error",
+     "icon": "gear"
+    },
+    {
+     "label": "stdout (1)",
+     "note": "| next cmd or > file",
+     "icon": "send"
+    },
+    {
+     "label": "stderr (2)",
+     "note": "2> err.log or 2>&1",
+     "icon": "error"
+    }
+   ],
+   "edges": [
+    "reads",
+    "writes",
+    "errors"
+   ],
+   "caption": "Redirections apply left to right."
+  },
+  {
+   "q": "How do rwx permissions and chmod work?",
+   "kind": "tree",
+   "root": {
+    "label": "chmod 754 file",
+    "note": "rwx r-x r--",
+    "icon": "lock"
+   },
+   "nodes": [
+    {
+     "label": "Owner: 7",
+     "note": "r(4)+w(2)+x(1)",
+     "icon": "user"
+    },
+    {
+     "label": "Group: 5",
+     "note": "r(4)+x(1)",
+     "icon": "users"
+    },
+    {
+     "label": "Others: 4",
+     "note": "r(4) only",
+     "icon": "eye"
+    },
+    {
+     "label": "On directories",
+     "note": "x = enter, w = add/remove",
+     "icon": "tree"
+    }
+   ],
+   "caption": "Read the three digits as owner, group, others."
+  },
+  {
+   "q": "What do users, groups, chown and sudo control?",
+   "kind": "hub",
+   "root": {
+    "label": "Process identity",
+    "note": "UID + groups vs file owner",
+    "icon": "user"
+   },
+   "nodes": [
+    {
+     "label": "Users",
+     "note": "Each with a UID",
+     "icon": "user"
+    },
+    {
+     "label": "Groups",
+     "note": "Shared access to files",
+     "icon": "users"
+    },
+    {
+     "label": "chown",
+     "note": "Change owner:group (root)",
+     "icon": "key"
+    },
+    {
+     "label": "sudo",
+     "note": "Run as root, logged",
+     "icon": "shield"
+    },
+    {
+     "label": "Service users",
+     "note": "Unprivileged per daemon",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Least privilege: services never run as root by default."
+  },
+  {
+   "q": "What lives in /etc, /var, /proc and other top-level directories?",
+   "kind": "tree",
+   "root": {
+    "label": "/",
+    "note": "Filesystem hierarchy",
+    "icon": "tree"
+   },
+   "nodes": [
+    {
+     "label": "/etc",
+     "note": "Configuration files",
+     "icon": "gear"
+    },
+    {
+     "label": "/var",
+     "note": "Logs, caches, spools",
+     "icon": "data"
+    },
+    {
+     "label": "/proc and /sys",
+     "note": "Live kernel and process info",
+     "icon": "cpu"
+    },
+    {
+     "label": "/usr",
+     "note": "Programs and libraries",
+     "icon": "box"
+    },
+    {
+     "label": "/home",
+     "note": "User files",
+     "icon": "user"
+    },
+    {
+     "label": "/tmp",
+     "note": "Temporary, often cleared",
+     "icon": "trash"
+    }
+   ],
+   "caption": "Config in /etc, logs in /var/log, live state in /proc."
+  },
+  {
+   "q": "How are environment variables set and inherited?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Login shell",
+     "note": "Reads profile files",
+     "icon": "user"
+    },
+    {
+     "label": "export NAME=value",
+     "note": "Mark for children",
+     "icon": "send"
+    },
+    {
+     "label": "Child process",
+     "note": "Gets a copy",
+     "icon": "box"
+    },
+    {
+     "label": "Child changes it",
+     "note": "Parent never sees it",
+     "icon": "hidden"
+    }
+   ],
+   "edges": [
+    "sets",
+    "fork/exec",
+    "own copy"
+   ],
+   "caption": "Inheritance flows one way: parent to child."
+  },
+  {
+   "q": "Which commands give a first look at a server's health?",
+   "kind": "hub",
+   "root": {
+    "label": "Server health",
+    "note": "CPU, memory, disk or app?",
+    "icon": "chart"
+   },
+   "nodes": [
+    {
+     "label": "uptime",
+     "note": "Load averages",
+     "icon": "clock"
+    },
+    {
+     "label": "top / htop",
+     "note": "Busiest processes",
+     "icon": "cpu"
+    },
+    {
+     "label": "free -h",
+     "note": "Memory and swap",
+     "icon": "memory"
+    },
+    {
+     "label": "df -h / du -sh",
+     "note": "Disk space and culprits",
+     "icon": "save"
+    },
+    {
+     "label": "ps aux",
+     "note": "What is running",
+     "icon": "search"
+    },
+    {
+     "label": "tail -f / journalctl",
+     "note": "Follow the logs",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Narrow down the resource before reading code."
+  },
+  {
+   "q": "How does SSH key authentication work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "ssh-keygen -t ed25519",
+     "note": "Key pair on your laptop",
+     "icon": "key"
+    },
+    {
+     "label": "authorized_keys",
+     "note": "Public key on the server",
+     "icon": "doc"
+    },
+    {
+     "label": "Server challenge",
+     "note": "At login",
+     "icon": "send"
+    },
+    {
+     "label": "Client signs",
+     "note": "Private key never leaves",
+     "icon": "lock"
+    },
+    {
+     "label": "Verified",
+     "note": "Shell opens",
+     "icon": "check"
+    }
+   ],
+   "caption": "Then turn off PasswordAuthentication in sshd_config."
+  },
+  {
+   "q": "What does a Linux package manager do, and how do apt, dnf and apk differ?",
+   "kind": "tree",
+   "root": {
+    "label": "Package manager",
+    "note": "Signed repos + dependencies",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "apt",
+     "note": "Debian, Ubuntu (.deb)",
+     "icon": "box"
+    },
+    {
+     "label": "dnf",
+     "note": "Fedora, RHEL (.rpm)",
+     "icon": "box"
+    },
+    {
+     "label": "apk",
+     "note": "Alpine, tiny images, musl",
+     "icon": "box"
+    }
+   ],
+   "caption": "Same job everywhere; the libc underneath can differ."
+  },
+  {
+   "q": "What are the Linux process states shown by ps?",
+   "kind": "tree",
+   "root": {
+    "label": "Process states",
+    "note": "STAT column in ps",
+    "icon": "state"
+   },
+   "nodes": [
+    {
+     "label": "R",
+     "note": "Running or runnable",
+     "icon": "play"
+    },
+    {
+     "label": "S",
+     "note": "Sleeping, wakes on event",
+     "icon": "pause"
+    },
+    {
+     "label": "D",
+     "note": "Blocked on I/O, unkillable",
+     "icon": "warning"
+    },
+    {
+     "label": "T",
+     "note": "Stopped (SIGSTOP, debugger)",
+     "icon": "stop"
+    },
+    {
+     "label": "Z",
+     "note": "Zombie: exited, not reaped",
+     "icon": "trash"
+    }
+   ],
+   "caption": "Lots of D usually means slow or hung storage."
+  },
+  {
+   "q": "Zombie vs orphan process?",
+   "kind": "compare",
+   "left": {
+    "title": "Zombie",
+    "icon": "trash",
+    "points": [
+     "Child exited",
+     "Parent hasn't called wait()",
+     "Only a table entry",
+     "Fix or kill the parent"
+    ]
+   },
+   "right": {
+    "title": "Orphan",
+    "icon": "user",
+    "points": [
+     "Child still running",
+     "Parent died",
+     "Adopted by PID 1",
+     "Reaped when it exits"
+    ]
+   },
+   "verdict": "Zombies are a parent bug; orphans are handled by init."
+  },
+  {
+   "q": "SIGTERM vs SIGKILL, and how does graceful shutdown work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "SIGTERM",
+     "note": "Polite request, catchable",
+     "icon": "send"
+    },
+    {
+     "label": "Stop accepting work",
+     "note": "Close listener, fail health",
+     "icon": "block"
+    },
+    {
+     "label": "Drain in-flight",
+     "note": "Finish requests, flush",
+     "icon": "timer"
+    },
+    {
+     "label": "Exit 0",
+     "note": "Clean shutdown",
+     "icon": "check"
+    },
+    {
+     "label": "SIGKILL",
+     "note": "After grace period: no cleanup",
+     "icon": "cancel"
+    }
+   ],
+   "edges": [
+    "handler",
+    "then",
+    "then",
+    "too slow?"
+   ],
+   "caption": "Finish inside the grace period or be killed."
+  },
+  {
+   "q": "What is umask?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Requested mode",
+     "note": "Files 666, dirs 777",
+     "icon": "doc"
+    },
+    {
+     "label": "Minus umask 022",
+     "note": "Remove group/other write",
+     "icon": "filter"
+    },
+    {
+     "label": "Result",
+     "note": "Files 644, dirs 755",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "mask",
+    "gives"
+   ],
+   "caption": "umask 077 makes new files owner-only."
+  },
+  {
+   "q": "What is virtual memory and paging?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Process virtual memory",
+     "note": "Own private address space",
+     "icon": "box"
+    },
+    {
+     "label": "Page tables + TLB",
+     "note": "Virtual page -> frame",
+     "icon": "route"
+    },
+    {
+     "label": "Physical RAM",
+     "note": "Frames, shared when possible",
+     "icon": "memory"
+    },
+    {
+     "label": "Disk",
+     "note": "Swap and mapped files",
+     "icon": "save"
+    }
+   ],
+   "caption": "Page faults fill mappings on demand."
+  },
+  {
+   "q": "What is swap, and when does it hurt?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "RAM under pressure",
+     "note": "Anonymous pages pile up",
+     "icon": "memory"
+    },
+    {
+     "label": "Cold pages to swap",
+     "note": "Frees RAM: fine",
+     "icon": "save"
+    },
+    {
+     "label": "Pages needed again",
+     "note": "Major fault, disk read",
+     "icon": "clock"
+    },
+    {
+     "label": "Thrashing",
+     "note": "Constant swap in/out",
+     "icon": "error"
+    }
+   ],
+   "edges": [
+    "kernel swaps",
+    "later",
+    "if constant"
+   ],
+   "caption": "Some swap is a buffer; constant swapping is an outage."
+  },
+  {
+   "q": "What does load average actually measure?",
+   "kind": "hub",
+   "root": {
+    "label": "Load average",
+    "note": "1, 5, 15 minute averages",
+    "icon": "chart"
+   },
+   "nodes": [
+    {
+     "label": "Running",
+     "note": "On a CPU now",
+     "icon": "play"
+    },
+    {
+     "label": "Runnable",
+     "note": "Queued for a CPU",
+     "icon": "queue"
+    },
+    {
+     "label": "D state",
+     "note": "Waiting on I/O",
+     "icon": "save"
+    },
+    {
+     "label": "Compare to nproc",
+     "note": "8 on 8 cores = full",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "High load + idle CPU: look at disks, not code."
+  },
+  {
+   "q": "How do you run and inspect a service with systemd?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Write unit file",
+     "note": "ExecStart, User, Restart",
+     "icon": "doc"
+    },
+    {
+     "label": "daemon-reload",
+     "note": "systemd rereads units",
+     "icon": "refresh"
+    },
+    {
+     "label": "enable --now",
+     "note": "Start now and at boot",
+     "icon": "play"
+    },
+    {
+     "label": "status",
+     "note": "Running? Last exit?",
+     "icon": "eye"
+    },
+    {
+     "label": "journalctl -u app -f",
+     "note": "Follow its logs",
+     "icon": "search"
+    }
+   ],
+   "caption": "Restart=on-failure turns crashes into restarts."
+  },
+  {
+   "q": "How does cron work and what are its common pitfalls?",
+   "kind": "tree",
+   "root": {
+    "label": "0 3 * * * backup.sh",
+    "note": "min hour dom month dow",
+    "icon": "clock"
+   },
+   "nodes": [
+    {
+     "label": "Minimal PATH",
+     "note": "Use absolute paths",
+     "icon": "warning"
+    },
+    {
+     "label": "Timezone",
+     "note": "Server time, not yours",
+     "icon": "timer"
+    },
+    {
+     "label": "Overlapping runs",
+     "note": "Wrap with flock",
+     "icon": "lock"
+    },
+    {
+     "label": "Silent failures",
+     "note": "Log output, alert",
+     "icon": "error"
+    }
+   ],
+   "caption": "Most cron bugs are environment bugs."
+  },
+  {
+   "q": "How do you find which process holds a port or a file?",
+   "kind": "hub",
+   "root": {
+    "label": "Who holds it?",
+    "note": "Port, file or descriptor",
+    "icon": "search"
+   },
+   "nodes": [
+    {
+     "label": "ss -ltnp",
+     "note": "Listening sockets + PIDs",
+     "icon": "network"
+    },
+    {
+     "label": "lsof -i :8080",
+     "note": "Process on a port",
+     "icon": "plug"
+    },
+    {
+     "label": "lsof /path",
+     "note": "Who has a file open",
+     "icon": "doc"
+    },
+    {
+     "label": "lsof -p PID",
+     "note": "Everything a process holds",
+     "icon": "box"
+    }
+   ],
+   "caption": "Add sudo to see other users' processes."
+  },
+  {
+   "q": "How do grep, find, awk and sed combine for quick log analysis?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "find",
+     "note": "Which files? -mtime -1",
+     "icon": "search"
+    },
+    {
+     "label": "grep",
+     "note": "Which lines? -i error",
+     "icon": "filter"
+    },
+    {
+     "label": "awk",
+     "note": "Which column? {print $9}",
+     "icon": "split"
+    },
+    {
+     "label": "sort | uniq -c",
+     "note": "Count and rank",
+     "icon": "chart"
+    }
+   ],
+   "caption": "Each tool does one step; pipes make the report."
+  },
+  {
+   "q": "How do you debug DNS and connectivity with dig, ping, traceroute and curl?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "curl -v",
+     "note": "HTTP status, TLS, headers",
+     "icon": "api"
+    },
+    {
+     "label": "nc -zv host 443",
+     "note": "Is the TCP port open?",
+     "icon": "plug"
+    },
+    {
+     "label": "traceroute / mtr",
+     "note": "Where packets stop",
+     "icon": "route"
+    },
+    {
+     "label": "ping",
+     "note": "Reachable? Latency?",
+     "icon": "network"
+    },
+    {
+     "label": "dig",
+     "note": "Does the name resolve?",
+     "icon": "search"
+    }
+   ],
+   "caption": "Work up from DNS to the app to find the broken layer."
+  },
+  {
+   "q": "What do exit codes and set -euo pipefail do in shell scripts?",
+   "kind": "tree",
+   "root": {
+    "label": "set -euo pipefail",
+    "note": "Fail fast, fail loud",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "-e",
+     "note": "Exit on unhandled error",
+     "icon": "stop"
+    },
+    {
+     "label": "-u",
+     "note": "Unset variable = error",
+     "icon": "warning"
+    },
+    {
+     "label": "-o pipefail",
+     "note": "Any failed stage fails pipe",
+     "icon": "stream"
+    },
+    {
+     "label": "Exit codes",
+     "note": "0 ok, non-zero failed; $?",
+     "icon": "check"
+    }
+   ],
+   "caption": "-e is skipped in if, && and || contexts."
+  },
+  {
+   "q": "What is the OOM killer and how does it choose a victim?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Allocations overcommit",
+     "note": "Promised > RAM + swap",
+     "icon": "memory"
+    },
+    {
+     "label": "Reclaim fails",
+     "note": "Cache and swap exhausted",
+     "icon": "warning"
+    },
+    {
+     "label": "Score processes",
+     "note": "oom_score, oom_score_adj",
+     "icon": "chart"
+    },
+    {
+     "label": "SIGKILL victim",
+     "note": "Usually the biggest",
+     "icon": "cancel"
+    },
+    {
+     "label": "Logged",
+     "note": "dmesg: Out of memory",
+     "icon": "doc"
+    }
+   ],
+   "caption": "In containers the cgroup limit triggers it, not host RAM."
+  },
+  {
+   "q": "What is an inode, and how do hard links differ from symbolic links?",
+   "kind": "compare",
+   "left": {
+    "title": "Hard link",
+    "icon": "link",
+    "points": [
+     "Same inode, second name",
+     "Same filesystem only",
+     "Data lives until last link",
+     "ln target name"
+    ]
+   },
+   "right": {
+    "title": "Symbolic link",
+    "icon": "route",
+    "points": [
+     "Own inode with a path",
+     "Crosses filesystems",
+     "Breaks if target moves",
+     "ln -s target name"
+    ]
+   },
+   "verdict": "Names point to inodes; symlinks point to names."
+  },
+  {
+   "q": "Why can df report a full disk when du doesn't add up?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "rm big.log",
+     "note": "Name removed",
+     "icon": "trash"
+    },
+    {
+     "label": "Process keeps fd open",
+     "note": "Still writing",
+     "icon": "doc"
+    },
+    {
+     "label": "df: full, du: not",
+     "note": "Blocks still allocated",
+     "icon": "warning"
+    },
+    {
+     "label": "lsof +L1",
+     "note": "Find deleted-but-open",
+     "icon": "search"
+    },
+    {
+     "label": "Restart or reopen",
+     "note": "Space freed",
+     "icon": "check"
+    }
+   ],
+   "caption": "Also check df -i: inodes can run out first."
+  },
+  {
+   "q": "How does the Linux CPU scheduler share time between processes?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Real-time",
+     "note": "SCHED_FIFO / SCHED_RR first",
+     "icon": "bolt"
+    },
+    {
+     "label": "Fair scheduler",
+     "note": "EEVDF (was CFS), by weight",
+     "icon": "scale"
+    },
+    {
+     "label": "nice -20 .. 19",
+     "note": "Lower nice = bigger share",
+     "icon": "gear"
+    },
+    {
+     "label": "cgroup CPU quota",
+     "note": "Can throttle a container",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Throttling can happen even with idle host cores."
+  },
+  {
+   "q": "Why are containers just Linux processes?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Container process",
+     "note": "Visible in host ps",
+     "icon": "box"
+    },
+    {
+     "label": "Namespaces",
+     "note": "What it can see: PID, net, mnt",
+     "icon": "hidden"
+    },
+    {
+     "label": "cgroups",
+     "note": "What it can use: CPU, memory",
+     "icon": "scale"
+    },
+    {
+     "label": "Shared host kernel",
+     "note": "No guest OS",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "Isolation and limits, not virtualisation."
+  },
+  {
+   "q": "What does init (PID 1) do on a Linux host?",
+   "kind": "hub",
+   "root": {
+    "label": "PID 1 (init)",
+    "note": "Usually systemd",
+    "icon": "star"
+   },
+   "nodes": [
+    {
+     "label": "Boots services",
+     "note": "Units, mounts, targets",
+     "icon": "play"
+    },
+    {
+     "label": "Adopts orphans",
+     "note": "Reaps them on exit",
+     "icon": "users"
+    },
+    {
+     "label": "Signal shield",
+     "note": "Unhandled signals ignored",
+     "icon": "shield"
+    },
+    {
+     "label": "Must not exit",
+     "note": "Kernel panics if it does",
+     "icon": "error"
+    },
+    {
+     "label": "Per PID namespace",
+     "note": "Same rules in containers",
+     "icon": "hidden"
+    }
+   ],
+   "caption": "Whatever runs as PID 1 must reap children and handle signals."
+  },
+  {
+   "q": "What happens when you type a command in the shell and press Enter?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Parse + expand",
+     "note": "Variables, globs, aliases",
+     "icon": "text"
+    },
+    {
+     "label": "Builtin?",
+     "note": "cd, export run in-shell",
+     "icon": "filter"
+    },
+    {
+     "label": "Search PATH",
+     "note": "Find the executable",
+     "icon": "search"
+    },
+    {
+     "label": "fork + redirects",
+     "note": "Child wires up fds",
+     "icon": "split"
+    },
+    {
+     "label": "execve()",
+     "note": "Linker loads libraries",
+     "icon": "play"
+    },
+    {
+     "label": "wait(), set $?",
+     "note": "Exit status recorded",
+     "icon": "check"
+    }
+   ],
+   "caption": "cd must be a builtin: a child can't change the parent's directory."
+  },
+  {
+   "q": "What is the page cache, and why does free show little free memory?",
+   "kind": "compare",
+   "left": {
+    "title": "free column",
+    "icon": "memory",
+    "points": [
+     "Truly unused RAM",
+     "Small on a healthy box",
+     "Misleading alone"
+    ]
+   },
+   "right": {
+    "title": "available column",
+    "icon": "check",
+    "points": [
+     "Free + reclaimable cache",
+     "What apps can really get",
+     "Watch this one"
+    ]
+   },
+   "verdict": "Unused RAM is wasted RAM: Linux fills it with cache."
+  },
+  {
+   "q": "How do you approach a Linux server that is suddenly slow?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "uptime, top",
+     "note": "Load, CPU, iowait, steal",
+     "icon": "cpu"
+    },
+    {
+     "label": "free, vmstat",
+     "note": "Memory and swapping",
+     "icon": "memory"
+    },
+    {
+     "label": "iostat -x",
+     "note": "Disk latency, utilisation",
+     "icon": "save"
+    },
+    {
+     "label": "ss -s, dmesg",
+     "note": "Connections, OOM, errors",
+     "icon": "network"
+    },
+    {
+     "label": "Drill into process",
+     "note": "Logs, perf, strace",
+     "icon": "search"
+    }
+   ],
+   "caption": "USE: utilisation, saturation, errors for every resource."
+  }
+ ]
+}

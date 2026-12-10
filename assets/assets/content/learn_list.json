@@ -1,0 +1,3262 @@
+[
+  {
+    "title": "Contrast StatelessWidget and StatefulWidget lifecycles",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "Know createState, initState, didChangeDependencies, build, didUpdateWidget, dispose. Interviewers check you put setup and cleanup in the right hook.",
+    "link": "https://api.flutter.dev/flutter/widgets/State-class.html"
+  },
+  {
+    "title": "Explain what BuildContext is and when it becomes invalid",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "BuildContext is the Element's handle in the tree. Using it after await or after dispose (check mounted) is a classic bug they probe.",
+    "link": "https://api.flutter.dev/flutter/widgets/BuildContext-class.html"
+  },
+  {
+    "title": "Explain how Keys work and when to use ValueKey vs GlobalKey",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "Keys let Flutter match widgets to elements across rebuilds; needed for reordering lists of stateful items. GlobalKey is costly and rarely needed.",
+    "link": "https://api.flutter.dev/flutter/foundation/Key-class.html"
+  },
+  {
+    "title": "Apply const constructors to cut rebuild cost",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "const widgets are canonicalized and skipped during rebuilds. A cheap win interviewers expect you to name when discussing performance."
+  },
+  {
+    "title": "Lay out with Row, Column, Flex, Expanded and Flexible",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "Know main/cross axis, flex factors and why unbounded constraints cause overflow errors. Basic but frequently whiteboarded.",
+    "link": "https://docs.flutter.dev/ui/layout"
+  },
+  {
+    "title": "Explain 'constraints go down, sizes go up, parent sets position'",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "The core layout rule. Explains most overflow and unbounded-height errors and shows you understand the render layer.",
+    "link": "https://docs.flutter.dev/ui/layout/constraints"
+  },
+  {
+    "title": "Use FutureBuilder and StreamBuilder without refetch loops",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "Create the future/stream outside build (e.g. initState), otherwise each rebuild restarts it. A common bug spotted in code reviews."
+  },
+  {
+    "title": "Explain hot reload vs hot restart vs full rebuild",
+    "category": "flutter",
+    "level": "easy",
+    "notes": "Hot reload injects code and keeps state; restart resets state; native changes need a rebuild. Also know hot reload now works on the web.",
+    "link": "https://docs.flutter.dev/tools/hot-reload"
+  },
+  {
+    "title": "Navigate with Navigator 2.0 / go_router and deep links",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Declarative routing, URL-based state, redirects for auth, and Android App Links/iOS Universal Links. Asked in almost every senior loop.",
+    "link": "https://pub.dev/packages/go_router"
+  },
+  {
+    "title": "Explain InheritedWidget and how Provider builds on it",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "InheritedWidget propagates data down and registers dependents for rebuild. Shows you know what state libraries do under the hood.",
+    "link": "https://api.flutter.dev/flutter/widgets/InheritedWidget-class.html"
+  },
+  {
+    "title": "Compare setState, Provider, Riverpod and BLoC",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Be ready to defend a choice: testability, boilerplate, compile safety, team size. Seniors explain trade-offs rather than favourites.",
+    "link": "https://docs.flutter.dev/data-and-backend/state-mgmt/options"
+  },
+  {
+    "title": "Build a feature with BLoC/Cubit: events, states, transformers",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Know Cubit vs Bloc, event transformers (debounce, droppable, restartable), and bloc_test. Very common in enterprise Flutter roles.",
+    "link": "https://bloclibrary.dev"
+  },
+  {
+    "title": "Use Riverpod 3 providers, Notifier and code generation",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Notifier/AsyncNotifier, family, autoDispose, ref.watch vs ref.read, and offline/retry support added in v3. Popular in newer codebases.",
+    "link": "https://riverpod.dev"
+  },
+  {
+    "title": "Use implicit and explicit animations appropriately",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "AnimatedFoo widgets for simple cases; AnimationController, Tween, CurvedAnimation for control. Know to dispose controllers and use vsync.",
+    "link": "https://docs.flutter.dev/ui/animations"
+  },
+  {
+    "title": "Build efficient long lists with ListView.builder and slivers",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Lazy building, itemExtent/prototypeItem, CustomScrollView with SliverList and SliverAppBar. Asked whenever feeds come up.",
+    "link": "https://docs.flutter.dev/ui/layout/scrolling/slivers"
+  },
+  {
+    "title": "Call native code with MethodChannel, EventChannel and Pigeon",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Channels are async and stringly typed; Pigeon generates type-safe bindings. Know threading rules and error mapping across the bridge.",
+    "link": "https://docs.flutter.dev/platform-integration/platform-channels"
+  },
+  {
+    "title": "Use FFI and ffigen/jnigen for direct native interop",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "dart:ffi calls C directly without channel overhead; jnigen/ffigen generate bindings to Java/Kotlin and Obj-C/Swift. Growing area in 2025-26.",
+    "link": "https://dart.dev/interop/c-interop"
+  },
+  {
+    "title": "Write a federated plugin with platform interface packages",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "App-facing package, platform_interface and per-platform implementations. Shows you can ship reusable native integrations.",
+    "link": "https://docs.flutter.dev/packages-and-plugins/developing-packages"
+  },
+  {
+    "title": "Move heavy work off the UI isolate with Isolate.run/compute",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "JSON parsing or image work on the main isolate causes jank. Know Isolate.run, message passing costs and background isolate channels.",
+    "link": "https://docs.flutter.dev/perf/isolates"
+  },
+  {
+    "title": "Profile jank with DevTools: frame chart, raster vs UI thread",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Identify whether the UI or raster thread misses the 16ms budget, find expensive builds, use profile mode on a real device.",
+    "link": "https://docs.flutter.dev/perf/ui-performance"
+  },
+  {
+    "title": "Explain the Impeller renderer and why it replaced Skia",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Impeller precompiles shaders to remove first-run jank; default on iOS and modern Android. Interviewers use it to test platform awareness.",
+    "link": "https://docs.flutter.dev/perf/impeller"
+  },
+  {
+    "title": "Implement theming with Material 3, ThemeExtension and dark mode",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "ColorScheme.fromSeed, ThemeExtension for custom tokens, and Material/Cupertino decoupling coming to separate packages.",
+    "link": "https://docs.flutter.dev/cookbook/design/themes"
+  },
+  {
+    "title": "Make apps accessible: Semantics, contrast, text scaling",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Semantics labels, focus order, large font support, screen reader testing. Increasingly required by regulation (e.g. EU Accessibility Act 2025).",
+    "link": "https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility"
+  },
+  {
+    "title": "Localize with gen-l10n, ARB files, plurals and RTL",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "intl/ARB workflow, ICU plurals and gender, Directionality for Arabic/Hebrew. Practical for apps serving multiple regions.",
+    "link": "https://docs.flutter.dev/ui/accessibility-and-internationalization/internationalization"
+  },
+  {
+    "title": "Build adaptive layouts for phones, tablets, foldables and desktop",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "LayoutBuilder, MediaQuery.sizeOf, breakpoints, input differences. Android 16 ignores orientation locks on large screens, so this matters now.",
+    "link": "https://docs.flutter.dev/ui/adaptive-responsive"
+  },
+  {
+    "title": "Handle the iOS UIScene lifecycle migration",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "Apple requires UIScene; Flutter 3.38+ supports it and 3.41 enables it by default. Know what changes for AppDelegate and plugins.",
+    "link": "https://docs.flutter.dev/release/breaking-changes/uiscenedelegate"
+  },
+  {
+    "title": "Handle app lifecycle with AppLifecycleListener",
+    "category": "flutter",
+    "level": "medium",
+    "notes": "React to resumed/inactive/paused/detached to pause streams, lock screens or save drafts. Common in banking and media apps.",
+    "link": "https://api.flutter.dev/flutter/widgets/AppLifecycleListener-class.html"
+  },
+  {
+    "title": "Explain the Widget, Element and RenderObject trees",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Widgets are immutable configs, Elements hold identity and state, RenderObjects do layout and paint. The top senior-signal question.",
+    "link": "https://docs.flutter.dev/resources/architectural-overview"
+  },
+  {
+    "title": "Walk through the rendering pipeline: build, layout, paint, composite",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Vsync triggers build, layout, paint into layers, then raster on the GPU thread. Explains where jank originates and how RepaintBoundary helps.",
+    "link": "https://docs.flutter.dev/resources/architectural-overview#rendering-and-layout"
+  },
+  {
+    "title": "Write a custom RenderObject or CustomPainter",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Override performLayout/paint, mark needsLayout vs needsPaint. Shows depth beyond composing widgets; asked for charting or design-system roles.",
+    "link": "https://api.flutter.dev/flutter/rendering/RenderBox-class.html"
+  },
+  {
+    "title": "Diagnose and fix memory leaks in Flutter apps",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Undisposed controllers, stream subscriptions, closures holding context. Use DevTools memory view and leak_tracker in tests.",
+    "link": "https://docs.flutter.dev/tools/devtools/memory"
+  },
+  {
+    "title": "Reduce app size and startup time",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "--split-debug-info, --obfuscate, deferred components, tree-shaking icons, avoiding heavy work before first frame. Seniors own these metrics.",
+    "link": "https://docs.flutter.dev/perf/app-size"
+  },
+  {
+    "title": "Explain Flutter web renderers: CanvasKit, skwasm and WebAssembly",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Wasm builds with skwasm give better performance; know JS interop via dart:js_interop and SEO limits of Flutter web.",
+    "link": "https://docs.flutter.dev/platform-integration/web/renderers"
+  },
+  {
+    "title": "Add Flutter to an existing native app (add-to-app)",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "FlutterEngine caching, engine groups, communicating with host screens. Common when companies migrate gradually.",
+    "link": "https://docs.flutter.dev/add-to-app"
+  },
+  {
+    "title": "Build AI-driven UI with Flutter GenUI and the AI Toolkit",
+    "category": "flutter",
+    "level": "hard",
+    "notes": "Google's GenUI SDK lets an LLM compose UI from your widget catalog; the AI Toolkit gives chat widgets. Hot topic for Flutter + AI roles.",
+    "link": "https://docs.flutter.dev/ai/genui"
+  },
+  {
+    "title": "Explain sound null safety and the ?, !, late keywords",
+    "category": "dart",
+    "level": "easy",
+    "notes": "Non-nullable by default; ! asserts, late defers init. Know why overusing ! is a smell and how flow analysis promotes types.",
+    "link": "https://dart.dev/null-safety"
+  },
+  {
+    "title": "Compare final, const and static",
+    "category": "dart",
+    "level": "easy",
+    "notes": "final is set once at runtime, const is compile-time constant and canonicalized, static belongs to the class. A classic warm-up."
+  },
+  {
+    "title": "Use the collections API: List, Set, Map, Iterable laziness",
+    "category": "dart",
+    "level": "easy",
+    "notes": "map/where are lazy until iterated; collection-if/for and spreads. Know the cost of toList and repeated iteration.",
+    "link": "https://dart.dev/language/collections"
+  },
+  {
+    "title": "Use the newest syntax: dot shorthands and null-aware elements",
+    "category": "dart",
+    "level": "easy",
+    "notes": "Dart 3.10 dot shorthands (.center instead of MainAxisAlignment.center) and 3.8 null-aware elements (?x in lists). Signals you keep current.",
+    "link": "https://dart.dev/language/dot-shorthands"
+  },
+  {
+    "title": "Explain the event loop, microtasks and the event queue",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Microtasks run before the next event; Futures schedule events. Ordering puzzles with print/Future/scheduleMicrotask are common.",
+    "link": "https://dart.dev/language/concurrency"
+  },
+  {
+    "title": "Use async/await, Future combinators and error handling",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Future.wait, timeouts, catching errors from unawaited futures, and why async* yields a Stream. Daily senior work.",
+    "link": "https://dart.dev/libraries/async/async-await"
+  },
+  {
+    "title": "Compare single-subscription and broadcast Streams",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Know StreamController, transformers, cancel semantics and back-pressure via pause. Underpins BLoC and realtime features.",
+    "link": "https://dart.dev/libraries/async/using-streams"
+  },
+  {
+    "title": "Use records, patterns and switch expressions",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Dart 3 records for multiple returns, destructuring patterns, exhaustive switch expressions. Expect to refactor code with them live.",
+    "link": "https://dart.dev/language/patterns"
+  },
+  {
+    "title": "Model state with sealed classes and exhaustive switching",
+    "category": "dart",
+    "level": "medium",
+    "notes": "sealed + switch gives compile-time exhaustiveness for Loading/Success/Error states. A modern alternative to freezed unions.",
+    "link": "https://dart.dev/language/class-modifiers"
+  },
+  {
+    "title": "Explain class modifiers: base, interface, final, mixin class",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Control who can extend or implement your types; important for library authors. Shows API design maturity.",
+    "link": "https://dart.dev/language/class-modifiers"
+  },
+  {
+    "title": "Use mixins, extension methods and extension types",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Mixins share behaviour, extensions add methods, extension types are zero-cost wrappers (e.g. UserId over String).",
+    "link": "https://dart.dev/language/extension-types"
+  },
+  {
+    "title": "Use generics with bounds and understand variance",
+    "category": "dart",
+    "level": "medium",
+    "notes": "Bounded type params, covariant keyword, and why List<Object> is not a supertype-safe sink. Appears in repository/abstraction design.",
+    "link": "https://dart.dev/language/generics"
+  },
+  {
+    "title": "Explain isolates: memory model and message passing",
+    "category": "dart",
+    "level": "hard",
+    "notes": "Isolates share no memory; messages are copied (except transferable data). Know Isolate.run, ports and the cost of large payloads.",
+    "link": "https://dart.dev/language/isolates"
+  },
+  {
+    "title": "Use build_runner code generation and know macros were cancelled",
+    "category": "dart",
+    "level": "hard",
+    "notes": "json_serializable/freezed rely on build_runner; Dart macros were dropped in 2025 in favour of faster build_runner and augmentations work.",
+    "link": "https://dart.dev/tools/build_runner"
+  },
+  {
+    "title": "Explain JIT vs AOT compilation and tree shaking",
+    "category": "dart",
+    "level": "hard",
+    "notes": "JIT powers hot reload in debug; AOT gives fast startup in release. Explains why reflection (dart:mirrors) isn't available in Flutter.",
+    "link": "https://dart.dev/overview#platform"
+  },
+  {
+    "title": "Describe the Activity and Fragment lifecycles",
+    "category": "android",
+    "level": "easy",
+    "notes": "onCreate through onDestroy, plus configuration changes recreating activities. Foundation for any native Android discussion.",
+    "link": "https://developer.android.com/guide/components/activities/activity-lifecycle"
+  },
+  {
+    "title": "Explain the four app components and Intents",
+    "category": "android",
+    "level": "easy",
+    "notes": "Activities, Services, BroadcastReceivers, ContentProviders; explicit vs implicit intents and PendingIntent mutability flags.",
+    "link": "https://developer.android.com/guide/components/fundamentals"
+  },
+  {
+    "title": "Handle runtime permissions and the photo picker",
+    "category": "android",
+    "level": "easy",
+    "notes": "Request at point of use, handle denial and 'don't ask again'. Prefer the system photo picker to broad media permissions (Play policy).",
+    "link": "https://developer.android.com/training/permissions/requesting"
+  },
+  {
+    "title": "Build basic UIs with Jetpack Compose",
+    "category": "android",
+    "level": "easy",
+    "notes": "Composable functions, Modifiers, Column/Row/Box, LazyColumn. Compose is the default for new Android UI in 2026.",
+    "link": "https://developer.android.com/develop/ui/compose"
+  },
+  {
+    "title": "Explain the ViewModel and how it survives config changes",
+    "category": "android",
+    "level": "easy",
+    "notes": "ViewModelStore scoped to the owner, SavedStateHandle for process death. Ask-every-time question.",
+    "link": "https://developer.android.com/topic/libraries/architecture/viewmodel"
+  },
+  {
+    "title": "Manage state in Compose: remember, rememberSaveable, hoisting",
+    "category": "android",
+    "level": "medium",
+    "notes": "State hoisting makes composables stateless and testable; rememberSaveable survives recreation. Core Compose interview topic.",
+    "link": "https://developer.android.com/develop/ui/compose/state"
+  },
+  {
+    "title": "Explain recomposition, stability and skipping",
+    "category": "android",
+    "level": "medium",
+    "notes": "Stable/immutable params let Compose skip; strong skipping mode is now default. Know how to read compiler reports for unstable classes.",
+    "link": "https://developer.android.com/develop/ui/compose/performance/stability"
+  },
+  {
+    "title": "Use side-effect APIs: LaunchedEffect, DisposableEffect, derivedStateOf",
+    "category": "android",
+    "level": "medium",
+    "notes": "Run suspend work tied to keys, clean up listeners, avoid over-recomposition. Misuse is a common review finding.",
+    "link": "https://developer.android.com/develop/ui/compose/side-effects"
+  },
+  {
+    "title": "Collect flows lifecycle-safely in UI",
+    "category": "android",
+    "level": "medium",
+    "notes": "collectAsStateWithLifecycle / repeatOnLifecycle stop collection in background to save resources. Frequently asked follow-up.",
+    "link": "https://developer.android.com/topic/libraries/architecture/coroutines"
+  },
+  {
+    "title": "Persist data with Room and DataStore",
+    "category": "android",
+    "level": "medium",
+    "notes": "Room for relational data with Flow queries and migrations; DataStore replaces SharedPreferences. Offline-first apps need both.",
+    "link": "https://developer.android.com/training/data-storage/room"
+  },
+  {
+    "title": "Schedule background work with WorkManager",
+    "category": "android",
+    "level": "medium",
+    "notes": "Constraints, retries, unique work, expedited jobs; know Doze, App Standby and background execution limits.",
+    "link": "https://developer.android.com/topic/libraries/architecture/workmanager"
+  },
+  {
+    "title": "Use foreground services and their declared types",
+    "category": "android",
+    "level": "medium",
+    "notes": "Android 14+ requires a foregroundServiceType and matching permission. Know when WorkManager or a user-initiated job fits better.",
+    "link": "https://developer.android.com/develop/background-work/services/fgs"
+  },
+  {
+    "title": "Inject dependencies with Hilt",
+    "category": "android",
+    "level": "medium",
+    "notes": "Components and scopes, @Inject, modules, ViewModel injection, testing with replacement modules. Standard in Android job posts.",
+    "link": "https://developer.android.com/training/dependency-injection/hilt-android"
+  },
+  {
+    "title": "Navigate with Navigation Compose and type-safe routes",
+    "category": "android",
+    "level": "medium",
+    "notes": "Serializable route objects, nested graphs, deep links, back stack. Navigation 3 is the newer Compose-first library to be aware of.",
+    "link": "https://developer.android.com/guide/navigation"
+  },
+  {
+    "title": "Support edge-to-edge and window insets on Android 15/16",
+    "category": "android",
+    "level": "medium",
+    "notes": "Apps targeting API 35+ draw edge-to-edge and API 36 removes the opt-out. Handle insets with WindowInsets and Scaffold padding.",
+    "link": "https://developer.android.com/develop/ui/views/layout/edge-to-edge"
+  },
+  {
+    "title": "Adapt to Android 16 large-screen orientation and resizability rules",
+    "category": "android",
+    "level": "medium",
+    "notes": "On sw600dp+ screens, API 36 ignores orientation and aspect-ratio locks. Play requires targetSdk 36 for updates from Aug 2026.",
+    "link": "https://developer.android.com/about/versions/16/behavior-changes-16"
+  },
+  {
+    "title": "Implement push notifications with FCM and channels",
+    "category": "android",
+    "level": "medium",
+    "notes": "Data vs notification messages, channels, POST_NOTIFICATIONS permission on 13+, token refresh. Ties into system design rounds.",
+    "link": "https://firebase.google.com/docs/cloud-messaging"
+  },
+  {
+    "title": "Secure an Android app: Keystore, network security config, R8",
+    "category": "android",
+    "level": "hard",
+    "notes": "Store keys in Android Keystore, pin certs carefully, obfuscate with R8, use Play Integrity. Fintech roles dig deep here.",
+    "link": "https://developer.android.com/privacy-and-security/security-tips"
+  },
+  {
+    "title": "Explain process death and state restoration",
+    "category": "android",
+    "level": "hard",
+    "notes": "The OS kills backgrounded processes; restore via SavedStateHandle and persistent storage. Many candidates confuse it with config change.",
+    "link": "https://developer.android.com/topic/libraries/architecture/saving-states"
+  },
+  {
+    "title": "Improve startup with Baseline Profiles and App Startup",
+    "category": "android",
+    "level": "hard",
+    "notes": "Baseline and startup profiles precompile hot paths; measure with Macrobenchmark. Expected knowledge for senior perf discussions.",
+    "link": "https://developer.android.com/topic/performance/baselineprofiles/overview"
+  },
+  {
+    "title": "Diagnose ANRs, jank and memory leaks",
+    "category": "android",
+    "level": "hard",
+    "notes": "Main-thread blocking, StrictMode, Perfetto traces, LeakCanary, Android Vitals thresholds that affect Play visibility.",
+    "link": "https://developer.android.com/topic/performance/vitals/anr"
+  },
+  {
+    "title": "Modularize a large Android project with Gradle convention plugins",
+    "category": "android",
+    "level": "hard",
+    "notes": "Feature/core modules, version catalogs, build-logic convention plugins, configuration cache. Seniors are expected to own build health.",
+    "link": "https://developer.android.com/topic/modularization"
+  },
+  {
+    "title": "Use on-device AI on Android: Gemini Nano, ML Kit GenAI APIs",
+    "category": "android",
+    "level": "hard",
+    "notes": "ML Kit GenAI APIs (summarize, proofread, prompt) run Gemini Nano via AICore on supported devices; know fallback to cloud.",
+    "link": "https://developer.android.com/ai/gemini-nano"
+  },
+  {
+    "title": "Use null safety: ?, ?:, !!, let and smart casts",
+    "category": "kotlin",
+    "level": "easy",
+    "notes": "Elvis operator, safe calls and smart casts after checks. Almost always the first Kotlin question.",
+    "link": "https://kotlinlang.org/docs/null-safety.html"
+  },
+  {
+    "title": "Use data classes, sealed classes and enums correctly",
+    "category": "kotlin",
+    "level": "easy",
+    "notes": "Data classes generate equals/copy; sealed hierarchies give exhaustive when. Used for UI state and results.",
+    "link": "https://kotlinlang.org/docs/sealed-classes.html"
+  },
+  {
+    "title": "Use scope functions: let, run, with, apply, also",
+    "category": "kotlin",
+    "level": "easy",
+    "notes": "Know receiver (this) vs argument (it) and return value of each. Overuse hurts readability; interviewers ask which fits.",
+    "link": "https://kotlinlang.org/docs/scope-functions.html"
+  },
+  {
+    "title": "Write extension functions and understand static dispatch",
+    "category": "kotlin",
+    "level": "easy",
+    "notes": "Extensions are resolved statically and can't override members. Common trick question.",
+    "link": "https://kotlinlang.org/docs/extensions.html"
+  },
+  {
+    "title": "Compare val/var, lateinit and by lazy",
+    "category": "kotlin",
+    "level": "easy",
+    "notes": "lateinit for non-null vars set later; lazy for thread-safe one-time init. Know when each fails.",
+    "link": "https://kotlinlang.org/docs/delegated-properties.html#lazy-properties"
+  },
+  {
+    "title": "Use collections vs sequences for lazy processing",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "Collection ops are eager and allocate intermediates; Sequences are lazy. Know when the switch actually helps.",
+    "link": "https://kotlinlang.org/docs/sequences.html"
+  },
+  {
+    "title": "Write higher-order functions with inline, noinline, crossinline",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "inline removes lambda allocation and allows non-local returns; reified needs inline. Frequently probed.",
+    "link": "https://kotlinlang.org/docs/inline-functions.html"
+  },
+  {
+    "title": "Explain generics variance: in, out and reified types",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "Declaration-site variance (out producer, in consumer), star projections, reified to keep type at runtime.",
+    "link": "https://kotlinlang.org/docs/generics.html"
+  },
+  {
+    "title": "Explain coroutines, suspend functions and continuations",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "suspend compiles to state machines with continuations; suspension doesn't block threads. Core of modern Android.",
+    "link": "https://kotlinlang.org/docs/coroutines-overview.html"
+  },
+  {
+    "title": "Apply structured concurrency with scopes and Jobs",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "viewModelScope, coroutineScope vs supervisorScope, cancellation propagation, why GlobalScope is discouraged.",
+    "link": "https://kotlinlang.org/docs/coroutines-basics.html"
+  },
+  {
+    "title": "Choose dispatchers and handle coroutine exceptions",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "Main, IO, Default; withContext; CoroutineExceptionHandler only on root coroutines; cancellation must be cooperative.",
+    "link": "https://kotlinlang.org/docs/exception-handling.html"
+  },
+  {
+    "title": "Compare Flow, StateFlow, SharedFlow and Channels",
+    "category": "kotlin",
+    "level": "medium",
+    "notes": "Cold vs hot streams, replay, stateIn/shareIn with SharingStarted.WhileSubscribed. Ask-every-time Android question.",
+    "link": "https://kotlinlang.org/docs/flow.html"
+  },
+  {
+    "title": "Use Flow operators: flatMapLatest, combine, debounce, catch",
+    "category": "kotlin",
+    "level": "hard",
+    "notes": "Search-as-you-type, merging sources, retry policies and back-pressure with buffer/conflate. Common live-coding task.",
+    "link": "https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/"
+  },
+  {
+    "title": "Explain the K2 compiler and Kotlin 2.x language features",
+    "category": "kotlin",
+    "level": "hard",
+    "notes": "K2 is the default compiler since 2.0. 2.2 brought guard conditions in when, multi-dollar interpolation, non-local break/continue, context params.",
+    "link": "https://kotlinlang.org/docs/whatsnew22.html"
+  },
+  {
+    "title": "Share code with Kotlin Multiplatform and Compose Multiplatform",
+    "category": "kotlin",
+    "level": "hard",
+    "notes": "expect/actual, shared business logic, Compose Multiplatform for iOS stable since 2025. Key comparison point against Flutter.",
+    "link": "https://kotlinlang.org/docs/multiplatform.html"
+  },
+  {
+    "title": "Use kotlinx.serialization and value classes",
+    "category": "kotlin",
+    "level": "hard",
+    "notes": "Compile-time serializers instead of reflection; @JvmInline value classes for type-safe IDs without allocation.",
+    "link": "https://kotlinlang.org/docs/serialization.html"
+  },
+  {
+    "title": "Test coroutines with runTest, TestDispatcher and Turbine",
+    "category": "kotlin",
+    "level": "hard",
+    "notes": "Virtual time, injecting dispatchers, advanceUntilIdle, asserting Flow emissions. Seniors must make async code testable.",
+    "link": "https://developer.android.com/kotlin/coroutines/test"
+  },
+  {
+    "title": "Describe the iOS app and scene lifecycle",
+    "category": "ios",
+    "level": "easy",
+    "notes": "UIApplicationDelegate vs UISceneDelegate, foreground/background states, and limits on background execution.",
+    "link": "https://developer.apple.com/documentation/uikit/managing-your-app-s-life-cycle"
+  },
+  {
+    "title": "Compare SwiftUI and UIKit and how they interoperate",
+    "category": "ios",
+    "level": "easy",
+    "notes": "Declarative vs imperative; UIViewRepresentable and UIHostingController bridge them. Useful when writing Flutter plugins.",
+    "link": "https://developer.apple.com/documentation/swiftui"
+  },
+  {
+    "title": "Explain Swift value vs reference types and optionals",
+    "category": "ios",
+    "level": "easy",
+    "notes": "Structs copy (copy-on-write for collections), classes share. Optionals, guard let and if let are basics.",
+    "link": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/classesandstructures/"
+  },
+  {
+    "title": "Explain ARC, retain cycles and weak/unowned",
+    "category": "ios",
+    "level": "medium",
+    "notes": "Closures capturing self strongly cause leaks; [weak self] breaks cycles. Relevant when writing native plugin code.",
+    "link": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/"
+  },
+  {
+    "title": "Manage SwiftUI state with @State, @Binding and @Observable",
+    "category": "ios",
+    "level": "medium",
+    "notes": "The Observation framework (@Observable) replaces ObservableObject in new code. Know data flow ownership.",
+    "link": "https://developer.apple.com/documentation/observation"
+  },
+  {
+    "title": "Use Swift concurrency: async/await, actors and Sendable",
+    "category": "ios",
+    "level": "medium",
+    "notes": "Actors isolate mutable state, Sendable marks safe cross-boundary types. Swift 6 turns data races into compile errors.",
+    "link": "https://www.swift.org/documentation/concurrency/"
+  },
+  {
+    "title": "Explain Swift 6.2 approachable concurrency and MainActor default",
+    "category": "ios",
+    "level": "hard",
+    "notes": "Xcode 26 new projects default to MainActor isolation; nonisolated async functions stay on caller's actor; @concurrent opts out.",
+    "link": "https://www.swift.org/blog/swift-6.2-released/"
+  },
+  {
+    "title": "Configure signing, provisioning profiles and entitlements",
+    "category": "ios",
+    "level": "medium",
+    "notes": "Certificates, App IDs, profiles, capabilities like push and associated domains. The most common Flutter iOS release blocker.",
+    "link": "https://developer.apple.com/documentation/xcode/distribution"
+  },
+  {
+    "title": "Handle APNs, privacy manifests and App Tracking Transparency",
+    "category": "ios",
+    "level": "hard",
+    "notes": "APNs tokens, PrivacyInfo.xcprivacy required-reason APIs, ATT prompts. App Review rejects apps that miss these.",
+    "link": "https://developer.apple.com/documentation/bundleresources/privacy-manifest-files"
+  },
+  {
+    "title": "Compare Flutter, React Native, KMP and native",
+    "category": "cross_platform",
+    "level": "easy",
+    "notes": "Rendering model, code sharing, hiring pool, performance, platform fidelity. Expect 'why Flutter?' and to argue honestly."
+  },
+  {
+    "title": "Explain React Native's New Architecture: JSI, Fabric, TurboModules",
+    "category": "cross_platform",
+    "level": "medium",
+    "notes": "RN dropped the async bridge for JSI direct calls; New Architecture is the default since 0.76. Good comparison knowledge.",
+    "link": "https://reactnative.dev/architecture/landing-page"
+  },
+  {
+    "title": "Explain how Flutter renders vs React Native and KMP",
+    "category": "cross_platform",
+    "level": "medium",
+    "notes": "Flutter paints every pixel via its engine; RN and Compose Multiplatform differ (native views vs Skia canvas). Explains fidelity trade-offs."
+  },
+  {
+    "title": "Decide what to share and what to keep native",
+    "category": "cross_platform",
+    "level": "medium",
+    "notes": "Share business logic and most UI; keep platform-specific features (widgets, wallets, camera edge cases) native. Shows judgement."
+  },
+  {
+    "title": "Implement platform-adaptive UI (Material vs Cupertino)",
+    "category": "cross_platform",
+    "level": "medium",
+    "notes": "Adapt navigation, dialogs, switches and haptics per platform without forking the codebase. Users and designers notice.",
+    "link": "https://docs.flutter.dev/ui/adaptive-responsive/idioms"
+  },
+  {
+    "title": "Build home-screen widgets and app extensions alongside Flutter",
+    "category": "cross_platform",
+    "level": "hard",
+    "notes": "Widgets run as native extensions (WidgetKit, Glance) and share data via app groups/shared storage. Popular senior follow-up.",
+    "link": "https://docs.flutter.dev/platform-integration/ios/app-extensions"
+  },
+  {
+    "title": "Migrate a native app to Flutter incrementally",
+    "category": "cross_platform",
+    "level": "hard",
+    "notes": "Add-to-app, shared engine, routing between native and Flutter screens, team and release coordination. Real-world senior scenario.",
+    "link": "https://docs.flutter.dev/add-to-app"
+  },
+  {
+    "title": "Handle background execution across Android and iOS",
+    "category": "cross_platform",
+    "level": "hard",
+    "notes": "WorkManager vs BGTaskScheduler, iOS's strict limits, headless Dart isolates. Frequently underestimated in estimates.",
+    "link": "https://docs.flutter.dev/packages-and-plugins/background-processes"
+  },
+  {
+    "title": "Evaluate code push / OTA updates (Shorebird, Expo Updates)",
+    "category": "cross_platform",
+    "level": "hard",
+    "notes": "Patching Dart/JS code without store review, store policy limits on changing behaviour, rollback strategy.",
+    "link": "https://docs.shorebird.dev"
+  },
+  {
+    "title": "Analyze time and space complexity with Big-O",
+    "category": "coding",
+    "level": "easy",
+    "notes": "State complexity for every solution unprompted, including amortized cases like dynamic arrays. Interviewers score this explicitly.",
+    "link": "https://www.bigocheatsheet.com"
+  },
+  {
+    "title": "Solve array problems with hash maps (Two Sum pattern)",
+    "category": "coding",
+    "level": "easy",
+    "notes": "Trade space for time: store seen values for O(1) lookups. The most common warm-up pattern.",
+    "link": "https://leetcode.com/problems/two-sum/"
+  },
+  {
+    "title": "Apply the two-pointer pattern on sorted arrays and strings",
+    "category": "coding",
+    "level": "easy",
+    "notes": "Converging pointers for pair sums, palindromes, removing duplicates in place. O(n) instead of O(n^2).",
+    "link": "https://leetcode.com/problems/valid-palindrome/"
+  },
+  {
+    "title": "Use a stack for matching and monotonic problems",
+    "category": "coding",
+    "level": "easy",
+    "notes": "Valid parentheses, next greater element, daily temperatures. Monotonic stacks turn O(n^2) scans into O(n).",
+    "link": "https://leetcode.com/problems/valid-parentheses/"
+  },
+  {
+    "title": "Implement binary search and its variants",
+    "category": "coding",
+    "level": "easy",
+    "notes": "Lower/upper bound, search in rotated array, binary search on the answer. Off-by-one errors are what interviewers watch.",
+    "link": "https://leetcode.com/problems/binary-search/"
+  },
+  {
+    "title": "Manipulate linked lists: reverse, merge, detect cycles",
+    "category": "coding",
+    "level": "easy",
+    "notes": "Dummy heads, fast/slow pointers (Floyd's cycle detection). Clean pointer handling is the test.",
+    "link": "https://leetcode.com/problems/reverse-linked-list/"
+  },
+  {
+    "title": "Use prefix sums for range queries and subarray sums",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Precompute running totals; combine with a hash map for 'subarray sum equals K'. Shows up often in disguise.",
+    "link": "https://leetcode.com/problems/subarray-sum-equals-k/"
+  },
+  {
+    "title": "Apply sliding window for substring and subarray problems",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Expand right, shrink left while maintaining a count map. Longest substring without repeats is the canonical example.",
+    "link": "https://leetcode.com/problems/longest-substring-without-repeating-characters/"
+  },
+  {
+    "title": "Traverse binary trees recursively and iteratively",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Pre/in/post-order and level order. Know recursion depth limits and how to convert recursion to an explicit stack.",
+    "link": "https://leetcode.com/problems/binary-tree-level-order-traversal/"
+  },
+  {
+    "title": "Solve BST problems: validate, kth smallest, LCA",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Use the ordering property with bounds or in-order traversal. Tests whether you exploit structure rather than brute force.",
+    "link": "https://leetcode.com/problems/validate-binary-search-tree/"
+  },
+  {
+    "title": "Use BFS for shortest paths in unweighted graphs and grids",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Queue plus visited set; level-by-level for distances. Rotting oranges and word ladder are favourites.",
+    "link": "https://leetcode.com/problems/rotting-oranges/"
+  },
+  {
+    "title": "Use DFS for connected components and flood fill",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Number of islands, clone graph. Know recursive vs iterative DFS and marking visited to avoid cycles.",
+    "link": "https://leetcode.com/problems/number-of-islands/"
+  },
+  {
+    "title": "Use heaps for top-K, merge-K and running median",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Min-heap of size K gives O(n log k). Two heaps solve streaming median. Very common at product companies.",
+    "link": "https://leetcode.com/problems/kth-largest-element-in-an-array/"
+  },
+  {
+    "title": "Merge and insert intervals after sorting",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Sort by start, merge overlaps; meeting rooms uses a heap of end times. Maps naturally to calendar features.",
+    "link": "https://leetcode.com/problems/merge-intervals/"
+  },
+  {
+    "title": "Solve backtracking problems: subsets, permutations, combinations",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Choose, explore, un-choose; prune early. Know the exponential complexity and how to avoid duplicates.",
+    "link": "https://leetcode.com/problems/subsets/"
+  },
+  {
+    "title": "Implement topological sort for dependency ordering",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Kahn's algorithm (in-degree queue) or DFS post-order; detects cycles. Course schedule is the standard problem.",
+    "link": "https://leetcode.com/problems/course-schedule/"
+  },
+  {
+    "title": "Use a trie for prefix search and autocomplete",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Insert/search in O(word length). Pairs well with mobile search-suggestion design questions.",
+    "link": "https://leetcode.com/problems/implement-trie-prefix-tree/"
+  },
+  {
+    "title": "Solve 1D dynamic programming problems",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Climbing stairs, house robber, coin change. Define state, transition and base case; then optimize space.",
+    "link": "https://leetcode.com/problems/coin-change/"
+  },
+  {
+    "title": "Apply greedy algorithms and justify correctness",
+    "category": "coding",
+    "level": "medium",
+    "notes": "Jump game, gas station, interval scheduling. Interviewers want an exchange argument, not just code that passes.",
+    "link": "https://leetcode.com/problems/jump-game/"
+  },
+  {
+    "title": "Use bit manipulation tricks",
+    "category": "coding",
+    "level": "medium",
+    "notes": "XOR to find a single number, counting bits, masks for subsets. Short problems that test fundamentals.",
+    "link": "https://leetcode.com/problems/single-number/"
+  },
+  {
+    "title": "Design an LRU cache with a hash map and doubly linked list",
+    "category": "coding",
+    "level": "hard",
+    "notes": "O(1) get/put. Very common because it mirrors real image/network caches in mobile apps.",
+    "link": "https://leetcode.com/problems/lru-cache/"
+  },
+  {
+    "title": "Solve 2D DP: grids, LCS and edit distance",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Table-filling with clear state definitions; reduce to rolling rows. Edit distance shows up in fuzzy search discussions.",
+    "link": "https://leetcode.com/problems/edit-distance/"
+  },
+  {
+    "title": "Use union-find for connectivity and cycle detection",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Path compression and union by rank give near-constant operations. Redundant connection and accounts merge.",
+    "link": "https://leetcode.com/problems/redundant-connection/"
+  },
+  {
+    "title": "Run Dijkstra's algorithm for weighted shortest paths",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Priority queue of (distance, node); no negative edges. Network delay time is the usual prompt.",
+    "link": "https://leetcode.com/problems/network-delay-time/"
+  },
+  {
+    "title": "Solve hard sliding-window and monotonic-deque problems",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Minimum window substring and sliding window maximum test precise invariant maintenance.",
+    "link": "https://leetcode.com/problems/sliding-window-maximum/"
+  },
+  {
+    "title": "Code practical mobile tasks: debounce, throttle, retry with backoff",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Many mobile loops replace LeetCode with practical coding: implement debounce, an async queue, or exponential backoff in Dart/Kotlin."
+  },
+  {
+    "title": "Communicate while coding: clarify, plan, test edge cases",
+    "category": "coding",
+    "level": "hard",
+    "notes": "Restate the problem, give a brute force, optimize, then dry-run edge cases. Communication often outweighs the final code.",
+    "link": "https://www.techinterviewhandbook.org/coding-interview-techniques/"
+  },
+  {
+    "title": "Follow a framework for mobile system design interviews",
+    "category": "system_design",
+    "level": "easy",
+    "notes": "Clarify requirements, define API and data model, draw client architecture, then deep dive on caching, offline and scale. Structure wins.",
+    "link": "https://www.techinterviewhandbook.org/system-design/"
+  },
+  {
+    "title": "Design client-side caching layers: memory, disk, HTTP",
+    "category": "system_design",
+    "level": "easy",
+    "notes": "LRU memory cache, persistent DB cache, HTTP cache headers and ETags. Explain invalidation and staleness policies."
+  },
+  {
+    "title": "Design pagination: offset vs cursor/keyset",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Cursor pagination is stable under inserts and scales better; offset is simple but skips/duplicates. Core of any feed design."
+  },
+  {
+    "title": "Design an infinite-scrolling news feed",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Cursor API, prefetching, image caching, placeholder skeletons, dedupe and pull-to-refresh. The most frequent mobile design prompt."
+  },
+  {
+    "title": "Design an image loading and caching library",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Request dedupe, downsampling to view size, memory+disk LRU, cancellation on scroll. Tests performance thinking."
+  },
+  {
+    "title": "Design an offline-first app with sync",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Local DB as source of truth, outbox queue for writes, background sync, conflict resolution. Hugely relevant in 2026 interviews.",
+    "link": "https://docs.flutter.dev/app-architecture/design-patterns/offline-first"
+  },
+  {
+    "title": "Choose realtime transport: polling, SSE, WebSockets, push",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Trade-offs in battery, latency, server cost and firewalls. SSE is now common for streaming LLM output."
+  },
+  {
+    "title": "Design push notifications end to end",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Token registration, server fan-out via FCM/APNs, topics, delivery receipts, deep links and quiet hours.",
+    "link": "https://firebase.google.com/docs/cloud-messaging/customize-messages/set-message-type"
+  },
+  {
+    "title": "Design rate limiting and backoff on client and server",
+    "category": "system_design",
+    "level": "medium",
+    "notes": "Token bucket/leaky bucket on servers, exponential backoff with jitter on clients, honouring 429 Retry-After."
+  },
+  {
+    "title": "Design a chat/messaging app",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "WebSocket connection mgmt, message ordering IDs, local persistence, delivery/read receipts, offline queue, media upload."
+  },
+  {
+    "title": "Resolve sync conflicts: last-write-wins, vector clocks, CRDTs",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Know when LWW loses data and when CRDTs or server-side merge are worth the complexity. Senior differentiator."
+  },
+  {
+    "title": "Design large file upload with resumable chunks",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Chunking, presigned URLs, resume after network loss, background transfer on iOS/Android, progress reporting."
+  },
+  {
+    "title": "Design a mobile payments or money-transfer flow",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Idempotency keys, state machine for pending/settled/failed, retries without double charges, audit trail, security."
+  },
+  {
+    "title": "Design feature flags and remote config with safe rollout",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Staged rollouts, kill switches, caching flags offline, experiment assignment. Seniors are expected to de-risk releases."
+  },
+  {
+    "title": "Design an analytics and logging pipeline for mobile",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Batch events, persist before send, respect consent/privacy, sampling, schema versioning. Common at product companies."
+  },
+  {
+    "title": "Explain backend basics: load balancers, CDNs, queues, sharding",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Mobile seniors still need to discuss the server side: horizontal scaling, read replicas, message queues, CAP trade-offs.",
+    "link": "https://roadmap.sh/system-design"
+  },
+  {
+    "title": "Design an LLM-powered chat feature for a mobile app",
+    "category": "system_design",
+    "level": "hard",
+    "notes": "Streaming via SSE, backend proxy hiding keys, conversation storage, rate limits, moderation, cost caps. A 2026 favourite prompt."
+  },
+  {
+    "title": "Explain SOLID principles with mobile examples",
+    "category": "architecture",
+    "level": "easy",
+    "notes": "Single responsibility in widgets/classes, dependency inversion via repositories. Basic but almost always discussed."
+  },
+  {
+    "title": "Compare MVC, MVP, MVVM and MVI",
+    "category": "architecture",
+    "level": "easy",
+    "notes": "Who owns state and how the view gets updates. MVVM/MVI dominate in Flutter and Compose."
+  },
+  {
+    "title": "Apply Flutter's official recommended architecture",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "Views, view models, repositories and services in UI and data layers, with an optional domain layer. Google's 2024-25 guidance.",
+    "link": "https://docs.flutter.dev/app-architecture"
+  },
+  {
+    "title": "Apply Android's recommended app architecture",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "UI layer, optional domain layer, data layer with repositories; unidirectional data flow. Matches Flutter guidance closely.",
+    "link": "https://developer.android.com/topic/architecture"
+  },
+  {
+    "title": "Use the repository pattern with multiple data sources",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "Repositories hide remote/local sources and decide caching. Makes the UI testable and offline-capable."
+  },
+  {
+    "title": "Implement Clean Architecture layers without over-engineering",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "Entities, use cases, interfaces; know when a use-case layer is ceremony. Seniors are judged on pragmatism."
+  },
+  {
+    "title": "Apply dependency injection with get_it, Riverpod or Hilt",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "Constructor injection, service locators vs DI containers, scoping lifetimes. Essential for testability.",
+    "link": "https://pub.dev/packages/get_it"
+  },
+  {
+    "title": "Enforce unidirectional data flow and immutable state",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "State flows down, events flow up; immutable models (freezed/data classes) prevent accidental mutation bugs."
+  },
+  {
+    "title": "Model errors with Result types instead of exceptions",
+    "category": "architecture",
+    "level": "medium",
+    "notes": "Sealed Result/Either types force callers to handle failure. Flutter's architecture guide recommends this pattern.",
+    "link": "https://docs.flutter.dev/app-architecture/design-patterns/result"
+  },
+  {
+    "title": "Modularize a Flutter app with packages and melos/pub workspaces",
+    "category": "architecture",
+    "level": "hard",
+    "notes": "Feature packages, shared core, pub workspaces (Dart 3.6+) for monorepos. Shows you can scale a codebase for many teams.",
+    "link": "https://dart.dev/tools/pub/workspaces"
+  },
+  {
+    "title": "Design a reusable design system for a mobile app",
+    "category": "architecture",
+    "level": "hard",
+    "notes": "Tokens, theming, component library, golden tests, documentation via Widgetbook. Common senior/lead responsibility."
+  },
+  {
+    "title": "Apply the command pattern and optimistic UI updates",
+    "category": "architecture",
+    "level": "hard",
+    "notes": "Encapsulate user actions with running/error state; update UI first and roll back on failure. In Flutter's official patterns.",
+    "link": "https://docs.flutter.dev/app-architecture/design-patterns/optimistic-state"
+  },
+  {
+    "title": "Write architecture decision records and justify trade-offs",
+    "category": "architecture",
+    "level": "hard",
+    "notes": "ADRs capture context, options and consequences. Seniors are asked how they drove and documented big technical decisions."
+  },
+  {
+    "title": "Use HTTP methods, status codes and idempotency correctly",
+    "category": "rest",
+    "level": "easy",
+    "notes": "GET/PUT/DELETE are idempotent, POST is not; 2xx/4xx/5xx meanings, 401 vs 403, 409, 422, 429.",
+    "link": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+  },
+  {
+    "title": "Design resource-oriented REST endpoints",
+    "category": "rest",
+    "level": "easy",
+    "notes": "Nouns not verbs, nesting, filtering and sorting via query params, consistent naming. Standard API-design question."
+  },
+  {
+    "title": "Use HTTP caching: Cache-Control, ETag, conditional requests",
+    "category": "rest",
+    "level": "medium",
+    "notes": "max-age, no-store, If-None-Match giving 304 saves bandwidth on mobile. Often overlooked by app developers.",
+    "link": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+  },
+  {
+    "title": "Version APIs and evolve them without breaking old clients",
+    "category": "rest",
+    "level": "medium",
+    "notes": "Mobile apps stay installed for years; use additive changes, versioned paths/headers and forced-update gates."
+  },
+  {
+    "title": "Secure APIs with OAuth 2.0, PKCE and JWT",
+    "category": "rest",
+    "level": "medium",
+    "notes": "Authorization code + PKCE for mobile, short-lived access tokens, refresh rotation, secure token storage.",
+    "link": "https://oauth.net/2/pkce/"
+  },
+  {
+    "title": "Implement token refresh with interceptors (Dio/OkHttp)",
+    "category": "rest",
+    "level": "medium",
+    "notes": "Queue concurrent requests during refresh, retry once, log out on refresh failure. Classic practical question.",
+    "link": "https://pub.dev/packages/dio"
+  },
+  {
+    "title": "Design consistent error responses (RFC 9457 Problem Details)",
+    "category": "rest",
+    "level": "medium",
+    "notes": "A standard error body with type, title, status and detail makes clients simpler. Shows API maturity.",
+    "link": "https://www.rfc-editor.org/rfc/rfc9457"
+  },
+  {
+    "title": "Make POST requests safe to retry with idempotency keys",
+    "category": "rest",
+    "level": "hard",
+    "notes": "Client sends a unique key; server stores the result and replays it. Critical for payments over flaky mobile networks."
+  },
+  {
+    "title": "Compare REST, GraphQL and gRPC for mobile clients",
+    "category": "rest",
+    "level": "hard",
+    "notes": "Over/under-fetching, caching, tooling, payload size, streaming. Expect to recommend one for a given scenario."
+  },
+  {
+    "title": "Harden networking: TLS, certificate pinning and its risks",
+    "category": "rest",
+    "level": "hard",
+    "notes": "Pinning blocks MITM but can brick apps on cert rotation; pin public keys with backups and a kill switch.",
+    "link": "https://owasp.org/www-project-mobile-top-10/"
+  },
+  {
+    "title": "Explain what gRPC is and how it uses HTTP/2",
+    "category": "grpc",
+    "level": "easy",
+    "notes": "RPC framework over HTTP/2 with multiplexing and binary framing; contracts defined in Protocol Buffers.",
+    "link": "https://grpc.io/docs/what-is-grpc/introduction/"
+  },
+  {
+    "title": "Write proto3 messages, services and enums",
+    "category": "grpc",
+    "level": "easy",
+    "notes": "Field numbers, scalar types, repeated, oneof, optional, and generating Dart/Kotlin code with protoc.",
+    "link": "https://protobuf.dev/programming-guides/proto3/"
+  },
+  {
+    "title": "Compare the four gRPC call types",
+    "category": "grpc",
+    "level": "medium",
+    "notes": "Unary, server streaming, client streaming, bidirectional streaming; pick the right one for feeds, uploads and chat.",
+    "link": "https://grpc.io/docs/what-is-grpc/core-concepts/"
+  },
+  {
+    "title": "Evolve protobuf schemas with backward compatibility",
+    "category": "grpc",
+    "level": "medium",
+    "notes": "Never reuse field numbers, reserve removed ones, add optional fields. Explains why old app versions keep working.",
+    "link": "https://protobuf.dev/programming-guides/proto3/#updating"
+  },
+  {
+    "title": "Use deadlines, cancellation and status codes",
+    "category": "grpc",
+    "level": "medium",
+    "notes": "Always set deadlines; map UNAVAILABLE, DEADLINE_EXCEEDED, UNAUTHENTICATED to client behaviour and retries.",
+    "link": "https://grpc.io/docs/guides/deadlines/"
+  },
+  {
+    "title": "Add auth and metadata with interceptors",
+    "category": "grpc",
+    "level": "medium",
+    "notes": "Attach tokens via call metadata, log and retry in interceptors, handle token refresh centrally.",
+    "link": "https://grpc.io/docs/guides/interceptors/"
+  },
+  {
+    "title": "Use gRPC from Flutter and Android clients",
+    "category": "grpc",
+    "level": "medium",
+    "notes": "grpc-dart and grpc-kotlin/grpc-java; channel reuse, keepalive, TLS setup and mobile network handoffs.",
+    "link": "https://grpc.io/docs/languages/dart/"
+  },
+  {
+    "title": "Explain gRPC-Web, Connect and proxies for browsers",
+    "category": "grpc",
+    "level": "hard",
+    "notes": "Browsers can't use raw HTTP/2 trailers, so gRPC-Web or Connect protocol via Envoy/proxy is needed (relevant for Flutter web).",
+    "link": "https://grpc.io/docs/platforms/web/"
+  },
+  {
+    "title": "Configure retries, keepalive and load balancing",
+    "category": "grpc",
+    "level": "hard",
+    "notes": "Service config retry policies, hedging, client-side vs proxy load balancing; why long-lived connections complicate L4 LBs.",
+    "link": "https://grpc.io/docs/guides/retry/"
+  },
+  {
+    "title": "Explain how LLMs work: tokens, context windows, sampling",
+    "category": "ai",
+    "level": "easy",
+    "notes": "Next-token prediction, tokenization effects on cost, temperature/top-p. Baseline literacy for any AI application role."
+  },
+  {
+    "title": "Write effective prompts: system prompts, few-shot, structure",
+    "category": "ai",
+    "level": "easy",
+    "notes": "Clear roles, examples, delimiters and explicit output formats. Interviewers expect disciplined, versioned prompts.",
+    "link": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview"
+  },
+  {
+    "title": "Call an LLM API safely from a mobile app via a backend proxy",
+    "category": "ai",
+    "level": "easy",
+    "notes": "Never ship API keys in the app; proxy through a backend or use Firebase AI Logic with App Check. Common mobile AI question.",
+    "link": "https://firebase.google.com/docs/ai-logic"
+  },
+  {
+    "title": "Stream LLM responses to a UI with SSE",
+    "category": "ai",
+    "level": "easy",
+    "notes": "Token streaming improves perceived latency; handle partial JSON, cancellation and reconnects in Flutter/Compose."
+  },
+  {
+    "title": "Get structured output with JSON schema and validation",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Use native structured output modes, validate with schemas, retry on failure. Makes LLM output safe for app logic."
+  },
+  {
+    "title": "Implement tool/function calling and the agent loop",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Model emits a tool call, your code executes it and returns the result until done. Core of every agent framework.",
+    "link": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+  },
+  {
+    "title": "Explain embeddings and similarity search",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Text mapped to vectors; cosine similarity finds related meaning. Foundation for RAG, dedupe and recommendations."
+  },
+  {
+    "title": "Compare vector databases and ANN indexes (HNSW, IVF)",
+    "category": "ai",
+    "level": "medium",
+    "notes": "pgvector, Pinecone, Qdrant, on-device options; recall vs latency vs memory trade-offs of approximate search.",
+    "link": "https://github.com/pgvector/pgvector"
+  },
+  {
+    "title": "Build a RAG pipeline: ingest, chunk, embed, retrieve, generate",
+    "category": "ai",
+    "level": "medium",
+    "notes": "The most-asked AI design question. Know each stage's failure modes and how to cite sources."
+  },
+  {
+    "title": "Choose chunking strategies and chunk size/overlap",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Fixed vs semantic vs structure-aware chunks; too small loses context, too large dilutes retrieval. Expect a trade-off answer."
+  },
+  {
+    "title": "Choose RAG vs fine-tuning vs long context",
+    "category": "ai",
+    "level": "medium",
+    "notes": "RAG for fresh/private facts, fine-tuning for style/format, long context for small corpora. Classic judgement question."
+  },
+  {
+    "title": "Use prompt caching to cut cost and latency",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Put stable prefixes (system prompt, tools, docs) first so providers can cache them; big savings for agents and RAG.",
+    "link": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  {
+    "title": "Manage context: summarization, truncation, memory",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Long conversations overflow context and degrade quality. Know rolling summaries, retrieval-based memory and context compaction."
+  },
+  {
+    "title": "Explain the Model Context Protocol (MCP)",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Open standard for connecting LLM apps to tools, resources and prompts via servers; now under the Agentic AI Foundation. Very hot in 2026.",
+    "link": "https://modelcontextprotocol.io"
+  },
+  {
+    "title": "Run small models on-device: Gemini Nano, Apple Foundation Models",
+    "category": "ai",
+    "level": "medium",
+    "notes": "Private, offline, free inference on supported devices with smaller capability. Know hybrid fallback to cloud.",
+    "link": "https://developer.apple.com/documentation/foundationmodels"
+  },
+  {
+    "title": "Improve retrieval with hybrid search and reranking",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Combine BM25 keyword and vector search, then rerank with a cross-encoder. Fixes many 'right doc not found' bugs."
+  },
+  {
+    "title": "Debug RAG when the right document exists but the answer is wrong",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Separate retrieval vs generation failures: check recall@k, chunk boundaries, prompt ordering, and grounding instructions."
+  },
+  {
+    "title": "Design agent patterns: workflows vs autonomous agents",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Prefer simple chains/routing/orchestrator-workers before open-ended agents; know ReAct and plan-and-execute.",
+    "link": "https://www.anthropic.com/engineering/building-effective-agents"
+  },
+  {
+    "title": "Build an MCP server and explain its security model",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Expose tools/resources over stdio or Streamable HTTP; OAuth 2.1 authorization, least privilege, user consent for tools.",
+    "link": "https://modelcontextprotocol.io/specification/2025-11-25"
+  },
+  {
+    "title": "Design multi-agent systems and handle their failure modes",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Orchestrator/sub-agent splits, shared state, loops, cost blowups. Know when multiple agents beat one.",
+    "link": "https://www.anthropic.com/engineering/multi-agent-research-system"
+  },
+  {
+    "title": "Build eval sets and decide if a prompt change is safe to ship",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Golden datasets, regression suites, offline metrics then online A/B. Evals are the round most candidates fail."
+  },
+  {
+    "title": "Use LLM-as-judge evals and know their biases",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Rubric-based grading scales evaluation but suffers position/verbosity bias; calibrate against human labels."
+  },
+  {
+    "title": "Evaluate retrieval and generation separately",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Retrieval: recall@k, MRR, nDCG. Generation: faithfulness, answer relevance, citation accuracy (e.g. RAGAS-style metrics)."
+  },
+  {
+    "title": "Defend against prompt injection and data exfiltration",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Untrusted content can hijack tool-using agents. Isolate privileges, require confirmation for risky actions, filter outputs.",
+    "link": "https://genai.owasp.org/llm-top-10/"
+  },
+  {
+    "title": "Add guardrails: moderation, PII redaction, output validation",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Input/output classifiers, schema checks, refusal handling and human-in-the-loop. Required in regulated domains."
+  },
+  {
+    "title": "Optimize LLM cost and latency in production",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Model routing (small vs large), caching, batching, shorter prompts, streaming, token budgets. Seniors quantify cost per request."
+  },
+  {
+    "title": "Monitor LLM apps with tracing and observability",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Log prompts, tool calls, tokens, latency and user feedback; tools like Langfuse/LangSmith/OpenTelemetry GenAI conventions."
+  },
+  {
+    "title": "Explain context engineering for agents",
+    "category": "ai",
+    "level": "hard",
+    "notes": "Curating what enters the context window (tools, retrieved data, memory, instructions) matters more than prompt wording in 2026.",
+    "link": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"
+  },
+  {
+    "title": "Explain the testing pyramid for mobile apps",
+    "category": "testing",
+    "level": "easy",
+    "notes": "Many unit tests, fewer widget/UI tests, a few end-to-end. Know cost and flakiness trade-offs.",
+    "link": "https://docs.flutter.dev/testing/overview"
+  },
+  {
+    "title": "Write unit tests with mocks and fakes (mocktail/MockK)",
+    "category": "testing",
+    "level": "easy",
+    "notes": "Prefer fakes for repositories, mocks to verify interactions. Know why over-mocking makes brittle tests.",
+    "link": "https://pub.dev/packages/mocktail"
+  },
+  {
+    "title": "Write Flutter widget tests with WidgetTester",
+    "category": "testing",
+    "level": "medium",
+    "notes": "pumpWidget, pump vs pumpAndSettle, finders, tapping and entering text. Ask-every-time Flutter question.",
+    "link": "https://docs.flutter.dev/cookbook/testing/widget/introduction"
+  },
+  {
+    "title": "Test BLoCs and Riverpod providers",
+    "category": "testing",
+    "level": "medium",
+    "notes": "bloc_test's build/act/expect; ProviderContainer with overrides. Shows your state layer is testable.",
+    "link": "https://pub.dev/packages/bloc_test"
+  },
+  {
+    "title": "Use golden tests for visual regression",
+    "category": "testing",
+    "level": "medium",
+    "notes": "matchesGoldenFile, font loading and platform differences; alchemist for CI-stable goldens. Common in design-system teams.",
+    "link": "https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html"
+  },
+  {
+    "title": "Write integration tests with integration_test and Patrol",
+    "category": "testing",
+    "level": "medium",
+    "notes": "Run on devices/Firebase Test Lab; Patrol handles native dialogs and permissions that integration_test can't.",
+    "link": "https://docs.flutter.dev/testing/integration-tests"
+  },
+  {
+    "title": "Test Compose UI with semantics-based finders",
+    "category": "testing",
+    "level": "medium",
+    "notes": "createComposeRule, onNodeWithText, test tags; screenshot testing with Roborazzi/Paparazzi.",
+    "link": "https://developer.android.com/develop/ui/compose/testing"
+  },
+  {
+    "title": "Test async code and time deterministically",
+    "category": "testing",
+    "level": "hard",
+    "notes": "fakeAsync in Dart, runTest virtual time in Kotlin, injecting clocks. Eliminates flaky time-based tests.",
+    "link": "https://pub.dev/packages/fake_async"
+  },
+  {
+    "title": "Fix flaky tests and set coverage goals that matter",
+    "category": "testing",
+    "level": "hard",
+    "notes": "Root-cause flakes (timing, shared state, network); coverage as a signal, not a target. Seniors own CI health."
+  },
+  {
+    "title": "Solve percentage, ratio and profit-loss problems quickly",
+    "category": "logical",
+    "level": "easy",
+    "notes": "Common in aptitude screens at service companies. Practise mental shortcuts and successive percentage changes."
+  },
+  {
+    "title": "Solve time, speed, distance and work-rate problems",
+    "category": "logical",
+    "level": "easy",
+    "notes": "Relative speed, combined work rates (1/a + 1/b). Standard aptitude round staples."
+  },
+  {
+    "title": "Solve number series and pattern recognition questions",
+    "category": "logical",
+    "level": "easy",
+    "notes": "Differences, ratios, squares/cubes, alternating series. Practise spotting the rule quickly under time."
+  },
+  {
+    "title": "Solve permutations, combinations and basic probability",
+    "category": "logical",
+    "level": "medium",
+    "notes": "nPr vs nCr, complementary probability, expected value. Also useful in estimation questions."
+  },
+  {
+    "title": "Solve seating arrangement and blood-relation puzzles",
+    "category": "logical",
+    "level": "medium",
+    "notes": "Draw diagrams, fix constraints one at a time. Common in Indian and Gulf-region aptitude tests."
+  },
+  {
+    "title": "Solve classic puzzles: weighing balls, egg drop, river crossing",
+    "category": "logical",
+    "level": "hard",
+    "notes": "Interviewers care about structured reasoning aloud. Egg drop also links to DP and binary search."
+  },
+  {
+    "title": "Answer Fermi estimation questions",
+    "category": "logical",
+    "level": "hard",
+    "notes": "Break unknown quantities into estimable parts and state assumptions, e.g. daily push notifications in a city."
+  },
+  {
+    "title": "Prepare a 2-minute 'tell me about yourself' pitch",
+    "category": "behavioral",
+    "level": "easy",
+    "notes": "Current role, biggest impact, why this company. Sets the tone for the whole loop."
+  },
+  {
+    "title": "Structure answers with STAR and quantify impact",
+    "category": "behavioral",
+    "level": "easy",
+    "notes": "Situation, Task, Action, Result with numbers (crash-free rate, load time, revenue). Vague answers score poorly.",
+    "link": "https://www.techinterviewhandbook.org/behavioral-interview/"
+  },
+  {
+    "title": "Explain why you are leaving and why this company",
+    "category": "behavioral",
+    "level": "easy",
+    "notes": "Stay positive, link to growth and the company's product. A red-flag check for every level."
+  },
+  {
+    "title": "Tell a story about a production incident you handled",
+    "category": "behavioral",
+    "level": "medium",
+    "notes": "Detection, mitigation, root cause, prevention. Shows ownership and calm under pressure."
+  },
+  {
+    "title": "Describe disagreeing with a teammate or manager",
+    "category": "behavioral",
+    "level": "medium",
+    "notes": "Show data-driven persuasion, listening and 'disagree and commit'. Senior roles weigh this heavily."
+  },
+  {
+    "title": "Describe a project that failed and what you learned",
+    "category": "behavioral",
+    "level": "medium",
+    "notes": "Own your part, explain changes you made after. Interviewers test self-awareness, not perfection."
+  },
+  {
+    "title": "Show how you mentor and raise the bar for others",
+    "category": "behavioral",
+    "level": "medium",
+    "notes": "Code reviews, pairing, docs, onboarding juniors. Mentoring is a core expectation for senior titles."
+  },
+  {
+    "title": "Explain how you use AI coding tools responsibly",
+    "category": "behavioral",
+    "level": "medium",
+    "notes": "2026 interviewers ask how you use Copilot/Claude/Cursor, verify output, and protect code and data. Show judgement."
+  },
+  {
+    "title": "Describe leading a cross-team technical initiative",
+    "category": "behavioral",
+    "level": "hard",
+    "notes": "Influence without authority, aligning PM/design/backend, managing scope and timelines. Separates senior from mid-level."
+  },
+  {
+    "title": "Negotiate salary and evaluate offers",
+    "category": "behavioral",
+    "level": "hard",
+    "notes": "Research market bands, never anchor first if possible, consider total comp, remote policy and growth."
+  },
+  {
+    "title": "Manage flavors/schemes and environment config",
+    "category": "devops",
+    "level": "easy",
+    "notes": "Separate dev/staging/prod with flavors, --dart-define-from-file, and per-flavor Firebase configs. Common setup question.",
+    "link": "https://docs.flutter.dev/deployment/flavors"
+  },
+  {
+    "title": "Build a CI pipeline for analyze, test and build",
+    "category": "devops",
+    "level": "easy",
+    "notes": "GitHub Actions/Codemagic running flutter analyze, tests and builds on every PR. Expected baseline for seniors.",
+    "link": "https://docs.flutter.dev/deployment/cd"
+  },
+  {
+    "title": "Automate releases with Fastlane",
+    "category": "devops",
+    "level": "medium",
+    "notes": "Lanes for signing, building, uploading to TestFlight and Play tracks, managing metadata. Removes manual release risk.",
+    "link": "https://docs.fastlane.tools"
+  },
+  {
+    "title": "Use Codemagic or Xcode Cloud for mobile CI/CD",
+    "category": "devops",
+    "level": "medium",
+    "notes": "Mobile-specific CI with macOS runners, code signing management and store publishing. Common in Flutter shops.",
+    "link": "https://docs.codemagic.io"
+  },
+  {
+    "title": "Set up crash reporting and symbolication",
+    "category": "devops",
+    "level": "medium",
+    "notes": "Crashlytics/Sentry, uploading dSYMs and Dart split-debug-info symbols so obfuscated traces are readable.",
+    "link": "https://firebase.google.com/docs/crashlytics"
+  },
+  {
+    "title": "Run staged rollouts and monitor release health",
+    "category": "devops",
+    "level": "medium",
+    "notes": "Play staged rollout percentages, App Store phased release, crash-free users thresholds, halting a bad release.",
+    "link": "https://support.google.com/googleplay/android-developer/answer/6346149"
+  },
+  {
+    "title": "Manage signing keys and secrets securely in CI",
+    "category": "devops",
+    "level": "hard",
+    "notes": "Play App Signing, encrypted keystores, match for iOS certs, CI secret stores; never commit keys.",
+    "link": "https://docs.fastlane.tools/actions/match/"
+  },
+  {
+    "title": "Implement forced and soft app updates",
+    "category": "devops",
+    "level": "hard",
+    "notes": "Minimum-version check from remote config, Play In-App Updates API, graceful prompts. Needed when APIs break.",
+    "link": "https://developer.android.com/guide/playcore/in-app-updates"
+  },
+  {
+    "title": "Trace a request from DNS to database and back",
+    "category": "backend",
+    "level": "easy",
+    "notes": "Name each hop (DNS, TLS, load balancer, app server, middleware, service, database) and its failure mode. A classic warm-up that shows you understand where latency and outages come from."
+  },
+  {
+    "title": "Design stateless servers with shared session storage",
+    "category": "backend",
+    "level": "easy",
+    "notes": "Know why sticky sessions hurt scaling and deploys, and where state goes instead (Redis, database, signed tokens)."
+  },
+  {
+    "title": "Apply 12-factor config to a backend service",
+    "category": "backend",
+    "level": "easy",
+    "notes": "Config in the environment, one artifact for every stage, fail fast on missing values. Interviewers use it to probe deploy hygiene.",
+    "link": "https://12factor.net/config"
+  },
+  {
+    "title": "Compare work queues and pub/sub messaging",
+    "category": "backend",
+    "level": "easy",
+    "notes": "Competing consumers vs fan-out to every subscriber, and how Kafka consumer groups give both. Asked whenever a design adds a broker."
+  },
+  {
+    "title": "Set timeouts on every outbound call",
+    "category": "backend",
+    "level": "easy",
+    "notes": "Connect vs request timeouts, deadlines shorter than the caller's, and treating a timeout as an unknown outcome. Missing timeouts are the root of many cascading outages."
+  },
+  {
+    "title": "Process background jobs with workers and retries",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Move slow work off the request path, return 202, and make jobs idempotent. Expect questions on what happens when a worker crashes mid-job."
+  },
+  {
+    "title": "Explain Kafka partitions, offsets and consumer groups",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Ordering is per partition, consumers commit offsets, and replay is possible. The key concepts behind most event-driven designs.",
+    "link": "https://kafka.apache.org/documentation/"
+  },
+  {
+    "title": "Build idempotent consumers for at-least-once delivery",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Ack after commit, dedupe by message ID in the same transaction, prefer upserts. Duplicates are guaranteed eventually; show you design for them."
+  },
+  {
+    "title": "Implement idempotency keys on the server",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Unique key row with request hash, replay the stored response, handle in-progress conflicts, expire with a TTL. Payments interviews ask for this level of detail."
+  },
+  {
+    "title": "Implement a token bucket rate limiter with Redis",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Lazy refill from last timestamp, atomic check-and-take in a Lua script, 429 with Retry-After. A common whiteboard coding exercise."
+  },
+  {
+    "title": "Invalidate caches safely across layers",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Delete after commit, TTL as backstop, events for multi-instance invalidation, and why closer-to-user caches are harder to purge."
+  },
+  {
+    "title": "Upload files with pre-signed URLs",
+    "category": "backend",
+    "level": "medium",
+    "notes": "Server signs a short-lived URL, client uploads directly to object storage, backend validates afterwards. Keeps large bytes off your servers.",
+    "link": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html"
+  },
+  {
+    "title": "Receive and verify webhooks reliably",
+    "category": "backend",
+    "level": "hard",
+    "notes": "HMAC over the raw body, constant-time compare, timestamp window, dedupe by event ID, fast 2xx then async processing."
+  },
+  {
+    "title": "Prevent retry storms with budgets and circuit breakers",
+    "category": "backend",
+    "level": "hard",
+    "notes": "Retries multiply per layer; retry in one place, add jitter, cap with a budget, and trip breakers. Shows senior-level resilience thinking."
+  },
+  {
+    "title": "Plan a strangler-fig migration from a monolith",
+    "category": "backend",
+    "level": "hard",
+    "notes": "Route by endpoint through a gateway, extract one bounded context at a time, split data via CDC. Interviewers want incremental, reversible steps."
+  },
+  {
+    "title": "Read Effective Go end to end",
+    "category": "go",
+    "level": "easy",
+    "notes": "The idiom reference: naming, zero values, receivers, errors, embedding. Interviewers judge Go code by how idiomatic it looks.",
+    "link": "https://go.dev/doc/effective_go"
+  },
+  {
+    "title": "Set up a module with go mod init and go mod tidy",
+    "category": "go",
+    "level": "easy",
+    "notes": "Know what go.mod and go.sum record and how minimal version selection keeps builds reproducible without a lock file.",
+    "link": "https://go.dev/ref/mod"
+  },
+  {
+    "title": "Design structs whose zero value is ready to use",
+    "category": "go",
+    "level": "easy",
+    "notes": "Zero values, value vs pointer receivers and method sets explain most 'why doesn't this satisfy the interface' bugs."
+  },
+  {
+    "title": "Handle errors as values with %w, errors.Is and errors.As",
+    "category": "go",
+    "level": "easy",
+    "notes": "Wrap with context, match sentinels and types along the chain. Every Go code review checks error handling.",
+    "link": "https://go.dev/blog/go1.13-errors"
+  },
+  {
+    "title": "Explain slice headers, capacity and append aliasing",
+    "category": "go",
+    "level": "easy",
+    "notes": "Slices sharing a backing array cause silent data corruption; drawing pointer/len/cap is a favourite whiteboard question.",
+    "link": "https://go.dev/blog/slices-intro"
+  },
+  {
+    "title": "Define small interfaces at the consumer side",
+    "category": "go",
+    "level": "medium",
+    "notes": "Implicit satisfaction plus 'accept interfaces, return structs' is how Go code stays testable without mocking frameworks."
+  },
+  {
+    "title": "Work through the Tour of Go concurrency section",
+    "category": "go",
+    "level": "medium",
+    "notes": "Goroutines, buffered vs unbuffered channels, closing, range and select: the core of any Go interview.",
+    "link": "https://go.dev/tour/concurrency/1"
+  },
+  {
+    "title": "Coordinate goroutines with sync.WaitGroup, Mutex and errgroup",
+    "category": "go",
+    "level": "medium",
+    "notes": "Know when to share memory with a lock versus communicate over channels, and how errgroup cancels siblings on error."
+  },
+  {
+    "title": "Build a JSON API with net/http, ServeMux patterns and middleware",
+    "category": "go",
+    "level": "medium",
+    "notes": "Handlers, func(next) http.Handler middleware, struct tags and Go 1.22 method/path routing, with no framework.",
+    "link": "https://pkg.go.dev/net/http"
+  },
+  {
+    "title": "Write table-driven tests with subtests",
+    "category": "go",
+    "level": "medium",
+    "notes": "t.Run per case, go test -run to target one, t.Parallel for speed. Expected in any Go take-home.",
+    "link": "https://go.dev/wiki/TableDrivenTests"
+  },
+  {
+    "title": "Propagate cancellation and deadlines with context.Context",
+    "category": "go",
+    "level": "hard",
+    "notes": "Thread ctx through handlers, DB and HTTP calls, defer cancel, and stop work on ctx.Done(). Shows production readiness.",
+    "link": "https://pkg.go.dev/context"
+  },
+  {
+    "title": "Find and fix data races with the race detector",
+    "category": "go",
+    "level": "hard",
+    "notes": "Run go test -race in CI and explain why unsynchronised map or counter access is undefined behaviour.",
+    "link": "https://go.dev/doc/articles/race_detector"
+  },
+  {
+    "title": "Spot goroutine leaks and the nil-interface trap",
+    "category": "go",
+    "level": "hard",
+    "notes": "Blocked senders that never exit and typed nil errors that compare non-nil are classic senior-level debugging questions.",
+    "link": "https://go.dev/doc/faq#nil_error"
+  },
+  {
+    "title": "Write generic functions with type parameters and constraints",
+    "category": "go",
+    "level": "hard",
+    "notes": "any, comparable, ~ type sets and cmp.Ordered; know when generics help and when an interface is simpler.",
+    "link": "https://go.dev/doc/tutorial/generics"
+  },
+  {
+    "title": "Explain Python's object model: names, identity and mutability",
+    "category": "python",
+    "level": "easy",
+    "notes": "Names bind to objects; mutation shows through every alias. Explains the mutable default and is vs == traps.",
+    "link": "https://docs.python.org/3/reference/datamodel.html"
+  },
+  {
+    "title": "Choose between list, tuple, set and dict by cost",
+    "category": "python",
+    "level": "easy",
+    "notes": "Know O(1) vs O(n) membership and when deque fits. Asked whenever you solve a coding problem in Python.",
+    "link": "https://docs.python.org/3/library/stdtypes.html"
+  },
+  {
+    "title": "Write idiomatic comprehensions, *args and **kwargs",
+    "category": "python",
+    "level": "easy",
+    "notes": "Comprehensions, unpacking and keyword-only parameters show fluency within the first minutes of a coding round."
+  },
+  {
+    "title": "Isolate projects with venv and pyproject.toml",
+    "category": "python",
+    "level": "easy",
+    "notes": "One environment per project, dependencies declared in pyproject.toml, nothing installed globally.",
+    "link": "https://docs.python.org/3/library/venv.html"
+  },
+  {
+    "title": "Handle exceptions with try/except/else/finally and raise from",
+    "category": "python",
+    "level": "easy",
+    "notes": "Catch narrow types, chain causes and clean up reliably; EAFP is the Pythonic default.",
+    "link": "https://docs.python.org/3/tutorial/errors.html"
+  },
+  {
+    "title": "Build lazy pipelines with generators and iterators",
+    "category": "python",
+    "level": "medium",
+    "notes": "yield, the iterator protocol and itertools let you stream large data in constant memory.",
+    "link": "https://docs.python.org/3/howto/functional.html"
+  },
+  {
+    "title": "Write decorators with functools.wraps",
+    "category": "python",
+    "level": "medium",
+    "notes": "Decorators wrap behaviour like timing, retries and auth; frameworks such as FastAPI and pytest are built on them."
+  },
+  {
+    "title": "Write context managers with contextlib",
+    "category": "python",
+    "level": "medium",
+    "notes": "Class-based __enter__/__exit__ and @contextmanager with try/finally; guaranteed cleanup is a common probe.",
+    "link": "https://docs.python.org/3/library/contextlib.html"
+  },
+  {
+    "title": "Model data with dataclasses and validate it with Pydantic",
+    "category": "python",
+    "level": "medium",
+    "notes": "Dataclasses for internal records, Pydantic at the boundary for runtime validation and JSON.",
+    "link": "https://docs.pydantic.dev/latest/"
+  },
+  {
+    "title": "Type-check a codebase with type hints and mypy",
+    "category": "python",
+    "level": "medium",
+    "notes": "Hints are not enforced at runtime; know Protocol, generics and X | None, and run a checker in CI.",
+    "link": "https://docs.python.org/3/library/typing.html"
+  },
+  {
+    "title": "Manage dependencies and lock files with uv",
+    "category": "python",
+    "level": "medium",
+    "notes": "uv add, uv lock and uv run replace pip, venv and pip-tools with fast, reproducible installs.",
+    "link": "https://docs.astral.sh/uv/"
+  },
+  {
+    "title": "Test with pytest fixtures and parametrize",
+    "category": "python",
+    "level": "medium",
+    "notes": "Fixtures for setup and teardown, conftest.py for sharing, parametrize for input tables.",
+    "link": "https://docs.pytest.org/en/stable/how-to/fixtures.html"
+  },
+  {
+    "title": "Explain the GIL and pick threads, processes or asyncio",
+    "category": "python",
+    "level": "hard",
+    "notes": "I/O-bound vs CPU-bound decides the tool; the GIL explains why threads don't speed up pure Python math.",
+    "link": "https://docs.python.org/3/library/concurrent.futures.html"
+  },
+  {
+    "title": "Write async code with asyncio without blocking the loop",
+    "category": "python",
+    "level": "hard",
+    "notes": "Coroutines, TaskGroup, timeouts and asyncio.to_thread for sync calls; blocking the loop is the classic bug.",
+    "link": "https://docs.python.org/3/library/asyncio.html"
+  },
+  {
+    "title": "Build a typed API with FastAPI on ASGI",
+    "category": "python",
+    "level": "hard",
+    "notes": "Pydantic models, async endpoints, dependency injection and OpenAPI; contrast with Django and WSGI.",
+    "link": "https://fastapi.tiangolo.com/"
+  },
+  {
+    "title": "Distinguish authentication from authorization in API design",
+    "category": "security",
+    "level": "easy",
+    "notes": "Know which layer returns 401 vs 403 and why most breaches are authorization bugs. A basic question that reveals how carefully you think about access."
+  },
+  {
+    "title": "Store passwords with Argon2id or bcrypt",
+    "category": "security",
+    "level": "easy",
+    "notes": "Slow salted hashes, cost tuning and rehash-on-login. Expect follow-ups on why SHA-256 is wrong.",
+    "link": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+  },
+  {
+    "title": "Prevent SQL injection with parameterized queries",
+    "category": "security",
+    "level": "easy",
+    "notes": "Bind values instead of concatenating strings, and know where ORMs still let raw SQL through.",
+    "link": "https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+  },
+  {
+    "title": "Keep secrets out of code with a secret manager",
+    "category": "security",
+    "level": "easy",
+    "notes": "Runtime injection, rotation after leaks and commit scanning. Interviewers check you know a mobile binary is public."
+  },
+  {
+    "title": "Compare server sessions and JWTs",
+    "category": "security",
+    "level": "medium",
+    "notes": "Revocation, lookups per request and where each fits. A frequent design trade-off question."
+  },
+  {
+    "title": "Validate JWTs correctly",
+    "category": "security",
+    "level": "medium",
+    "notes": "Algorithm allowlists, signature via JWKS kid, exp/iss/aud checks, and why the payload is not secret.",
+    "link": "https://datatracker.ietf.org/doc/html/rfc7519"
+  },
+  {
+    "title": "Implement refresh token rotation with reuse detection",
+    "category": "security",
+    "level": "medium",
+    "notes": "Token families, revoking on reuse, and handling concurrent refreshes in the client."
+  },
+  {
+    "title": "Walk through OAuth 2.0 authorization code with PKCE",
+    "category": "security",
+    "level": "medium",
+    "notes": "code_verifier, code_challenge, system browser and why public clients have no secret. The standard mobile login flow.",
+    "link": "https://datatracker.ietf.org/doc/html/rfc7636"
+  },
+  {
+    "title": "Explain what OpenID Connect adds to OAuth",
+    "category": "security",
+    "level": "medium",
+    "notes": "ID token claims, nonce, discovery and JWKS, and why the ID token is not an API credential.",
+    "link": "https://openid.net/specs/openid-connect-core-1_0.html"
+  },
+  {
+    "title": "Defend against XSS and CSRF",
+    "category": "security",
+    "level": "medium",
+    "notes": "Output encoding, CSP, HttpOnly and SameSite cookies, anti-CSRF tokens. Know which attack each defense stops.",
+    "link": "https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html"
+  },
+  {
+    "title": "Model permissions with RBAC and ABAC",
+    "category": "security",
+    "level": "medium",
+    "notes": "Roles vs attribute policies, ownership checks and policy engines like OPA or Cedar."
+  },
+  {
+    "title": "Harden a login endpoint and add MFA",
+    "category": "security",
+    "level": "medium",
+    "notes": "Rate limits per account and IP, generic errors, breached-password checks, and phishing-resistant passkeys."
+  },
+  {
+    "title": "Explain the TLS 1.3 handshake",
+    "category": "security",
+    "level": "hard",
+    "notes": "Key shares, certificate validation, forward secrecy and one round trip. Underpins every pinning and MITM question.",
+    "link": "https://datatracker.ietf.org/doc/html/rfc8446"
+  },
+  {
+    "title": "Review an API against the OWASP Top 10",
+    "category": "security",
+    "level": "hard",
+    "notes": "Map each risk to a concrete example and fix, starting with broken access control and BOLA.",
+    "link": "https://owasp.org/www-project-top-ten/"
+  },
+  {
+    "title": "Secure tokens and traffic on a mobile client",
+    "category": "security",
+    "level": "hard",
+    "notes": "Keychain/Keystore storage, pinning trade-offs, and why the server must never trust the client."
+  },
+  {
+    "title": "Write SELECT queries with JOINs, GROUP BY and HAVING",
+    "category": "databases",
+    "level": "easy",
+    "notes": "Know every join type and the logical order FROM, WHERE, GROUP BY, HAVING, SELECT. Live SQL exercises are common in full-stack loops.",
+    "link": "https://www.postgresql.org/docs/current/tutorial-sql.html"
+  },
+  {
+    "title": "Model a schema with primary and foreign keys",
+    "category": "databases",
+    "level": "easy",
+    "notes": "Pick keys, define relationships and ON DELETE rules. Interviewers check you let constraints, not app code, guard integrity.",
+    "link": "https://www.postgresql.org/docs/current/ddl-constraints.html"
+  },
+  {
+    "title": "Normalize a schema to 3NF, then justify any denormalization",
+    "category": "databases",
+    "level": "easy",
+    "notes": "Show you remove update anomalies first and only add copies or counters for a measured hot read path."
+  },
+  {
+    "title": "Explain ACID and what COMMIT guarantees",
+    "category": "databases",
+    "level": "easy",
+    "notes": "Atomicity, consistency, isolation, durability, and how a write-ahead log makes commits survive crashes.",
+    "link": "https://www.postgresql.org/docs/current/tutorial-transactions.html"
+  },
+  {
+    "title": "Spot and fix the N+1 query problem",
+    "category": "databases",
+    "level": "easy",
+    "notes": "Recognise lazy loading in loops and fix it with a JOIN, an IN batch query or eager loading. A favourite ORM probe."
+  },
+  {
+    "title": "Design B-tree and composite indexes for real queries",
+    "category": "databases",
+    "level": "medium",
+    "notes": "Know the leftmost-prefix rule, equality-then-range column order and covering indexes. The most-asked database performance topic.",
+    "link": "https://www.postgresql.org/docs/current/indexes.html"
+  },
+  {
+    "title": "Read EXPLAIN plans to diagnose slow queries",
+    "category": "databases",
+    "level": "medium",
+    "notes": "Recognise sequential vs index scans, join methods and estimate-vs-actual gaps. Shows you debug with data, not guesses.",
+    "link": "https://www.postgresql.org/docs/current/using-explain.html"
+  },
+  {
+    "title": "Compare isolation levels and the anomalies each allows",
+    "category": "databases",
+    "level": "medium",
+    "notes": "Dirty, non-repeatable and phantom reads, Read Committed vs Serializable, and why serializable needs retries.",
+    "link": "https://www.postgresql.org/docs/current/transaction-iso.html"
+  },
+  {
+    "title": "Weigh ORMs against raw SQL",
+    "category": "databases",
+    "level": "medium",
+    "notes": "Productivity and type safety vs hidden queries and leaky abstractions. Expect to say when you drop to SQL."
+  },
+  {
+    "title": "Use Redis for caching, counters and queues",
+    "category": "databases",
+    "level": "medium",
+    "notes": "TTL caches, INCR rate limits, lists or Streams for jobs, and RDB vs AOF persistence trade-offs.",
+    "link": "https://redis.io/docs/latest/"
+  },
+  {
+    "title": "Tune SQLite on mobile with WAL and transactions",
+    "category": "databases",
+    "level": "medium",
+    "notes": "WAL for concurrent reads, batching writes in one transaction, and backing up the -wal file. Directly relevant to app work.",
+    "link": "https://www.sqlite.org/wal.html"
+  },
+  {
+    "title": "Prevent deadlocks and choose optimistic or pessimistic locking",
+    "category": "databases",
+    "level": "hard",
+    "notes": "Consistent lock ordering, short transactions, SELECT FOR UPDATE vs version columns, and retrying aborted transactions."
+  },
+  {
+    "title": "Ship zero-downtime schema migrations with expand and contract",
+    "category": "databases",
+    "level": "hard",
+    "notes": "Additive changes, backfills in batches, concurrent index builds and dropping old columns only after every client upgrades."
+  },
+  {
+    "title": "Handle replication lag with read-your-writes",
+    "category": "databases",
+    "level": "hard",
+    "notes": "Why async replicas serve stale reads and how to route recent writers to the primary. Common follow-up in backend design rounds."
+  },
+  {
+    "title": "Plan backups and point-in-time recovery",
+    "category": "databases",
+    "level": "hard",
+    "notes": "Base backups plus WAL archiving, restoring to a timestamp, and why replicas are not backups.",
+    "link": "https://www.postgresql.org/docs/current/continuous-archiving.html"
+  },
+  {
+    "title": "Explain processes, threads, fork and exec",
+    "category": "linux",
+    "level": "easy",
+    "notes": "Know what a process owns, what threads share, and how a shell launches programs. A foundation question for backend and infra roles.",
+    "link": "https://man7.org/linux/man-pages/man2/fork.2.html"
+  },
+  {
+    "title": "Navigate the Linux filesystem hierarchy",
+    "category": "linux",
+    "level": "easy",
+    "notes": "Know where config (/etc), logs (/var/log) and live kernel state (/proc, /sys) live. Saves minutes in every incident."
+  },
+  {
+    "title": "Read and set file permissions with chmod, chown and umask",
+    "category": "linux",
+    "level": "easy",
+    "notes": "Octal and symbolic modes, directory x bit, ownership and default masks. Permission errors are the most common deploy failure.",
+    "link": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+  },
+  {
+    "title": "Use pipes, redirection and file descriptors fluently",
+    "category": "linux",
+    "level": "easy",
+    "notes": "Descriptors 0, 1, 2, 2>&1 ordering, and 'everything is a file'. Interviewers check you can compose commands and explain 'Too many open files'.",
+    "link": "https://www.gnu.org/software/bash/manual/bash.html"
+  },
+  {
+    "title": "Set up SSH key login and harden sshd",
+    "category": "linux",
+    "level": "easy",
+    "notes": "ed25519 keys, authorized_keys, ssh-agent, file modes, and disabling password login. Basic operational hygiene for any server.",
+    "link": "https://man.openbsd.org/ssh-keygen"
+  },
+  {
+    "title": "Triage a server with uptime, top, free, df and du",
+    "category": "linux",
+    "level": "easy",
+    "notes": "A fixed first-minute checklist tells you whether CPU, memory, disk or the app is the problem."
+  },
+  {
+    "title": "Explain signals and implement graceful shutdown",
+    "category": "linux",
+    "level": "medium",
+    "notes": "SIGTERM vs SIGKILL, signal handlers, draining in-flight work within a grace period. Asked for any service that runs under systemd or Kubernetes.",
+    "link": "https://man7.org/linux/man-pages/man7/signal.7.html"
+  },
+  {
+    "title": "Write a systemd service and read its logs with journalctl",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Unit files, Restart policies, enable --now, status and journalctl -u. The standard way to run a long-lived process on a VM.",
+    "link": "https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html"
+  },
+  {
+    "title": "Schedule jobs with cron and systemd timers",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Cron syntax, minimal environment, timezones, overlap with flock, and logging. Scheduled-job bugs are a classic production story."
+  },
+  {
+    "title": "Write safe Bash scripts with exit codes and set -euo pipefail",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Exit codes, $?, strict mode and where -e doesn't apply. Shows you can write deploy and CI scripts that fail loudly.",
+    "link": "https://www.gnu.org/software/bash/manual/bash.html"
+  },
+  {
+    "title": "Slice logs with grep, find, awk and sed",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Filter, extract a column, count and rank. Interviewers sometimes ask you to find the top error or IP from a log live.",
+    "link": "https://www.gnu.org/software/gawk/manual/gawk.html"
+  },
+  {
+    "title": "Debug networking with dig, ping, traceroute, ss and curl",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Work layer by layer from DNS to HTTP, and find what holds a port. Essential for 'the API is down' incidents."
+  },
+  {
+    "title": "Explain inodes, hard links and symbolic links",
+    "category": "linux",
+    "level": "medium",
+    "notes": "Names vs inodes, why deleted-but-open files still use space, and inode exhaustion. A favourite 'disk is full but du says no' question."
+  },
+  {
+    "title": "Explain virtual memory, paging, swap and the page cache",
+    "category": "linux",
+    "level": "hard",
+    "notes": "Page tables, page faults, thrashing, and reading 'available' rather than 'free'. Underpins every memory-related production question."
+  },
+  {
+    "title": "Diagnose OOM kills and container memory limits",
+    "category": "linux",
+    "level": "hard",
+    "notes": "Overcommit, oom_score_adj, cgroup limits and finding kills in dmesg. A frequent cause of mysterious restarts in containers."
+  },
+  {
+    "title": "Interpret load average and CPU scheduling",
+    "category": "linux",
+    "level": "hard",
+    "notes": "Load includes D-state tasks; nice values, real-time policies and cgroup throttling. Shows you can tell CPU pressure from I/O waits."
+  },
+  {
+    "title": "Show how namespaces and cgroups make containers",
+    "category": "linux",
+    "level": "hard",
+    "notes": "Containers are processes with isolated views and resource limits on a shared kernel; PID 1 behaviour matters. Bridges OS knowledge to Docker and Kubernetes.",
+    "link": "https://man7.org/linux/man-pages/man7/namespaces.7.html"
+  },
+  {
+    "title": "Apply the USE method to a slow server",
+    "category": "linux",
+    "level": "hard",
+    "notes": "Check utilisation, saturation and errors for CPU, memory, disk and network before guessing. A structured answer to 'the server is slow, what do you do?'."
+  },
+  {
+    "title": "Explain how containers differ from virtual machines",
+    "category": "docker",
+    "level": "easy",
+    "notes": "Shared kernel vs guest OS, namespaces and cgroups. The usual opening question in any containers discussion.",
+    "link": "https://docs.docker.com/get-started/docker-overview/"
+  },
+  {
+    "title": "Write a Dockerfile for a small API service",
+    "category": "docker",
+    "level": "easy",
+    "notes": "FROM, WORKDIR, COPY, RUN, ENV, EXPOSE and CMD in exec form. Expect to write or review one live.",
+    "link": "https://docs.docker.com/reference/dockerfile/"
+  },
+  {
+    "title": "Distinguish CMD from ENTRYPOINT and ENV from ARG",
+    "category": "docker",
+    "level": "easy",
+    "notes": "How run arguments override CMD, build-time vs runtime variables, and why neither is safe for secrets."
+  },
+  {
+    "title": "Choose between volumes and bind mounts",
+    "category": "docker",
+    "level": "easy",
+    "notes": "Volumes for persistent data such as databases, bind mounts for live source in development.",
+    "link": "https://docs.docker.com/engine/storage/volumes/"
+  },
+  {
+    "title": "Order Dockerfile steps for build cache hits",
+    "category": "docker",
+    "level": "medium",
+    "notes": "Copy the dependency manifest before the source so code edits skip the slow install step.",
+    "link": "https://docs.docker.com/build/cache/"
+  },
+  {
+    "title": "Shrink images with multi-stage builds and minimal bases",
+    "category": "docker",
+    "level": "medium",
+    "notes": "Builder stage plus slim or distroless runtime stage. Shows you care about pull time and attack surface.",
+    "link": "https://docs.docker.com/build/building/multi-stage/"
+  },
+  {
+    "title": "Harden images: non-root user and a .dockerignore",
+    "category": "docker",
+    "level": "medium",
+    "notes": "USER, file ownership, dropping capabilities, and keeping .git and .env out of the build context."
+  },
+  {
+    "title": "Connect services with Docker networks and published ports",
+    "category": "docker",
+    "level": "medium",
+    "notes": "DNS by service name on user-defined networks, -p host:container, and why localhost inside a container isn't the host.",
+    "link": "https://docs.docker.com/engine/network/"
+  },
+  {
+    "title": "Run a local stack with Docker Compose",
+    "category": "docker",
+    "level": "medium",
+    "notes": "API, Postgres and Redis in one compose.yaml with volumes, env and health-gated depends_on.",
+    "link": "https://docs.docker.com/compose/"
+  },
+  {
+    "title": "Pin images by digest instead of mutable tags",
+    "category": "docker",
+    "level": "medium",
+    "notes": "Why :latest breaks reproducibility and how digests make deploys verifiable."
+  },
+  {
+    "title": "Keep secrets out of layers with BuildKit secret mounts",
+    "category": "docker",
+    "level": "hard",
+    "notes": "RUN --mount=type=secret and --mount=type=ssh; anything a layer saw stays in the image.",
+    "link": "https://docs.docker.com/build/building/secrets/"
+  },
+  {
+    "title": "Handle signals and PID 1 for graceful shutdown",
+    "category": "docker",
+    "level": "hard",
+    "notes": "Exec form, SIGTERM then SIGKILL after the grace period, and --init for zombie reaping."
+  },
+  {
+    "title": "Add health checks and restart policies",
+    "category": "docker",
+    "level": "hard",
+    "notes": "HEALTHCHECK states, Compose service_healthy, and what restart policies do and don't cover."
+  },
+  {
+    "title": "Configure containers the twelve-factor way",
+    "category": "docker",
+    "level": "hard",
+    "notes": "One image promoted across environments, config via env or mounted files, logs to stdout."
+  },
+  {
+    "title": "Map Docker concepts onto Kubernetes Pods and Deployments",
+    "category": "docker",
+    "level": "hard",
+    "notes": "Same OCI image, plus scheduling, probes, rollouts and Services. Bridges into backend and platform interviews.",
+    "link": "https://kubernetes.io/docs/concepts/"
+  },
+  {
+    "title": "Explain TCP vs UDP, ports and the connection 5-tuple",
+    "category": "cloud",
+    "level": "easy",
+    "notes": "Know the handshake, why QUIC runs on UDP and what identifies a connection. Interviewers use it to check networking basics before system design."
+  },
+  {
+    "title": "Trace a DNS lookup from stub resolver to authoritative server",
+    "category": "cloud",
+    "level": "easy",
+    "notes": "Walk root, TLD and authoritative servers, caching and TTLs, plus A, AAAA, CNAME, MX and TXT records. Explains why DNS changes propagate slowly."
+  },
+  {
+    "title": "Compare IaaS, PaaS, containers and serverless functions",
+    "category": "cloud",
+    "level": "easy",
+    "notes": "Know who manages what at each level and the trade-offs: control, cost model, cold starts, limits. A common opener for backend architecture questions."
+  },
+  {
+    "title": "Lay out a VPC with public and private subnets across zones",
+    "category": "cloud",
+    "level": "easy",
+    "notes": "Route tables, internet and NAT gateways, and why databases sit in private subnets in at least two availability zones. The basis of every cloud diagram."
+  },
+  {
+    "title": "Lock down traffic with security groups and network ACLs",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "Stateful vs stateless, allow vs deny, and referencing groups instead of IP ranges. Expect a question on why a service cannot reach its database."
+  },
+  {
+    "title": "Choose between L4 and L7 load balancers and design health checks",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "Know when you need host or path routing, per-request balancing for gRPC, and why health checks should not call dependencies."
+  },
+  {
+    "title": "Serve uploads and downloads with object storage and pre-signed URLs",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "Direct-to-bucket uploads, short expiry, constrained keys and lifecycle rules. Shows you can keep large payloads off app servers."
+  },
+  {
+    "title": "Tune CDN caching with Cache-Control and versioned assets",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "s-maxage, cache keys, hashed file names and why purges are a last resort. Cuts latency and egress cost at once."
+  },
+  {
+    "title": "Apply IAM roles and least-privilege policies to workloads",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "Roles with short-lived credentials over stored keys, policy evaluation and explicit deny. Security questions in senior interviews start here."
+  },
+  {
+    "title": "Explain Pods, Deployments, Services and Ingress in Kubernetes",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "Know what each object is for, how labels connect them and how traffic reaches a Pod from outside. The core Kubernetes vocabulary.",
+    "link": "https://kubernetes.io/docs/concepts/"
+  },
+  {
+    "title": "Explain how the Kubernetes control plane reconciles desired state",
+    "category": "kubernetes",
+    "level": "hard",
+    "notes": "API server, etcd, scheduler, controllers and kubelet as a reconcile loop. Distinguishes people who use kubectl from people who understand it.",
+    "link": "https://kubernetes.io/docs/concepts/overview/components/"
+  },
+  {
+    "title": "Configure the Horizontal Pod Autoscaler with sensible requests",
+    "category": "kubernetes",
+    "level": "hard",
+    "notes": "The replica formula, why resource requests are required, custom metrics and stabilization. Ties autoscaling to cost and reliability.",
+    "link": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/"
+  },
+  {
+    "title": "Manage infrastructure with Terraform: plan, apply, state and drift",
+    "category": "cloud",
+    "level": "hard",
+    "notes": "Remote state with locking, reviewing plans in CI, modules and detecting drift. Infrastructure as code is assumed for senior backend roles.",
+    "link": "https://developer.hashicorp.com/terraform/docs"
+  },
+  {
+    "title": "Estimate and cut cloud costs: egress, NAT and idle resources",
+    "category": "cloud",
+    "level": "hard",
+    "notes": "Know what is billed per GB, how VPC endpoints and CDNs reduce it, and how tags and budgets catch idle spend. Cost awareness is a senior signal."
+  },
+  {
+    "title": "Design environment promotion from dev to staging to production",
+    "category": "deployment",
+    "level": "easy",
+    "notes": "Build once, promote the same image digest and inject config per environment. Interviewers check you know why staging must be prod-like."
+  },
+  {
+    "title": "Build a CI/CD pipeline that ships a backend container image",
+    "category": "deployment",
+    "level": "easy",
+    "notes": "Lint, test, build tagged image, scan, push, deploy to staging, smoke test, promote. The backbone of any backend delivery discussion."
+  },
+  {
+    "title": "Compare recreate, rolling, blue-green and canary deployments",
+    "category": "deployment",
+    "level": "easy",
+    "notes": "Know the downtime, cost and rollback speed of each and that rolling and canary need version compatibility.",
+    "link": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/"
+  },
+  {
+    "title": "Describe logs, metrics and traces and how they link together",
+    "category": "deployment",
+    "level": "easy",
+    "notes": "What each answers (why, whether, where) and joining them with a trace ID. The standard opener for observability questions."
+  },
+  {
+    "title": "Emit structured JSON logs with correlation IDs",
+    "category": "deployment",
+    "level": "easy",
+    "notes": "Constant messages, fields for data, trace IDs propagated through headers and queues, no secrets or PII. Makes debugging across services possible."
+  },
+  {
+    "title": "Configure readiness, liveness and startup probes correctly",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "Readiness gates traffic, liveness restarts, startup protects slow boots. Misconfigured liveness probes are a classic outage cause.",
+    "link": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/"
+  },
+  {
+    "title": "Manage per-environment config and secrets with a secret manager",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "Twelve-factor config, overlays in git, secrets fetched at runtime with workload identity and rotated. Leaked secrets are a top security finding.",
+    "link": "https://12factor.net/config"
+  },
+  {
+    "title": "Instrument a service with counters, gauges and histograms",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "Pick the right type, name metrics well and keep labels bounded. Shows you can make a service observable from day one.",
+    "link": "https://prometheus.io/docs/concepts/metric_types/"
+  },
+  {
+    "title": "Query Prometheus with rate() and histogram_quantile() and graph in Grafana",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "Rates from counters, percentiles from summed buckets, dashboards built on RED. Practical PromQL is often tested in SRE-flavored interviews.",
+    "link": "https://prometheus.io/docs/prometheus/latest/querying/basics/"
+  },
+  {
+    "title": "Apply the RED and USE methods to build dashboards",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "RED for every service, USE for every resource, so you can go from symptom to cause quickly during an incident."
+  },
+  {
+    "title": "Define SLIs and SLOs and manage an error budget",
+    "category": "deployment",
+    "level": "medium",
+    "notes": "Choose user-centric SLIs, set targets, alert on burn rate and use the budget to balance features against reliability.",
+    "link": "https://sre.google/sre-book/service-level-objectives/"
+  },
+  {
+    "title": "Run zero-downtime schema changes with expand and contract",
+    "category": "deployment",
+    "level": "hard",
+    "notes": "Additive migrations, dual writes, batched backfills and dropping columns a release later. A frequent senior question that links deploys and data."
+  },
+  {
+    "title": "Trace requests across services with OpenTelemetry",
+    "category": "deployment",
+    "level": "hard",
+    "notes": "Spans, context propagation, sampling and the Collector pipeline. Explains latency in microservices where logs alone fail.",
+    "link": "https://opentelemetry.io/docs/"
+  },
+  {
+    "title": "Design symptom-based alerts and a sustainable on-call rotation",
+    "category": "deployment",
+    "level": "hard",
+    "notes": "Page only on user-facing, actionable signals; route causes to dashboards. Shows maturity about alert fatigue and team health.",
+    "link": "https://sre.google/sre-book/monitoring-distributed-systems/"
+  },
+  {
+    "title": "Lead incident response and write a blameless postmortem",
+    "category": "deployment",
+    "level": "hard",
+    "notes": "Roles, mitigation before root cause, timelines and tracked action items. Behavioral and technical interviews both probe this."
+  },
+  {
+    "title": "Explain self-attention, tokens and why long prompts cost more",
+    "category": "ai_systems",
+    "level": "easy",
+    "notes": "Know queries, keys, values, prefill vs decode and the KV cache. Interviewers use it to check you can reason about latency and context cost, not just call an API."
+  },
+  {
+    "title": "Tune sampling: temperature, top-p, top-k and determinism",
+    "category": "ai_systems",
+    "level": "easy",
+    "notes": "Know what each knob truncates or flattens and why temperature 0 is still not reproducible. Shows you design for output variation instead of assuming it away."
+  },
+  {
+    "title": "Decide between prompting, RAG and fine-tuning for a feature",
+    "category": "ai_systems",
+    "level": "easy",
+    "notes": "Walk the ladder cheapest first and name the signal that justifies each step. A common senior design question with a clear expected answer."
+  },
+  {
+    "title": "Describe agent memory: context window, summaries and fact stores",
+    "category": "ai_systems",
+    "level": "easy",
+    "notes": "Separate short-term context from long-term stores and explain write, retrieve and delete rules. Asked whenever an interview involves a chat assistant."
+  },
+  {
+    "title": "Explain vector search internals: flat, IVF and HNSW indexes",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Know recall vs speed vs memory trade-offs and when brute force is fine. Lets you defend a vector store choice in a system design round."
+  },
+  {
+    "title": "Merge keyword and vector results with reciprocal rank fusion",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Know why ranks fuse more safely than raw scores and where a reranker fits. A practical detail that separates hands-on RAG builders from tutorial readers."
+  },
+  {
+    "title": "Apply advanced chunking and metadata filtering in RAG",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Cover structure-aware, semantic and parent-child chunking, plus pre- vs post-filtering for tenants and permissions. Retrieval quality usually decides RAG quality."
+  },
+  {
+    "title": "Make RAG answers cite and verify their sources",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Stable chunk IDs, structured citations and code-side verification. Interviewers probe how you prevent confident answers with fake sources."
+  },
+  {
+    "title": "Design JSON schemas and tool contracts models can follow",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Enums, required-plus-nullable fields, reasoning-before-answer ordering and readable tool errors. Reliability of tool calling is mostly interface design.",
+    "link": "https://json-schema.org/"
+  },
+  {
+    "title": "Compare ReAct, planner-executor and human-in-the-loop agents",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Know cost, adaptability and where to put approval checkpoints. Expect to sketch one for a realistic task such as booking or support triage."
+  },
+  {
+    "title": "Run open models locally with quantised weights",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Estimate memory from parameters and bits, know what GGUF-style files and local HTTP runtimes do, and the quality cost of 4-bit. Relevant for private, offline and on-device features.",
+    "link": "https://ollama.com/"
+  },
+  {
+    "title": "Build a voice pipeline: speech-to-text, LLM, text-to-speech",
+    "category": "ai_systems",
+    "level": "medium",
+    "notes": "Streaming between stages, voice activity detection and barge-in. Tests whether you think about end-to-end latency, not one model call."
+  },
+  {
+    "title": "Fine-tune with LoRA and distil a smaller model",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Know rank, alpha, target layers, QLoRA and adapter merging, plus when a distilled student is worth it. Shows you understand the cost side of customising models.",
+    "link": "https://huggingface.co/docs/peft"
+  },
+  {
+    "title": "Calibrate LLM judges and gate releases with regression evals",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Measure judge agreement with human labels, compare against baselines per slice, and account for run-to-run noise. The core of shipping LLM changes safely."
+  },
+  {
+    "title": "Contain agent risk: the lethal trifecta and untrusted tool servers",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Private data plus untrusted content plus an outbound channel, and tool poisoning from third-party servers. Senior interviews expect architectural defences, not prompt filters.",
+    "link": "https://modelcontextprotocol.io/"
+  },
+  {
+    "title": "Bound agent loops with budgets, timeouts and idempotent tools",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Hard limits in code, loop detection and safe retries. Runaway agents are a real cost and safety incident, so interviewers ask how you stop them."
+  },
+  {
+    "title": "Cut cost and latency with semantic caching, batching and streaming",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Know threshold tuning and tenant scoping for caches, continuous batching vs batch APIs, and when to stream. Expect numbers-free trade-off reasoning."
+  },
+  {
+    "title": "Ship AI features in mobile apps with offline fallbacks and private data handling",
+    "category": "ai_systems",
+    "level": "hard",
+    "notes": "Tiered cloud, on-device and rule-based fallbacks, throttled streaming UI, PII minimisation and consent. Ties AI knowledge to the mobile work you already do."
+  },
+  {
+    "title": "Start with a modular monolith and enforce module boundaries",
+    "category": "system_architecture",
+    "level": "easy",
+    "notes": "Know how modules own tables and expose interfaces in one deployable. Interviewers want to hear why you would not start with microservices."
+  },
+  {
+    "title": "Find bounded contexts and a ubiquitous language for a domain",
+    "category": "system_architecture",
+    "level": "easy",
+    "notes": "Practise splitting a domain (e.g. e-commerce) into contexts where each term has one meaning. These become your service boundaries."
+  },
+  {
+    "title": "Distinguish events from commands in message design",
+    "category": "system_architecture",
+    "level": "easy",
+    "notes": "Past-tense facts with many subscribers vs imperative requests to one handler. Mixing them up is a common source of hidden coupling."
+  },
+  {
+    "title": "Place an API gateway and per-client BFFs in front of services",
+    "category": "system_architecture",
+    "level": "easy",
+    "notes": "Know what belongs at the edge (auth, routing, rate limits) and why a mobile BFF shapes payloads per screen. Keep business logic out of both."
+  },
+  {
+    "title": "Write architecture decision records for significant choices",
+    "category": "system_architecture",
+    "level": "easy",
+    "notes": "Context, decision, options, consequences; numbered and immutable. Shows you document why, which senior interviewers value."
+  },
+  {
+    "title": "Structure a backend service with hexagonal architecture",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Domain in the centre, ports as interfaces, HTTP/DB/Kafka as adapters. Be ready to explain how it makes the core testable without infrastructure."
+  },
+  {
+    "title": "Design aggregates that keep invariants small and local",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "One aggregate per transaction, reference others by ID, enforce cross-aggregate rules with events. Big aggregates cause contention."
+  },
+  {
+    "title": "Compare choreography and orchestration for a checkout workflow",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Walk through the same flow both ways and name when traceability beats loose coupling. A favourite senior design question."
+  },
+  {
+    "title": "Design a saga with compensating actions and a pivot step",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Map every step to a semantic undo, make compensations idempotent and put irreversible steps last. Expect a follow-up on partial failures."
+  },
+  {
+    "title": "Implement the outbox pattern with polling or change data capture",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Write the event row in the business transaction, relay it with SKIP LOCKED polling or Debezium. Know why delivery stays at-least-once."
+  },
+  {
+    "title": "Explain consistency models: strong, eventual and read-your-writes",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Know how replicas, version tokens and primary pinning provide each guarantee and what the user sees during lag."
+  },
+  {
+    "title": "Apply CQRS and event sourcing only where they pay off",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Separate write and read models; store events instead of state. Name the costs (schema evolution, rebuilds, eventual reads) unprompted."
+  },
+  {
+    "title": "Protect services with bulkheads, backpressure and load shedding",
+    "category": "system_architecture",
+    "level": "medium",
+    "notes": "Isolated pools, bounded queues, 429 with Retry-After. Interviewers probe what happens when a downstream slows to a crawl."
+  },
+  {
+    "title": "Build idempotent consumers instead of chasing exactly-once delivery",
+    "category": "system_architecture",
+    "level": "hard",
+    "notes": "Explain why exactly-once delivery is impossible across boundaries and how an inbox table with a unique message ID gives effectively-once outcomes."
+  },
+  {
+    "title": "Evolve event schemas with a schema registry and versioned events",
+    "category": "system_architecture",
+    "level": "hard",
+    "notes": "Additive changes only, compatibility checks in CI, new event types for breaking changes. Consumers must tolerate unknown fields."
+  },
+  {
+    "title": "Choose a multi-tenancy model and contain noisy neighbours",
+    "category": "system_architecture",
+    "level": "hard",
+    "notes": "Shared schema vs schema- vs database-per-tenant, plus quotas, fair queues and cells. SaaS interviewers ask this directly.",
+    "link": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html"
+  },
+  {
+    "title": "Migrate a legacy system with the strangler fig and data extraction",
+    "category": "system_architecture",
+    "level": "hard",
+    "notes": "Facade, route-by-route cutover, CDC backfill, shadow reads, then revoke shared DB access. Shows you can change systems without a rewrite."
+  },
+  {
+    "title": "Evaluate architecture options against ranked quality attributes",
+    "category": "system_architecture",
+    "level": "hard",
+    "notes": "Rank availability, latency, cost and operability, test options against scenarios, prefer reversible choices. This is how seniors justify designs."
+  },
+  {
+    "title": "Write a design doc with goals, non-goals and alternatives",
+    "category": "senior_eng",
+    "level": "easy",
+    "notes": "Practise a 2-4 page doc for a real feature. Non-goals and rejected alternatives are where reviewers and interviewers look for judgement."
+  },
+  {
+    "title": "De-risk a project with spikes and a walking skeleton",
+    "category": "senior_eng",
+    "level": "easy",
+    "notes": "Time-box unknowns and get a thin end-to-end path deployed in week one. Interviewers ask how you start an ambiguous project."
+  },
+  {
+    "title": "Give code reviews that teach: why, risk, and blocking vs nit",
+    "category": "senior_eng",
+    "level": "easy",
+    "notes": "Explain the reason behind a comment, label optional nits, review design before style. Signals mentorship in senior loops.",
+    "link": "https://google.github.io/eng-practices/review/reviewer/"
+  },
+  {
+    "title": "Define SLIs, SLOs and an error budget from the user's view",
+    "category": "senior_eng",
+    "level": "easy",
+    "notes": "Pick user-facing indicators (latency, success rate per journey), set targets and agree what happens when the budget burns.",
+    "link": "https://sre.google/sre-book/service-level-objectives/"
+  },
+  {
+    "title": "Run a blameless postmortem and track its action items",
+    "category": "senior_eng",
+    "level": "easy",
+    "notes": "Timeline, impact, contributing factors, owned actions. Be ready to describe one you led and what changed afterwards.",
+    "link": "https://sre.google/sre-book/postmortem-culture/"
+  },
+  {
+    "title": "Communicate trade-offs to product and leadership in their terms",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Turn options into time, cost, risk and user impact with a clear recommendation. Interviewers test whether non-engineers could follow you."
+  },
+  {
+    "title": "Estimate uncertain work with ranges and confidence levels",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Break down, range each piece, spike unknowns, then re-estimate. Shows you manage expectations instead of guessing dates."
+  },
+  {
+    "title": "Keep a technical debt register and pay debt down deliberately",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Record cost and interest, fold fixes into nearby feature work or reserve capacity. Expect 'how do you prioritise debt?'."
+  },
+  {
+    "title": "Decide build vs buy using total cost of ownership",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Differentiating work vs commodity, integration and on-call cost, lock-in and exit path. A frequent staff-level question."
+  },
+  {
+    "title": "Act as incident commander: roles, comms and mitigation first",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Declare, assign roles, keep one timeline, update stakeholders, roll back before root-causing. Practise narrating a real incident.",
+    "link": "https://sre.google/sre-book/managing-incidents/"
+  },
+  {
+    "title": "Add observability while building a feature, not after",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Decide production questions first, then add structured logs, metrics and OpenTelemetry spans with useful attributes.",
+    "link": "https://opentelemetry.io/docs/concepts/"
+  },
+  {
+    "title": "Keep APIs backward compatible with expand-and-contract",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Additive changes, deprecation windows and usage metrics before removal. Mobile clients make this a hard requirement."
+  },
+  {
+    "title": "Make on-call sustainable with actionable alerts and runbooks",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Page on SLO burn, not CPU; treat noisy alerts as bugs; fair rotations. Shows you care about team health and reliability.",
+    "link": "https://sre.google/sre-book/being-on-call/"
+  },
+  {
+    "title": "Evaluate a new tool with a time-boxed proof of concept",
+    "category": "senior_eng",
+    "level": "medium",
+    "notes": "Maturity, licence, security, exit cost, team fit, success criteria set upfront. Tie it to 'choose boring technology'."
+  },
+  {
+    "title": "Plan a large migration in reversible, flagged cohorts",
+    "category": "senior_eng",
+    "level": "hard",
+    "notes": "Shadow traffic, cohort rollout, rollback at every step and finishing the last 10%. A core staff interview scenario."
+  },
+  {
+    "title": "Run a measure-first performance investigation",
+    "category": "senior_eng",
+    "level": "hard",
+    "notes": "Target, reproduce, profile, one change, re-measure, guard with an alert. Be ready with a concrete before/after number.",
+    "link": "https://docs.flutter.dev/perf/ui-performance"
+  },
+  {
+    "title": "Get an RFC adopted by socialising it before publishing",
+    "category": "senior_eng",
+    "level": "hard",
+    "notes": "Pre-wire affected people, show alternatives fairly, name a decider and deadline. Interviewers probe how you drive alignment without authority."
+  },
+  {
+    "title": "Prepare a 'hard trade-off' story with explicit criteria",
+    "category": "senior_eng",
+    "level": "hard",
+    "notes": "Context, two good options, criteria, decision, mitigation, measured outcome. The question appears in nearly every senior loop."
+  },
+  {
+    "title": "Compare Flutter, Compose Multiplatform, React Native and native for a new app",
+    "category": "tech_landscape",
+    "level": "easy",
+    "notes": "Know how each renders UI, what it shares, and its costs. Interviewers want a decision driven by team skills and product needs, not preference."
+  },
+  {
+    "title": "Choose between serverless, containers and PaaS for a backend",
+    "category": "tech_landscape",
+    "level": "easy",
+    "notes": "Explain scale-to-zero, cold starts, operational load and pricing at steady traffic. A classic 'how would you host this' follow-up."
+  },
+  {
+    "title": "Argue for Postgres as the default database",
+    "category": "tech_landscape",
+    "level": "easy",
+    "notes": "Cover ACID, JSONB, full-text, extensions like PostGIS and pgvector, and SKIP LOCKED queues. Shows you avoid premature polyglot persistence.",
+    "link": "https://www.postgresql.org/docs/current/datatype-json.html"
+  },
+  {
+    "title": "Pick an API style: REST, GraphQL, gRPC or tRPC",
+    "category": "tech_landscape",
+    "level": "easy",
+    "notes": "Map each to its sweet spot: public APIs, flexible clients, internal typed RPC, TypeScript monorepos. Expect to defend the choice for a given system.",
+    "link": "https://graphql.org/learn/"
+  },
+  {
+    "title": "Explain passkeys and the WebAuthn sign-in flow",
+    "category": "tech_landscape",
+    "level": "easy",
+    "notes": "Challenge, origin-bound signature, public key on the server, synced vs device-bound keys. Auth questions increasingly assume passkeys exist.",
+    "link": "https://www.w3.org/TR/webauthn-2/"
+  },
+  {
+    "title": "Instrument a service with OpenTelemetry traces and metrics",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Know the SDK, context propagation, OTLP and the Collector. Interviewers ask how you'd debug a slow request across services.",
+    "link": "https://opentelemetry.io/docs/"
+  },
+  {
+    "title": "Describe a GitOps deployment with Argo CD or Flux",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Declarative desired state in Git, pull-based reconciliation, drift detection, rollback by revert, and where secrets go.",
+    "link": "https://argo-cd.readthedocs.io/en/stable/"
+  },
+  {
+    "title": "Design a local-first app with CRDT-based sync",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Primary data on device, sync as a peer, CRDT merge, migrations and permissions. Natural territory for a mobile engineer moving full-stack.",
+    "link": "https://docs.yjs.dev/"
+  },
+  {
+    "title": "Decide between pgvector and a dedicated vector database",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Compare index types, filtering, scale and operational cost. Common in AI-feature system designs.",
+    "link": "https://github.com/pgvector/pgvector"
+  },
+  {
+    "title": "Run SQLite in production with WAL mode and replication",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Know the one-writer model, WAL concurrency, and Litestream backup vs libSQL replicas. Shows judgement beyond 'SQLite is for phones'.",
+    "link": "https://www.sqlite.org/wal.html"
+  },
+  {
+    "title": "Weigh edge functions against regional compute",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Isolates, CPU limits, and round trips to a central database. Interviewers probe whether you know when the edge makes things slower.",
+    "link": "https://developers.cloudflare.com/workers/"
+  },
+  {
+    "title": "Explain WebAssembly and WASI outside the browser",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Portable sandboxed modules, capability-based system access, plugin and edge use cases, and ecosystem maturity versus containers.",
+    "link": "https://wasi.dev/"
+  },
+  {
+    "title": "Compare HTMX-style server rendering with a single-page app",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Where state lives, how much JavaScript ships, and which product types each suits. A good test of not defaulting to a SPA.",
+    "link": "https://htmx.org/docs/"
+  },
+  {
+    "title": "Choose a backend language: Go, Node.js, Python or Kotlin",
+    "category": "tech_landscape",
+    "level": "medium",
+    "notes": "Concurrency model, ecosystem, deployment artefact and team fit. Expect to justify a choice for a specific service."
+  },
+  {
+    "title": "Evaluate server-driven UI for a mobile app",
+    "category": "tech_landscape",
+    "level": "hard",
+    "notes": "Schema versioning, component registries, fallbacks, caching and store rules. Senior mobile interviews ask how you'd ship UI changes without releases."
+  },
+  {
+    "title": "Explain platform engineering and internal developer platforms",
+    "category": "tech_landscape",
+    "level": "hard",
+    "notes": "Golden paths, self-service templates, service catalogues and treating the platform as a product. Common in staff-level and infra conversations.",
+    "link": "https://backstage.io/docs/overview/what-is-backstage"
+  },
+  {
+    "title": "Compare Kafka with plain queues and managed streaming services",
+    "category": "tech_landscape",
+    "level": "hard",
+    "notes": "Log vs queue semantics, partitions and consumer groups, replay, and operational cost. Often asked when designing event-driven systems.",
+    "link": "https://kafka.apache.org/documentation/"
+  },
+  {
+    "title": "Adopt AI coding agents in a team with guardrails",
+    "category": "tech_landscape",
+    "level": "hard",
+    "notes": "Sandboxing, review gates, project instructions and prompt-injection risk. Teams now ask how you use these tools responsibly."
+  },
+  {
+    "title": "Run a local cluster with kind and deploy a service to it",
+    "category": "kubernetes",
+    "level": "easy",
+    "notes": "A Deployment, a Service and kubectl port-forward on your laptop. The fastest way to make the vocabulary concrete.",
+    "link": "https://kind.sigs.k8s.io/"
+  },
+  {
+    "title": "Debug Pending, CrashLoopBackOff and OOMKilled Pods with kubectl",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "get, describe, logs --previous, events and exec. Interviewers love asking how you would debug a broken Pod.",
+    "link": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/"
+  },
+  {
+    "title": "Set resource requests and limits and know the QoS classes",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "Requests drive scheduling and autoscaling; memory limits OOMKill, CPU limits throttle. QoS decides eviction order.",
+    "link": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/"
+  },
+  {
+    "title": "Choose between Deployment, StatefulSet, DaemonSet, Job and CronJob",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "Which workload type fits stateless services, databases, node agents and batch work, and why.",
+    "link": "https://kubernetes.io/docs/concepts/workloads/"
+  },
+  {
+    "title": "Persist data with PersistentVolumeClaims and StorageClasses",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "Dynamic provisioning, access modes, reclaim policy and zone pitfalls.",
+    "link": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/"
+  },
+  {
+    "title": "Package an app with Helm and manage environments with values",
+    "category": "kubernetes",
+    "level": "medium",
+    "notes": "Chart structure, values per environment, upgrade and rollback; when Kustomize is simpler.",
+    "link": "https://helm.sh/docs/"
+  },
+  {
+    "title": "Lock down a namespace with RBAC and NetworkPolicies",
+    "category": "kubernetes",
+    "level": "hard",
+    "notes": "One ServiceAccount per app with least privilege, and default-deny traffic with explicit allows.",
+    "link": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+  },
+  {
+    "title": "Explain operators and Custom Resource Definitions",
+    "category": "kubernetes",
+    "level": "hard",
+    "notes": "How cert-manager or a Postgres operator extends the API and reconciles its own objects.",
+    "link": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/"
+  },
+  {
+    "title": "Use git rebase, revert, cherry-pick, bisect and reflog confidently",
+    "category": "devops",
+    "level": "medium",
+    "notes": "Rewrite only unpushed history, undo safely on shared branches, and find the commit that broke a build.",
+    "link": "https://git-scm.com/book/en/v2"
+  },
+  {
+    "title": "Map the core AWS services: EC2, ECS, EKS, Lambda, S3, RDS, DynamoDB, SQS, SNS",
+    "category": "cloud",
+    "level": "medium",
+    "notes": "Know what each is for and when you would pick it. Most backend job descriptions name at least a few.",
+    "link": "https://docs.aws.amazon.com/"
+  },
+  {
+    "title": "Put Nginx in front of an app as a reverse proxy with TLS",
+    "category": "rest",
+    "level": "medium",
+    "notes": "proxy_pass, upstreams, TLS termination, forwarded headers, timeouts and body-size limits.",
+    "link": "https://nginx.org/en/docs/"
+  },
+  {
+    "title": "Master the exposure triangle: aperture, shutter speed and ISO",
+    "category": "photography",
+    "level": "easy",
+    "notes": "Each stop doubles or halves the light; each setting has a side effect: depth of field, motion blur, noise."
+  },
+  {
+    "title": "Practise composition: thirds, leading lines, framing and clean edges",
+    "category": "photography",
+    "level": "easy",
+    "notes": "Shoot one subject ten different ways and compare. Check the edges of the frame before every shot."
+  },
+  {
+    "title": "Learn colour theory: the colour wheel, harmonies, warm and cool",
+    "category": "photography",
+    "level": "easy",
+    "notes": "Complementary, analogous and triadic schemes; hue, saturation and value; the 60-30-10 rule."
+  },
+  {
+    "title": "Shoot a week in aperture priority, then a week in manual",
+    "category": "photography",
+    "level": "easy",
+    "notes": "Learn what the camera decides for you before taking over every setting."
+  },
+  {
+    "title": "Expose with the histogram and exposure compensation, not the screen",
+    "category": "photography",
+    "level": "medium",
+    "notes": "Protect highlights, know when the meter is fooled by snow or dark scenes."
+  },
+  {
+    "title": "Pick autofocus modes and areas for still and moving subjects",
+    "category": "photography",
+    "level": "medium",
+    "notes": "AF-S vs AF-C, single point vs tracking, eye detection."
+  },
+  {
+    "title": "Shoot RAW and edit: exposure, white balance, curves and colour grading",
+    "category": "photography",
+    "level": "medium",
+    "notes": "Correct first, then grade for mood. Keep skin tones natural."
+  },
+  {
+    "title": "Study art principles: visual weight, contrast, Gestalt, depth",
+    "category": "photography",
+    "level": "medium",
+    "notes": "Why the eye goes where it does, and how to balance a frame or a layout."
+  },
+  {
+    "title": "Light a portrait with a window, then with key, fill and rim lights",
+    "category": "photography",
+    "level": "medium",
+    "notes": "Hard vs soft light, the inverse square law, and ratios between key and fill."
+  },
+  {
+    "title": "Use ND and polarising filters, flash sync and high-speed sync",
+    "category": "photography",
+    "level": "hard",
+    "notes": "Long exposures in daylight, glare control, and flash at fast shutter speeds."
+  },
+  {
+    "title": "Read a profit and loss statement, a balance sheet and a cash flow statement",
+    "category": "business",
+    "level": "easy",
+    "notes": "What each shows, how they connect, and why profit is not cash."
+  },
+  {
+    "title": "Record transactions with double entry and build a trial balance",
+    "category": "business",
+    "level": "easy",
+    "notes": "Debits and credits, journal and ledger. Try a month of a small business in a spreadsheet."
+  },
+  {
+    "title": "Compare proprietorship, partnership, LLP and private limited company",
+    "category": "business",
+    "level": "easy",
+    "notes": "Liability, compliance, tax and how each raises money.",
+    "link": "https://www.mca.gov.in/"
+  },
+  {
+    "title": "Understand GST: registration, CGST, SGST, IGST and input tax credit",
+    "category": "business",
+    "level": "medium",
+    "notes": "Who must register, which tax applies to a sale, and how credit flows through invoices and GSTR-2B.",
+    "link": "https://www.gst.gov.in/"
+  },
+  {
+    "title": "Know TDS: when to deduct, deposit and file returns",
+    "category": "business",
+    "level": "medium",
+    "notes": "Payments covered, PAN and TAN, quarterly returns and certificates.",
+    "link": "https://www.incometax.gov.in/"
+  },
+  {
+    "title": "Calculate margins, break-even and working capital",
+    "category": "business",
+    "level": "medium",
+    "notes": "Gross, operating and net margin; the cash conversion cycle."
+  },
+  {
+    "title": "Model unit economics: CAC, LTV, burn rate and runway",
+    "category": "business",
+    "level": "medium",
+    "notes": "The numbers founders and investors ask about first."
+  },
+  {
+    "title": "Follow the yearly compliance calendar of a private limited company",
+    "category": "business",
+    "level": "hard",
+    "notes": "Audit, AGM, AOC-4, MGT-7, director KYC, income tax, GST and TDS filings.",
+    "link": "https://www.mca.gov.in/"
+  },
+  {
+    "title": "Understand ESOPs: grants, vesting, exercise and tax",
+    "category": "business",
+    "level": "hard",
+    "notes": "Cliffs, exercise price, perquisite tax at exercise and capital gains on sale."
+  },
+  {
+    "title": "Break down CTC into gross pay and take-home pay",
+    "category": "hr",
+    "level": "easy",
+    "notes": "Basic, HRA, allowances, employer PF, gratuity, professional tax and TDS."
+  },
+  {
+    "title": "Understand EPF, EPS and VPF contributions and your UAN",
+    "category": "hr",
+    "level": "easy",
+    "notes": "Who pays what, where it goes, how to transfer it and when it is taxed.",
+    "link": "https://www.epfindia.gov.in/"
+  },
+  {
+    "title": "Calculate gratuity and know who is eligible",
+    "category": "hr",
+    "level": "easy",
+    "notes": "The 15/26 formula, the five-year rule and the one-year rule for fixed-term staff.",
+    "link": "https://labour.gov.in/"
+  },
+  {
+    "title": "Compare the old and new income tax regimes for your salary",
+    "category": "hr",
+    "level": "medium",
+    "notes": "Slabs, standard deduction, the rebate, and which deductions each regime allows.",
+    "link": "https://www.incometax.gov.in/"
+  },
+  {
+    "title": "Read Form 16, Form 26AS and AIS, then file your return on time",
+    "category": "hr",
+    "level": "medium",
+    "notes": "Match TDS across documents, report other income, and file before the due date.",
+    "link": "https://www.incometax.gov.in/"
+  },
+  {
+    "title": "Know the four labour codes and the 50% wages rule",
+    "category": "hr",
+    "level": "medium",
+    "notes": "What changed on 21 November 2025 for wages, PF, gratuity and fixed-term employees.",
+    "link": "https://labour.gov.in/"
+  },
+  {
+    "title": "Know ESI, professional tax and statutory bonus rules",
+    "category": "hr",
+    "level": "medium",
+    "notes": "Thresholds, contribution rates and who is covered.",
+    "link": "https://www.esic.gov.in/"
+  },
+  {
+    "title": "Handle notice period, full and final settlement and PF transfer",
+    "category": "hr",
+    "level": "medium",
+    "notes": "What to expect, what to check, and what not to withdraw when you change jobs."
+  },
+  {
+    "title": "Know POSH and maternity benefit obligations as an employer",
+    "category": "hr",
+    "level": "hard",
+    "notes": "Internal Committee, policy and reporting; 26 weeks of maternity leave and creche rules."
+  }
+]

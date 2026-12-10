@@ -1,0 +1,1383 @@
+{
+ "snippets": [
+  {
+   "subjects": [
+    "dart",
+    "coding"
+   ],
+   "lang": "dart",
+   "title": "Sum a list",
+   "kind": "bug",
+   "bug": 2,
+   "why": "<= runs one past the end, so xs[xs.length] throws a RangeError.",
+   "fix": "for (var i = 0; i < xs.length; i++) {",
+   "code": [
+    "int total(List<int> xs) {",
+    "  var sum = 0;",
+    "  for (var i = 0; i <= xs.length; i++) {",
+    "    sum += xs[i];",
+    "  }",
+    "  return sum;",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "dart",
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "Save a user",
+   "kind": "bug",
+   "bug": 2,
+   "why": "insert is not awaited, so the database can close before the row is written, and any error is lost.",
+   "fix": "await db.insert('users', u.toMap());",
+   "code": [
+    "Future<void> save(User u) async {",
+    "  final db = await openDb();",
+    "  db.insert('users', u.toMap());",
+    "  await db.close();",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "dart"
+   ],
+   "lang": "dart",
+   "title": "Greet someone",
+   "kind": "bug",
+   "bug": 1,
+   "why": "name! throws when name is null, which the String? type says can happen.",
+   "fix": "if (name == null || name.isEmpty) return 'Hi there';",
+   "code": [
+    "String greet(String? name) {",
+    "  if (name!.isEmpty) return 'Hi there';",
+    "  return 'Hi $name';",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "dart",
+    "senior_eng"
+   ],
+   "lang": "dart",
+   "title": "Load posts",
+   "kind": "practice",
+   "bug": 4,
+   "why": "The empty catch swallows every error: a broken API looks exactly like \"no posts\", and nobody finds out.",
+   "fix": "} catch (e, st) { log.error(e, st); rethrow; }",
+   "code": [
+    "Future<List<Post>> load() async {",
+    "  try {",
+    "    final res = await api.posts();",
+    "    return res.map(Post.fromJson).toList();",
+    "  } catch (e) {}",
+    "  return [];",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "Refresh a list",
+   "kind": "bug",
+   "bug": 2,
+   "why": "The widget may be gone by the time the await finishes; setState on an unmounted State throws.",
+   "fix": "if (!mounted) return; setState(() => _items = items);",
+   "code": [
+    "Future<void> _refresh() async {",
+    "  final items = await repo.fetch();",
+    "  setState(() => _items = items);",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "Show the user",
+   "kind": "practice",
+   "bug": 2,
+   "why": "build runs often; creating the future here refetches on every rebuild and flickers back to loading.",
+   "fix": "Create the future once in initState (or a provider) and pass it in.",
+   "code": [
+    "@override",
+    "Widget build(BuildContext context) {",
+    "  final data = api.fetchUser();",
+    "  return FutureBuilder(",
+    "    future: data,",
+    "    builder: (c, s) => Text('${s.data}'),",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "A form field",
+   "kind": "bug",
+   "bug": 5,
+   "why": "The TextEditingController is never disposed, so its listeners leak.",
+   "fix": "_name.dispose(); super.dispose();",
+   "code": [
+    "class _FormState extends State<Form> {",
+    "  final _name = TextEditingController();",
+    "",
+    "  @override",
+    "  void dispose() {",
+    "    super.dispose();",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "A title in a list",
+   "kind": "bug",
+   "bug": 3,
+   "why": "Inside a ListView the Column has unbounded height, and Expanded cannot fill infinity: layout error.",
+   "fix": "Drop the Expanded (or give the Column a bounded height).",
+   "code": [
+    "ListView(",
+    "  children: [",
+    "    Column(children: [",
+    "      Expanded(child: Text(title)),",
+    "    ]),",
+    "  ],",
+    ")"
+   ]
+  },
+  {
+   "subjects": [
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "Reorder tasks",
+   "kind": "bug",
+   "bug": 4,
+   "why": "Every child of a ReorderableListView needs a key, or it asserts and cannot track rows as they move.",
+   "fix": "ListTile(key: ValueKey(t.id), title: Text(t.name)),",
+   "code": [
+    "ReorderableListView(",
+    "  onReorder: _move,",
+    "  children: [",
+    "    for (final t in tasks)",
+    "      ListTile(title: Text(t.name)),",
+    "  ],",
+    ")"
+   ]
+  },
+  {
+   "subjects": [
+    "kotlin",
+    "android",
+    "architecture"
+   ],
+   "lang": "kotlin",
+   "title": "Load a profile",
+   "kind": "practice",
+   "bug": 2,
+   "why": "GlobalScope outlives the ViewModel: the work keeps running (and leaks) after the screen is gone.",
+   "fix": "viewModelScope.launch {",
+   "code": [
+    "class ProfileViewModel : ViewModel() {",
+    "  fun load() {",
+    "    GlobalScope.launch {",
+    "      _user.value = repo.user()",
+    "    }",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "android",
+    "kotlin"
+   ],
+   "lang": "kotlin",
+   "title": "Show the page title",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Network on the main thread freezes the UI and throws NetworkOnMainThreadException.",
+   "fix": "Fetch in a coroutine on Dispatchers.IO, then set the title.",
+   "code": [
+    "override fun onCreate(b: Bundle?) {",
+    "  super.onCreate(b)",
+    "  val body = URL(api).readText()",
+    "  title = body",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "kotlin"
+   ],
+   "lang": "kotlin",
+   "title": "Check the role",
+   "kind": "bug",
+   "bug": 1,
+   "why": "role!! throws a NullPointerException for a null role instead of returning false.",
+   "fix": "return role == \"admin\"",
+   "code": [
+    "fun isAdmin(role: String?): Boolean {",
+    "  return role!! == \"admin\"",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "android",
+    "kotlin"
+   ],
+   "lang": "kotlin",
+   "title": "A counter",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Without remember the state is recreated on every recomposition, so the count resets to 0.",
+   "fix": "var count by remember { mutableStateOf(0) }",
+   "code": [
+    "@Composable",
+    "fun Counter() {",
+    "  var count by mutableStateOf(0)",
+    "  Button(onClick = { count++ }) {",
+    "    Text(\"Clicked $count\")",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "kotlin",
+    "coding"
+   ],
+   "lang": "kotlin",
+   "title": "Drop finished tasks",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Removing from a list while iterating it throws ConcurrentModificationException.",
+   "fix": "tasks.removeAll { it.done }",
+   "code": [
+    "fun dropDone(tasks: MutableList<Task>) {",
+    "  for (t in tasks) {",
+    "    if (t.done) tasks.remove(t)",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "ios"
+   ],
+   "lang": "swift",
+   "title": "A ticking view",
+   "kind": "bug",
+   "bug": 6,
+   "why": "The repeating timer holds the closure and the closure holds self strongly, so the view never deallocates.",
+   "fix": "{ [weak self] _ in self?.tick() }",
+   "code": [
+    "class TimerView: UIView {",
+    "  var timer: Timer?",
+    "  func start() {",
+    "    timer = Timer.scheduledTimer(",
+    "      withTimeInterval: 1, repeats: true",
+    "    ) { _ in",
+    "      self.tick()",
+    "    }",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "ios"
+   ],
+   "lang": "swift",
+   "title": "Show the name",
+   "kind": "bug",
+   "bug": 3,
+   "why": "The completion runs on a background queue; UIKit must only be touched on the main thread.",
+   "fix": "DispatchQueue.main.async { self.nameLabel.text = user.name }",
+   "code": [
+    "URLSession.shared.dataTask(with: url) {",
+    "  data, _, _ in",
+    "  let user = decode(data)",
+    "  self.nameLabel.text = user.name",
+    "}.resume()"
+   ]
+  },
+  {
+   "subjects": [
+    "ios"
+   ],
+   "lang": "swift",
+   "title": "A SwiftUI counter",
+   "kind": "bug",
+   "bug": 1,
+   "why": "A view struct is immutable; a plain var cannot change from the button. It needs @State.",
+   "fix": "@State private var count = 0",
+   "code": [
+    "struct CounterView: View {",
+    "  var count = 0",
+    "  var body: some View {",
+    "    Button(\"Tap \\(count)\") {",
+    "      count += 1",
+    "    }",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "cross_platform"
+   ],
+   "lang": "javascript",
+   "title": "Load a profile",
+   "kind": "bug",
+   "bug": 4,
+   "why": "No dependency array: the effect runs after every render, setUser renders again, and it fetches forever.",
+   "fix": "}, [id]);",
+   "code": [
+    "function Profile({ id }) {",
+    "  const [user, setUser] = useState(null);",
+    "  useEffect(() => {",
+    "    fetchUser(id).then(setUser);",
+    "  });",
+    "  return <Text>{user?.name}</Text>;",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "cross_platform"
+   ],
+   "lang": "javascript",
+   "title": "A todo list",
+   "kind": "practice",
+   "bug": 4,
+   "why": "Index keys break when items are deleted or reordered: state sticks to the wrong row.",
+   "fix": "<Todo key={t.id} item={t} />",
+   "code": [
+    "function TodoList({ todos }) {",
+    "  return (",
+    "    <View>",
+    "      {todos.map((t, i) => (",
+    "        <Todo key={i} item={t} />",
+    "      ))}",
+    "    </View>",
+    "  );",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "go"
+   ],
+   "lang": "go",
+   "title": "Read the config",
+   "kind": "bug",
+   "bug": 6,
+   "why": "The Unmarshal error is ignored: a broken file silently gives an empty config.",
+   "fix": "if err := json.Unmarshal(data, &c); err != nil { return c, err }",
+   "code": [
+    "func readConfig(p string) (Config, error) {",
+    "  var c Config",
+    "  data, err := os.ReadFile(p)",
+    "  if err != nil {",
+    "    return c, err",
+    "  }",
+    "  json.Unmarshal(data, &c)",
+    "  return c, nil",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "go"
+   ],
+   "lang": "go",
+   "title": "Total file sizes",
+   "kind": "bug",
+   "bug": 7,
+   "why": "defer runs when the function returns, not each loop: every file stays open until the end (and can hit the open-file limit).",
+   "fix": "Close inside the loop: total += sizeOf(f); f.Close()",
+   "code": [
+    "func sizes(paths []string) int64 {",
+    "  var total int64",
+    "  for _, p := range paths {",
+    "    f, err := os.Open(p)",
+    "    if err != nil {",
+    "      continue",
+    "    }",
+    "    defer f.Close()",
+    "    total += sizeOf(f)",
+    "  }",
+    "  return total",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "go",
+    "backend"
+   ],
+   "lang": "go",
+   "title": "Count page hits",
+   "kind": "bug",
+   "bug": 4,
+   "why": "Handlers run concurrently; unsynchronised map writes are a data race and Go crashes with \"concurrent map writes\".",
+   "fix": "Guard the map with a sync.Mutex (or use sync.Map).",
+   "code": [
+    "var hits = map[string]int{}",
+    "",
+    "func handle(w http.ResponseWriter,",
+    "  r *http.Request) {",
+    "  hits[r.URL.Path]++",
+    "  fmt.Fprintln(w, \"ok\")",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "go",
+    "rest"
+   ],
+   "lang": "go",
+   "title": "Check a URL",
+   "kind": "bug",
+   "bug": 5,
+   "why": "The response body is never closed, so connections leak and are not reused.",
+   "fix": "defer resp.Body.Close() right after the error check.",
+   "code": [
+    "func status(url string) (int, error) {",
+    "  resp, err := http.Get(url)",
+    "  if err != nil {",
+    "    return 0, err",
+    "  }",
+    "  return resp.StatusCode, nil",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "python"
+   ],
+   "lang": "python",
+   "title": "Collect tags",
+   "kind": "bug",
+   "bug": 0,
+   "why": "The default list is created once and shared by every call, so tags pile up across calls.",
+   "fix": "def add_tag(tag, tags=None): tags = tags or []",
+   "code": [
+    "def add_tag(tag, tags=[]):",
+    "    tags.append(tag)",
+    "    return tags"
+   ]
+  },
+  {
+   "subjects": [
+    "python"
+   ],
+   "lang": "python",
+   "title": "Parse an age",
+   "kind": "practice",
+   "bug": 3,
+   "why": "A bare except also catches KeyboardInterrupt and real bugs. Catch only what you expect.",
+   "fix": "except ValueError:",
+   "code": [
+    "def parse_age(text):",
+    "    try:",
+    "        return int(text)",
+    "    except:",
+    "        return 0"
+   ]
+  },
+  {
+   "subjects": [
+    "python"
+   ],
+   "lang": "python",
+   "title": "Count lines",
+   "kind": "practice",
+   "bug": 1,
+   "why": "The file is never closed. A with block closes it even when something fails.",
+   "fix": "with open(path) as f: return sum(1 for _ in f)",
+   "code": [
+    "def count_lines(path):",
+    "    f = open(path)",
+    "    n = len(f.readlines())",
+    "    return n"
+   ]
+  },
+  {
+   "subjects": [
+    "python"
+   ],
+   "lang": "python",
+   "title": "Is this an admin?",
+   "kind": "bug",
+   "bug": 1,
+   "why": "is compares identity, not value: two equal strings are not always the same object.",
+   "fix": "if user.role == \"admin\":",
+   "code": [
+    "def is_admin(user):",
+    "    if user.role is \"admin\":",
+    "        return True",
+    "    return False"
+   ]
+  },
+  {
+   "subjects": [
+    "python",
+    "coding"
+   ],
+   "lang": "python",
+   "title": "Drop empty rows",
+   "kind": "bug",
+   "bug": 3,
+   "why": "Removing while iterating shifts the list, so the row after each removed one is skipped.",
+   "fix": "return [row for row in rows if row]",
+   "code": [
+    "def drop_empty(rows):",
+    "    for row in rows:",
+    "        if not row:",
+    "            rows.remove(row)",
+    "    return rows"
+   ]
+  },
+  {
+   "subjects": [
+    "rest",
+    "backend"
+   ],
+   "lang": "javascript",
+   "title": "Get a user",
+   "kind": "bug",
+   "bug": 3,
+   "why": "A missing resource answered with 200 OK tells clients and caches it worked.",
+   "fix": "return res.status(404).json({ error: 'not found' });",
+   "code": [
+    "app.get('/users/:id', async (req, res) => {",
+    "  const user = await db.find(req.params.id);",
+    "  if (!user) {",
+    "    return res.status(200).json({ error: 'not found' });",
+    "  }",
+    "  res.json(user);",
+    "});"
+   ]
+  },
+  {
+   "subjects": [
+    "rest",
+    "backend",
+    "security"
+   ],
+   "lang": "javascript",
+   "title": "Delete a post",
+   "kind": "practice",
+   "bug": 1,
+   "why": "GET must be safe: link prefetchers and crawlers will delete posts. Use DELETE.",
+   "fix": "app.delete('/posts/:id', async (req, res) => {",
+   "code": [
+    "// Delete a post",
+    "app.get('/posts/:id/delete', async (req, res) => {",
+    "  await db.posts.delete(req.params.id);",
+    "  res.sendStatus(204);",
+    "});"
+   ]
+  },
+  {
+   "subjects": [
+    "backend",
+    "databases",
+    "system_design"
+   ],
+   "lang": "javascript",
+   "title": "Posts with authors",
+   "kind": "practice",
+   "bug": 2,
+   "why": "One query per post (N+1): 500 posts means 501 round trips. Load the authors in one query or a join.",
+   "fix": "const authors = await db.users.findByIds(ids);",
+   "code": [
+    "const posts = await db.posts.findAll();",
+    "for (const post of posts) {",
+    "  post.author = await db.users.find(",
+    "    post.authorId);",
+    "}",
+    "return posts;"
+   ]
+  },
+  {
+   "subjects": [
+    "backend",
+    "rest",
+    "system_design"
+   ],
+   "lang": "javascript",
+   "title": "List orders",
+   "kind": "practice",
+   "bug": 1,
+   "why": "An unbounded query grows with the table until it times out. Paginate with a limit and a cursor.",
+   "fix": "db.orders.findAll({ limit: 50, after: req.query.cursor })",
+   "code": [
+    "app.get('/orders', async (req, res) => {",
+    "  const orders = await db.orders.findAll();",
+    "  res.json(orders);",
+    "});"
+   ]
+  },
+  {
+   "subjects": [
+    "grpc"
+   ],
+   "lang": "proto",
+   "title": "A user message",
+   "kind": "bug",
+   "bug": 4,
+   "why": "Reusing field number 3 makes old clients read phone numbers as emails. Never reuse a number.",
+   "fix": "reserved 3; string phone = 4;",
+   "code": [
+    "message User {",
+    "  string id = 1;",
+    "  string name = 2;",
+    "  // was: string email = 3;",
+    "  string phone = 3;",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "grpc",
+    "go"
+   ],
+   "lang": "go",
+   "title": "Call the user service",
+   "kind": "practice",
+   "bug": 0,
+   "why": "No deadline: if the server hangs, this call (and the request waiting on it) hangs forever.",
+   "fix": "ctx, cancel := context.WithTimeout(ctx, 2*time.Second); defer cancel()",
+   "code": [
+    "ctx := context.Background()",
+    "resp, err := client.GetUser(ctx,",
+    "  &pb.GetUserRequest{Id: id})",
+    "if err != nil {",
+    "  return nil, err",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "security",
+    "python",
+    "databases"
+   ],
+   "lang": "python",
+   "title": "Find a user",
+   "kind": "bug",
+   "bug": 2,
+   "why": "SQL injection: a name like x' OR '1'='1 rewrites the query.",
+   "fix": "db.execute(\"SELECT * FROM users WHERE name = ?\", (name,))",
+   "code": [
+    "def find_user(db, name):",
+    "    sql = (\"SELECT * FROM users \"",
+    "           f\"WHERE name = '{name}'\")",
+    "    return db.execute(sql).fetchone()"
+   ]
+  },
+  {
+   "subjects": [
+    "security",
+    "backend"
+   ],
+   "lang": "javascript",
+   "title": "Sign a token",
+   "kind": "practice",
+   "bug": 1,
+   "why": "A secret in source ends up in git, logs and every copy of the repo. Read it from the environment or a secret store.",
+   "fix": "const SECRET = process.env.JWT_SECRET;",
+   "code": [
+    "const jwt = require('jsonwebtoken');",
+    "const SECRET = 'supersecret123';",
+    "",
+    "function sign(user) {",
+    "  return jwt.sign({ id: user.id }, SECRET,",
+    "    { expiresIn: '1h' });",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "security",
+    "python"
+   ],
+   "lang": "python",
+   "title": "Store a password",
+   "kind": "bug",
+   "bug": 3,
+   "why": "MD5 is fast and unsalted: leaked hashes crack in seconds. Use a slow password hash.",
+   "fix": "user.password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt())",
+   "code": [
+    "import hashlib",
+    "",
+    "def store_password(user, password):",
+    "    digest = hashlib.md5(",
+    "        password.encode()).hexdigest()",
+    "    user.password_hash = digest"
+   ]
+  },
+  {
+   "subjects": [
+    "security",
+    "backend"
+   ],
+   "lang": "javascript",
+   "title": "Who is calling?",
+   "kind": "bug",
+   "bug": 3,
+   "why": "decode does not check the signature, so anyone can forge a token for any user.",
+   "fix": "const payload = jwt.verify(token, PUBLIC_KEY);",
+   "code": [
+    "function currentUser(req) {",
+    "  const token = req.headers.authorization",
+    "    .replace('Bearer ', '');",
+    "  const payload = jwt.decode(token);",
+    "  return payload.userId;",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "databases"
+   ],
+   "lang": "sql",
+   "title": "Deleted users",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Nothing equals NULL (not even NULL), so this returns no rows.",
+   "fix": "WHERE deleted_at IS NULL;",
+   "code": [
+    "SELECT id, email",
+    "FROM users",
+    "WHERE deleted_at = NULL;"
+   ]
+  },
+  {
+   "subjects": [
+    "databases"
+   ],
+   "lang": "sql",
+   "title": "Move 100 between accounts",
+   "kind": "bug",
+   "bug": 2,
+   "why": "The first UPDATE has no WHERE: every account is debited.",
+   "fix": "SET balance = balance - 100 WHERE id = 7;",
+   "code": [
+    "BEGIN;",
+    "UPDATE accounts",
+    "SET balance = balance - 100;",
+    "UPDATE accounts",
+    "SET balance = balance + 100",
+    "WHERE id = 42;",
+    "COMMIT;"
+   ]
+  },
+  {
+   "subjects": [
+    "databases"
+   ],
+   "lang": "sql",
+   "title": "Staff per department",
+   "kind": "bug",
+   "bug": 0,
+   "why": "name is neither grouped nor aggregated: an error in most databases, a random name in others.",
+   "fix": "SELECT department, COUNT(*)",
+   "code": [
+    "SELECT department, name, COUNT(*)",
+    "FROM employees",
+    "GROUP BY department;"
+   ]
+  },
+  {
+   "subjects": [
+    "databases"
+   ],
+   "lang": "sql",
+   "title": "Paid orders per user",
+   "kind": "bug",
+   "bug": 3,
+   "why": "Filtering the joined table in WHERE drops users with no paid orders, turning the LEFT JOIN into an inner join.",
+   "fix": "LEFT JOIN orders o ON o.user_id = u.id AND o.status = 'paid'",
+   "code": [
+    "SELECT u.id, COUNT(o.id) AS orders",
+    "FROM users u",
+    "LEFT JOIN orders o ON o.user_id = u.id",
+    "WHERE o.status = 'paid'",
+    "GROUP BY u.id;"
+   ]
+  },
+  {
+   "subjects": [
+    "linux"
+   ],
+   "lang": "bash",
+   "title": "Log sizes",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Unquoted $f splits on spaces: \"app 1.log\" becomes two words and wc fails.",
+   "fix": "size=$(wc -c < \"$f\")",
+   "code": [
+    "#!/bin/bash",
+    "for f in *.log; do",
+    "  size=$(wc -c < $f)",
+    "  echo \"$f: $size bytes\"",
+    "done"
+   ]
+  },
+  {
+   "subjects": [
+    "linux",
+    "devops"
+   ],
+   "lang": "bash",
+   "title": "Clean the build",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Run without an argument, this becomes rm -rf /* .",
+   "fix": "rm -rf \"${BUILD_DIR:?}\"/*",
+   "code": [
+    "#!/bin/bash",
+    "BUILD_DIR=$1",
+    "rm -rf $BUILD_DIR/*",
+    "echo \"cleaned\""
+   ]
+  },
+  {
+   "subjects": [
+    "linux",
+    "security"
+   ],
+   "lang": "bash",
+   "title": "Install the config",
+   "kind": "practice",
+   "bug": 2,
+   "why": "777 lets every user on the machine rewrite the config. Give only what the service needs.",
+   "fix": "chmod 640 /etc/app/app.conf",
+   "code": [
+    "#!/bin/bash",
+    "cp app.conf /etc/app/",
+    "chmod 777 /etc/app/app.conf",
+    "systemctl restart app"
+   ]
+  },
+  {
+   "subjects": [
+    "docker"
+   ],
+   "lang": "dockerfile",
+   "title": "A Node image",
+   "kind": "practice",
+   "bug": 2,
+   "why": "Copying all the code first means any change re-runs npm ci. Copy package files, install, then copy the rest.",
+   "fix": "COPY package*.json ./ then RUN npm ci, then COPY . .",
+   "code": [
+    "FROM node:22-slim",
+    "WORKDIR /app",
+    "COPY . .",
+    "RUN npm ci",
+    "CMD [\"node\", \"server.js\"]"
+   ]
+  },
+  {
+   "subjects": [
+    "docker",
+    "security"
+   ],
+   "lang": "dockerfile",
+   "title": "A Python image",
+   "kind": "bug",
+   "bug": 2,
+   "why": "The password is baked into the image: anyone who can pull it can read it with docker inspect.",
+   "fix": "Pass it at run time (docker run -e, or a mounted secret).",
+   "code": [
+    "FROM python:3.12-slim",
+    "WORKDIR /app",
+    "ENV DB_PASSWORD=hunter2",
+    "COPY . .",
+    "RUN pip install -r requirements.txt",
+    "CMD [\"python\", \"app.py\"]"
+   ]
+  },
+  {
+   "subjects": [
+    "docker",
+    "go",
+    "deployment"
+   ],
+   "lang": "dockerfile",
+   "title": "A Go image",
+   "kind": "practice",
+   "bug": 5,
+   "why": "The final stage ships the whole Go toolchain (~800 MB) to run one binary.",
+   "fix": "FROM gcr.io/distroless/static",
+   "code": [
+    "FROM golang:1.23 AS build",
+    "WORKDIR /src",
+    "COPY . .",
+    "RUN go build -o /app .",
+    "",
+    "FROM golang:1.23",
+    "COPY --from=build /app /app",
+    "CMD [\"/app\"]"
+   ]
+  },
+  {
+   "subjects": [
+    "kubernetes"
+   ],
+   "lang": "yaml",
+   "title": "A Deployment",
+   "kind": "bug",
+   "bug": 8,
+   "why": "The pod labels don't match the selector, so the Deployment is rejected (it could never find its pods).",
+   "fix": "app: api",
+   "code": [
+    "kind: Deployment",
+    "spec:",
+    "  selector:",
+    "    matchLabels:",
+    "      app: api",
+    "  template:",
+    "    metadata:",
+    "      labels:",
+    "        app: web"
+   ]
+  },
+  {
+   "subjects": [
+    "kubernetes",
+    "deployment"
+   ],
+   "lang": "yaml",
+   "title": "A container",
+   "kind": "practice",
+   "bug": 2,
+   "why": ":latest changes under you: rollbacks and new nodes can run different code. Pin a version or digest.",
+   "fix": "image: shop/api:1.8.3",
+   "code": [
+    "containers:",
+    "- name: api",
+    "  image: shop/api:latest",
+    "  ports:",
+    "  - containerPort: 8080",
+    "  resources:",
+    "    limits:",
+    "      memory: 512Mi"
+   ]
+  },
+  {
+   "subjects": [
+    "kubernetes"
+   ],
+   "lang": "yaml",
+   "title": "A Service",
+   "kind": "bug",
+   "bug": 7,
+   "why": "targetPort must be the container port; traffic to 80 inside the pod hits nothing.",
+   "fix": "targetPort: 8080",
+   "code": [
+    "# the api container listens on 8080",
+    "kind: Service",
+    "spec:",
+    "  selector:",
+    "    app: api",
+    "  ports:",
+    "  - port: 80",
+    "    targetPort: 80"
+   ]
+  },
+  {
+   "subjects": [
+    "cloud",
+    "security"
+   ],
+   "lang": "hcl",
+   "title": "A log bucket",
+   "kind": "bug",
+   "bug": 2,
+   "why": "public-read makes every log file readable by anyone on the internet.",
+   "fix": "acl = \"private\" (and block public access)",
+   "code": [
+    "resource \"aws_s3_bucket_acl\" \"logs\" {",
+    "  bucket = aws_s3_bucket.logs.id",
+    "  acl    = \"public-read\"",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "cloud",
+    "security"
+   ],
+   "lang": "hcl",
+   "title": "SSH access",
+   "kind": "practice",
+   "bug": 4,
+   "why": "SSH open to the whole internet invites brute force. Allow only your network or use a bastion / SSM.",
+   "fix": "cidr_blocks = [\"10.0.0.0/16\"]",
+   "code": [
+    "ingress {",
+    "  from_port   = 22",
+    "  to_port     = 22",
+    "  protocol    = \"tcp\"",
+    "  cidr_blocks = [\"0.0.0.0/0\"]",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "devops",
+    "security"
+   ],
+   "lang": "yaml",
+   "title": "Publish a package",
+   "kind": "bug",
+   "bug": 3,
+   "why": "Printing a secret puts it in the build log (and masking is easy to bypass).",
+   "fix": "env: NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }} on the publish step",
+   "code": [
+    "steps:",
+    "  - uses: actions/checkout@v4",
+    "  - run: npm ci",
+    "  - run: echo ${{ secrets.NPM_TOKEN }}",
+    "  - run: npm publish"
+   ]
+  },
+  {
+   "subjects": [
+    "devops",
+    "security"
+   ],
+   "lang": "yaml",
+   "title": "A release job",
+   "kind": "practice",
+   "bug": 2,
+   "why": "A third-party action on a moving branch can change under you and read your secrets. Pin it to a commit SHA.",
+   "fix": "uses: acme/setup-tool@3f1c2e9 # v2.1.0",
+   "code": [
+    "steps:",
+    "  - uses: actions/checkout@v4",
+    "  - uses: acme/setup-tool@main",
+    "  - run: make test",
+    "  - run: make release"
+   ]
+  },
+  {
+   "subjects": [
+    "deployment",
+    "security",
+    "python"
+   ],
+   "lang": "python",
+   "title": "Log a login",
+   "kind": "bug",
+   "bug": 1,
+   "why": "Passwords in logs are readable by anyone with log access and kept for months.",
+   "fix": "log.info(\"login attempt\", extra={\"user\": email_hash})",
+   "code": [
+    "def login(email, password):",
+    "    log.info(f\"login {email} {password}\")",
+    "    user = auth.check(email, password)",
+    "    return user"
+   ]
+  },
+  {
+   "subjects": [
+    "ai",
+    "security",
+    "tech_landscape"
+   ],
+   "lang": "python",
+   "title": "Answer from a web page",
+   "kind": "bug",
+   "bug": 3,
+   "why": "Untrusted page text in the system prompt can carry instructions the model will follow (prompt injection).",
+   "fix": "Keep the system prompt fixed; pass the page in the user turn, marked as data.",
+   "code": [
+    "def answer(question, page_text):",
+    "    messages = [",
+    "        {\"role\": \"system\",",
+    "         \"content\": SYSTEM + page_text},",
+    "        {\"role\": \"user\", \"content\": question},",
+    "    ]",
+    "    return client.chat(messages)"
+   ]
+  },
+  {
+   "subjects": [
+    "ai_systems",
+    "ai",
+    "python"
+   ],
+   "lang": "python",
+   "title": "Train and score",
+   "kind": "bug",
+   "bug": 0,
+   "why": "Fitting the scaler on all the data leaks test-set statistics into training, so the score looks better than it is.",
+   "fix": "Split first, then scaler.fit on X_train only.",
+   "code": [
+    "X = scaler.fit_transform(X)",
+    "X_train, X_test, y_train, y_test = \\",
+    "    train_test_split(X, y, test_size=0.2)",
+    "model.fit(X_train, y_train)",
+    "print(model.score(X_test, y_test))"
+   ]
+  },
+  {
+   "subjects": [
+    "ai",
+    "ai_systems"
+   ],
+   "lang": "python",
+   "title": "Save extracted items",
+   "kind": "practice",
+   "bug": 1,
+   "why": "Model output is not guaranteed JSON or the right shape; validate it against a schema before it reaches the database.",
+   "fix": "data = ItemList.model_validate_json(reply)",
+   "code": [
+    "reply = llm.complete(prompt)",
+    "data = json.loads(reply)",
+    "for item in data[\"items\"]:",
+    "    db.insert(item)"
+   ]
+  },
+  {
+   "subjects": [
+    "ai",
+    "tech_landscape"
+   ],
+   "lang": "python",
+   "title": "Summarise a document",
+   "kind": "bug",
+   "bug": 2,
+   "why": "10 tokens is a few words: every summary is cut off mid-sentence.",
+   "fix": "max_tokens=1024,",
+   "code": [
+    "resp = client.messages.create(",
+    "    model=MODEL,",
+    "    max_tokens=10,",
+    "    messages=[{\"role\": \"user\",",
+    "               \"content\": summarise(doc)}],",
+    ")"
+   ]
+  },
+  {
+   "subjects": [
+    "testing"
+   ],
+   "lang": "dart",
+   "title": "Cart total test",
+   "kind": "bug",
+   "bug": 4,
+   "why": "The test never asserts anything, so it passes whatever total is.",
+   "fix": "expect(cart.total, 3.5);",
+   "code": [
+    "test('adds items to cart', () {",
+    "  final cart = Cart();",
+    "  cart.add(apple);",
+    "  cart.add(pear);",
+    "  cart.total;",
+    "});"
+   ]
+  },
+  {
+   "subjects": [
+    "testing",
+    "senior_eng"
+   ],
+   "lang": "dart",
+   "title": "Toast test",
+   "kind": "practice",
+   "bug": 2,
+   "why": "A fixed sleep is slow when things are fast and flaky when they are slow. Wait for the condition instead.",
+   "fix": "await page.waitFor(() => page.toastVisible);",
+   "code": [
+    "test('shows toast after save', () async {",
+    "  await page.tapSave();",
+    "  await Future.delayed(",
+    "      const Duration(seconds: 2));",
+    "  expect(page.toastVisible, isTrue);",
+    "});"
+   ]
+  },
+  {
+   "subjects": [
+    "coding"
+   ],
+   "lang": "python",
+   "title": "Binary search",
+   "kind": "bug",
+   "bug": 2,
+   "why": "With lo < hi the last candidate (lo == hi) is never checked, so some present targets return -1.",
+   "fix": "while lo <= hi:",
+   "code": [
+    "def search(xs, target):",
+    "    lo, hi = 0, len(xs) - 1",
+    "    while lo < hi:",
+    "        mid = (lo + hi) // 2",
+    "        if xs[mid] == target:",
+    "            return mid",
+    "        if xs[mid] < target:",
+    "            lo = mid + 1",
+    "        else:",
+    "            hi = mid - 1",
+    "    return -1"
+   ]
+  },
+  {
+   "subjects": [
+    "coding"
+   ],
+   "lang": "python",
+   "title": "Factorial",
+   "kind": "bug",
+   "bug": 1,
+   "why": "factorial(0) skips the base case and recurses until the stack overflows.",
+   "fix": "if n <= 1:",
+   "code": [
+    "def factorial(n):",
+    "    if n == 1:",
+    "        return 1",
+    "    return n * factorial(n - 1)"
+   ]
+  },
+  {
+   "subjects": [
+    "coding",
+    "cross_platform"
+   ],
+   "lang": "javascript",
+   "title": "Lowest score",
+   "kind": "bug",
+   "bug": 1,
+   "why": "sort() compares as strings: [10, 100, 25, 9]. Give a number comparator.",
+   "fix": "scores.sort((a, b) => a - b);",
+   "code": [
+    "const scores = [10, 9, 100, 25];",
+    "scores.sort();",
+    "console.log(scores[0]); // lowest?"
+   ]
+  },
+  {
+   "subjects": [
+    "architecture",
+    "android"
+   ],
+   "lang": "kotlin",
+   "title": "Share from a ViewModel",
+   "kind": "bug",
+   "bug": 1,
+   "why": "A ViewModel outlives its Activity (rotation); holding it leaks the old Activity and its views.",
+   "fix": "Emit a share event; let the screen start the activity.",
+   "code": [
+    "class HomeViewModel(",
+    "  private val activity: Activity",
+    ") : ViewModel() {",
+    "  fun share(text: String) {",
+    "    activity.startActivity(shareIntent(text))",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "architecture",
+    "flutter"
+   ],
+   "lang": "dart",
+   "title": "A task list",
+   "kind": "practice",
+   "bug": 3,
+   "why": "The UI runs SQL directly: untestable, and every rebuild queries. Go through a repository and a provider.",
+   "fix": "final tasks = ref.watch(tasksProvider);",
+   "code": [
+    "class TaskList extends StatelessWidget {",
+    "  @override",
+    "  Widget build(BuildContext context) {",
+    "    final rows = db.rawQuery(",
+    "        'SELECT * FROM tasks');",
+    "    return TaskView(rows);",
+    "  }",
+    "}"
+   ]
+  },
+  {
+   "subjects": [
+    "system_design",
+    "backend"
+   ],
+   "lang": "python",
+   "title": "Cached product",
+   "kind": "practice",
+   "bug": 4,
+   "why": "No expiry and no invalidation: a changed price stays stale in the cache forever.",
+   "fix": "cache.set(id, p, ttl=300)  # and delete on update",
+   "code": [
+    "def get_product(id):",
+    "    p = cache.get(id)",
+    "    if p is None:",
+    "        p = db.load_product(id)",
+    "        cache.set(id, p)",
+    "    return p"
+   ]
+  },
+  {
+   "subjects": [
+    "system_design",
+    "system_architecture",
+    "senior_eng"
+   ],
+   "lang": "python",
+   "title": "Charge a card",
+   "kind": "bug",
+   "bug": 5,
+   "why": "Retrying forever with no backoff hammers the gateway, and a timed-out charge may have succeeded: double charges.",
+   "fix": "Retry a few times with backoff, using an idempotency key.",
+   "code": [
+    "def call_payment(req):",
+    "    while True:",
+    "        try:",
+    "            return gateway.charge(req)",
+    "        except TimeoutError:",
+    "            continue"
+   ]
+  },
+  {
+   "subjects": [
+    "system_architecture",
+    "system_design"
+   ],
+   "lang": "python",
+   "title": "Reward points",
+   "kind": "bug",
+   "bug": 2,
+   "why": "Queues deliver at least once: a redelivered event adds the points again. Make the handler idempotent.",
+   "fix": "Skip events whose id was already processed.",
+   "code": [
+    "def on_order_paid(event):",
+    "    order = orders.get(event.order_id)",
+    "    order.points += event.amount // 10",
+    "    orders.save(order)",
+    "    ack(event)"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,821 @@
+{
+ "key": "security",
+ "diagrams": [
+  {
+   "q": "Authentication vs authorization?",
+   "kind": "compare",
+   "left": {
+    "title": "Authentication",
+    "icon": "user",
+    "points": [
+     "Who are you?",
+     "Password, passkey, token",
+     "Once per session",
+     "Failure: 401"
+    ]
+   },
+   "right": {
+    "title": "Authorization",
+    "icon": "lock",
+    "points": [
+     "What may you do?",
+     "Roles, ownership, policies",
+     "Every request, every object",
+     "Failure: 403 or 404"
+    ]
+   },
+   "verdict": "Log in once; check permission on every object access."
+  },
+  {
+   "q": "How should a server store user passwords?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User password",
+     "note": "Never stored as is",
+     "icon": "key"
+    },
+    {
+     "label": "Unique random salt",
+     "note": "Per password, auto-generated",
+     "icon": "sparkle"
+    },
+    {
+     "label": "Argon2id / bcrypt",
+     "note": "Slow, tunable cost",
+     "icon": "cpu"
+    },
+    {
+     "label": "Store hash string",
+     "note": "Algorithm, cost, salt, hash",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "+ salt",
+    "hash",
+    "save"
+   ],
+   "caption": "Slow and salted: fast hashes like SHA-256 are crackable."
+  },
+  {
+   "q": "Sessions vs JWT for keeping a user logged in?",
+   "kind": "compare",
+   "left": {
+    "title": "Server session",
+    "icon": "db",
+    "points": [
+     "Opaque ID in cookie",
+     "State in Redis/DB",
+     "Instant revocation",
+     "Lookup per request"
+    ]
+   },
+   "right": {
+    "title": "JWT",
+    "icon": "doc",
+    "points": [
+     "Signed, self-contained",
+     "No lookup to verify",
+     "Valid until expiry",
+     "Revocation needs extra work"
+    ]
+   },
+   "verdict": "One web app: sessions. Many services or APIs: short-lived JWTs."
+  },
+  {
+   "q": "Why split access tokens and refresh tokens?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Access token",
+     "icon": "key",
+     "steps": [
+      "Lives minutes",
+      "Sent on every API call",
+      "Verified statelessly",
+      "Leak = small window"
+     ]
+    },
+    {
+     "title": "Refresh token",
+     "icon": "refresh",
+     "steps": [
+      "Lives days or weeks",
+      "Sent only to auth server",
+      "Checked and revocable",
+      "Stored most securely"
+     ]
+    }
+   ],
+   "caption": "Short-lived key for APIs, revocable key for renewal."
+  },
+  {
+   "q": "What is SQL injection and how do parameterized queries stop it?",
+   "kind": "compare",
+   "left": {
+    "title": "String concatenation",
+    "icon": "warning",
+    "points": [
+     "\"WHERE name = '\" + input",
+     "Input becomes SQL code",
+     "' OR 1=1 -- dumps table"
+    ]
+   },
+   "right": {
+    "title": "Parameterized query",
+    "icon": "shield",
+    "points": [
+     "WHERE name = ?",
+     "Values sent separately",
+     "Never parsed as SQL"
+    ]
+   },
+   "verdict": "Always bind parameters; never build SQL from input."
+  },
+  {
+   "q": "What is XSS and how do you prevent it?",
+   "kind": "tree",
+   "root": {
+    "label": "XSS defenses",
+    "note": "Script running in a victim's browser",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Output encoding",
+     "note": "Escape for HTML/attr/JS context",
+     "icon": "code"
+    },
+    {
+     "label": "Avoid raw HTML sinks",
+     "note": "innerHTML, dangerouslySetInnerHTML",
+     "icon": "block"
+    },
+    {
+     "label": "Content-Security-Policy",
+     "note": "Block inline and foreign scripts",
+     "icon": "shield"
+    },
+    {
+     "label": "HttpOnly cookies",
+     "note": "Script cannot read session",
+     "icon": "lock"
+    },
+    {
+     "label": "Sanitize rich text",
+     "note": "e.g. DOMPurify allowlist",
+     "icon": "filter"
+    }
+   ],
+   "caption": "Stored, reflected or DOM: encode output by context."
+  },
+  {
+   "q": "Why must secrets never live in source code, and where should they go?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Secret manager",
+     "note": "Vault, AWS/GCP Secrets Manager",
+     "icon": "key"
+    },
+    {
+     "label": "Runtime injection",
+     "note": "Env vars or mounted files",
+     "icon": "gear"
+    },
+    {
+     "label": "Application process",
+     "note": "Reads at startup, never logs",
+     "icon": "box"
+    },
+    {
+     "label": "Repository / app binary",
+     "note": "Never: history and APKs are public",
+     "icon": "block"
+    }
+   ],
+   "caption": "A committed secret is leaked: rotate it, do not just delete it."
+  },
+  {
+   "q": "What is the principle of least privilege?",
+   "kind": "hub",
+   "root": {
+    "label": "Least privilege",
+    "note": "Limit the blast radius",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "DB user per service",
+     "note": "Only its own tables",
+     "icon": "db"
+    },
+    {
+     "label": "Scoped IAM roles",
+     "note": "Specific actions + resources",
+     "icon": "key"
+    },
+    {
+     "label": "Short-lived creds",
+     "note": "Expire automatically",
+     "icon": "timer"
+    },
+    {
+     "label": "Read-only default",
+     "note": "Write only where needed",
+     "icon": "eye"
+    },
+    {
+     "label": "No shared admins",
+     "note": "Personal, audited access",
+     "icon": "user"
+    }
+   ],
+   "caption": "Compromise one piece, lose only that piece."
+  },
+  {
+   "q": "What is MFA and which second factors are strongest?",
+   "kind": "tree",
+   "root": {
+    "label": "Second factors",
+    "note": "Weakest to strongest",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "SMS code",
+     "note": "SIM swap, interception",
+     "icon": "chat"
+    },
+    {
+     "label": "TOTP app",
+     "note": "Better, still phishable",
+     "icon": "timer"
+    },
+    {
+     "label": "Push approval",
+     "note": "Fatigue attacks; add number match",
+     "icon": "phone"
+    },
+    {
+     "label": "Passkey / FIDO2 key",
+     "note": "Origin-bound, phishing-resistant",
+     "icon": "key"
+    }
+   ],
+   "caption": "Phishing-resistant factors (WebAuthn) beat one-time codes."
+  },
+  {
+   "q": "What is a salt and what is a pepper in password hashing?",
+   "kind": "compare",
+   "left": {
+    "title": "Salt",
+    "icon": "sparkle",
+    "points": [
+     "Unique per password",
+     "Stored with the hash",
+     "Defeats rainbow tables",
+     "Mandatory"
+    ]
+   },
+   "right": {
+    "title": "Pepper",
+    "icon": "key",
+    "points": [
+     "One secret for all",
+     "Stored outside the DB",
+     "DB dump alone is useless",
+     "Optional defense in depth"
+    ]
+   },
+   "verdict": "Always salt; add a pepper when you can protect the secret."
+  },
+  {
+   "q": "What does a JWT contain and what must a server verify?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Split token",
+     "note": "header.payload.signature",
+     "icon": "split"
+    },
+    {
+     "label": "Pin the algorithm",
+     "note": "Reject none; allowlist RS256/ES256",
+     "icon": "filter"
+    },
+    {
+     "label": "Verify signature",
+     "note": "Key chosen by kid from JWKS",
+     "icon": "key"
+    },
+    {
+     "label": "Check claims",
+     "note": "exp, nbf, iss, aud",
+     "icon": "check"
+    },
+    {
+     "label": "Trust sub/scopes",
+     "note": "Only after all checks",
+     "icon": "user"
+    }
+   ],
+   "edges": [
+    "decode",
+    "select key",
+    "valid",
+    "pass"
+   ],
+   "caption": "Base64 is not encryption: payload is readable by anyone."
+  },
+  {
+   "q": "How do you revoke a JWT before it expires?",
+   "kind": "tree",
+   "root": {
+    "label": "Revoke a JWT early",
+    "note": "Valid until exp by default",
+    "icon": "cancel"
+   },
+   "nodes": [
+    {
+     "label": "Short expiry",
+     "note": "5–15 min; revoke refresh token",
+     "icon": "timer"
+    },
+    {
+     "label": "jti denylist",
+     "note": "In Redis until exp",
+     "icon": "block"
+    },
+    {
+     "label": "Token version per user",
+     "note": "Bump to kill all sessions",
+     "icon": "refresh"
+    },
+    {
+     "label": "Opaque + introspection",
+     "note": "Auth server checks each call",
+     "icon": "search"
+    }
+   ],
+   "caption": "Every revocation method adds back some state."
+  },
+  {
+   "q": "How does refresh token rotation detect token theft?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Use refresh token R1",
+     "note": "Client asks for new tokens",
+     "icon": "refresh"
+    },
+    {
+     "label": "Issue R2, retire R1",
+     "note": "Same token family",
+     "icon": "key"
+    },
+    {
+     "label": "R1 used again",
+     "note": "Stolen copy replayed",
+     "icon": "warning"
+    },
+    {
+     "label": "Revoke whole family",
+     "note": "Everyone must log in again",
+     "icon": "block"
+    }
+   ],
+   "edges": [
+    "rotate",
+    "later",
+    "reuse detected"
+   ],
+   "caption": "Reuse of a retired token means theft: kill the family."
+  },
+  {
+   "q": "Walk through the OAuth 2.0 authorization code flow with PKCE.",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "App makes verifier",
+     "note": "challenge = SHA256(verifier)",
+     "icon": "code"
+    },
+    {
+     "label": "System browser login",
+     "note": "Sends code_challenge",
+     "icon": "user"
+    },
+    {
+     "label": "Redirect with code",
+     "note": "One-time, short-lived",
+     "icon": "link"
+    },
+    {
+     "label": "Exchange code",
+     "note": "+ code_verifier at /token",
+     "icon": "key"
+    },
+    {
+     "label": "Tokens issued",
+     "note": "Access, refresh, ID token",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "authorize",
+    "consent",
+    "back to app",
+    "verified"
+   ],
+   "caption": "A stolen code is useless without the verifier."
+  },
+  {
+   "q": "What does OpenID Connect add on top of OAuth 2.0?",
+   "kind": "hub",
+   "root": {
+    "label": "OpenID Connect",
+    "note": "Identity layer on OAuth 2.0",
+    "icon": "user"
+   },
+   "nodes": [
+    {
+     "label": "openid scope",
+     "note": "Asks for identity",
+     "icon": "filter"
+    },
+    {
+     "label": "ID token (JWT)",
+     "note": "sub, iss, aud, nonce",
+     "icon": "doc"
+    },
+    {
+     "label": "UserInfo endpoint",
+     "note": "Profile claims",
+     "icon": "api"
+    },
+    {
+     "label": "Discovery + JWKS",
+     "note": ".well-known config, keys",
+     "icon": "search"
+    }
+   ],
+   "caption": "ID token = who logged in; access token = what the API allows."
+  },
+  {
+   "q": "What does CORS protect, and what does it not?",
+   "kind": "compare",
+   "left": {
+    "title": "CORS does",
+    "icon": "check",
+    "points": [
+     "Let chosen origins read responses",
+     "Gate preflighted requests",
+     "Enforced by browsers only"
+    ]
+   },
+   "right": {
+    "title": "CORS does not",
+    "icon": "cancel",
+    "points": [
+     "Stop curl or mobile apps",
+     "Authenticate anyone",
+     "Prevent CSRF on simple requests"
+    ]
+   },
+   "verdict": "CORS is a browser read policy, not server security."
+  },
+  {
+   "q": "What is CSRF and how do SameSite cookies and tokens prevent it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User logged in",
+     "note": "Session cookie in browser",
+     "icon": "user"
+    },
+    {
+     "label": "Visits evil site",
+     "note": "Hidden form posts to you",
+     "icon": "warning"
+    },
+    {
+     "label": "Browser adds cookie",
+     "note": "If SameSite=None",
+     "icon": "link"
+    },
+    {
+     "label": "Server checks token",
+     "note": "Missing CSRF token: reject",
+     "icon": "shield"
+    }
+   ],
+   "edges": [
+    "browses",
+    "cross-site POST",
+    "arrives"
+   ],
+   "caption": "SameSite cookies plus a CSRF token stop forged requests."
+  },
+  {
+   "q": "RBAC vs ABAC?",
+   "kind": "compare",
+   "left": {
+    "title": "RBAC",
+    "icon": "users",
+    "points": [
+     "Users get roles",
+     "Roles get permissions",
+     "Easy to audit",
+     "Role explosion with context"
+    ]
+   },
+   "right": {
+    "title": "ABAC",
+    "icon": "filter",
+    "points": [
+     "Policies over attributes",
+     "owner, region, time",
+     "Fine-grained, flexible",
+     "Harder to audit (OPA, Cedar)"
+    ]
+   },
+   "verdict": "Start with roles; add attribute rules where ownership or context matters."
+  },
+  {
+   "q": "How do you protect a login endpoint from brute force and credential stuffing?",
+   "kind": "hub",
+   "root": {
+    "label": "Login endpoint",
+    "note": "Brute force, credential stuffing",
+    "icon": "lock"
+   },
+   "nodes": [
+    {
+     "label": "Rate limit",
+     "note": "Per account, IP and device",
+     "icon": "speed"
+    },
+    {
+     "label": "Progressive delay",
+     "note": "Not hard lockout",
+     "icon": "timer"
+    },
+    {
+     "label": "Generic errors",
+     "note": "No user enumeration",
+     "icon": "text"
+    },
+    {
+     "label": "Breached-password check",
+     "note": "Reject known leaked ones",
+     "icon": "search"
+    },
+    {
+     "label": "MFA step-up + alerts",
+     "note": "On risky patterns",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Slow attackers down without locking real users out."
+  },
+  {
+   "q": "What happens in a TLS 1.3 handshake?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "ClientHello",
+     "note": "Ciphers + ECDHE key share",
+     "icon": "phone"
+    },
+    {
+     "label": "ServerHello",
+     "note": "Server key share",
+     "icon": "cloud"
+    },
+    {
+     "label": "Both derive keys",
+     "note": "Forward secrecy",
+     "icon": "key"
+    },
+    {
+     "label": "Cert + signature",
+     "note": "Proves private key, encrypted",
+     "icon": "doc"
+    },
+    {
+     "label": "Client validates",
+     "note": "Chain to root, hostname",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "1 RTT",
+    "compute",
+    "server sends",
+    "then data"
+   ],
+   "caption": "One round trip; ephemeral keys protect past traffic."
+  },
+  {
+   "q": "What are the trade-offs of certificate pinning in a mobile app?",
+   "kind": "compare",
+   "left": {
+    "title": "Gains",
+    "icon": "shield",
+    "points": [
+     "Blocks rogue or installed CAs",
+     "Harder traffic inspection",
+     "Protects sensitive APIs"
+    ]
+   },
+   "right": {
+    "title": "Costs",
+    "icon": "warning",
+    "points": [
+     "Rotation can brick old apps",
+     "Needs backup pins + kill switch",
+     "Bypassable on rooted devices"
+    ]
+   },
+   "verdict": "Pin SPKI with backups only when the risk justifies the ops cost."
+  },
+  {
+   "q": "Where should a mobile app store tokens, and why is that not enough?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Keychain / Keystore",
+     "note": "Hardware-backed keys",
+     "icon": "lock"
+    },
+    {
+     "label": "Encrypted storage",
+     "note": "flutter_secure_storage",
+     "icon": "key"
+    },
+    {
+     "label": "Prefs / plain files",
+     "note": "Never for tokens",
+     "icon": "block"
+    },
+    {
+     "label": "Rooted device",
+     "note": "Runtime controlled: limit damage",
+     "icon": "warning"
+    }
+   ],
+   "caption": "Secure storage raises the bar; short-lived revocable tokens limit damage."
+  },
+  {
+   "q": "Why must the server never trust the mobile client?",
+   "kind": "hub",
+   "root": {
+    "label": "Untrusted client",
+    "note": "Attacker owns the device",
+    "icon": "phone"
+   },
+   "nodes": [
+    {
+     "label": "Decompile the app",
+     "note": "Embedded keys are public",
+     "icon": "code"
+    },
+    {
+     "label": "Patch with Frida",
+     "note": "Skip client-side checks",
+     "icon": "tool"
+    },
+    {
+     "label": "Proxy and replay",
+     "note": "Forge any API call",
+     "icon": "network"
+    },
+    {
+     "label": "Server enforces all",
+     "note": "Authz, validation, limits",
+     "icon": "shield"
+    },
+    {
+     "label": "Integrity signals",
+     "note": "Play Integrity, App Attest",
+     "icon": "eye"
+    }
+   ],
+   "caption": "Client checks are UX; the server is the security boundary."
+  },
+  {
+   "q": "What is BOLA (IDOR) and how do you prevent it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "GET /orders/1002",
+     "note": "Authenticated as user A",
+     "icon": "user"
+    },
+    {
+     "label": "Token valid",
+     "note": "Authn passes",
+     "icon": "check"
+    },
+    {
+     "label": "Order owned by B?",
+     "note": "The missing check",
+     "icon": "search"
+    },
+    {
+     "label": "Scope the query",
+     "note": "AND owner_id = :userId",
+     "icon": "db"
+    },
+    {
+     "label": "404 for others",
+     "note": "Do not leak existence",
+     "icon": "block"
+    }
+   ],
+   "edges": [
+    "authn",
+    "authz",
+    "enforce",
+    "deny"
+   ],
+   "caption": "Being logged in is not owning the object."
+  },
+  {
+   "q": "What are the main themes of the OWASP Top 10?",
+   "kind": "tree",
+   "root": {
+    "label": "OWASP Top 10 themes",
+    "note": "Most critical web app risks",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Broken access control",
+     "note": "#1: IDOR, missing checks",
+     "icon": "lock"
+    },
+    {
+     "label": "Injection",
+     "note": "SQL, command, XSS",
+     "icon": "code"
+    },
+    {
+     "label": "Crypto + auth failures",
+     "note": "Weak hashing, sessions",
+     "icon": "key"
+    },
+    {
+     "label": "Misconfiguration",
+     "note": "Defaults, verbose errors",
+     "icon": "gear"
+    },
+    {
+     "label": "Supply chain",
+     "note": "Vulnerable dependencies",
+     "icon": "box"
+    },
+    {
+     "label": "Logging + SSRF",
+     "note": "Blind spots, internal calls",
+     "icon": "eye"
+    }
+   ],
+   "caption": "Access control tops the list: check every object."
+  },
+  {
+   "q": "What is envelope encryption and why do KMS services use it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Generate random DEK",
+     "note": "Per object or file",
+     "icon": "key"
+    },
+    {
+     "label": "Encrypt data locally",
+     "note": "AES-256-GCM with DEK",
+     "icon": "lock"
+    },
+    {
+     "label": "KMS wraps DEK",
+     "note": "KEK never leaves KMS/HSM",
+     "icon": "cloud"
+    },
+    {
+     "label": "Store together",
+     "note": "Ciphertext + wrapped DEK",
+     "icon": "save"
+    }
+   ],
+   "edges": [
+    "use",
+    "send DEK",
+    "save"
+   ],
+   "caption": "Bulk data stays local; only small keys hit the KMS."
+  }
+ ]
+}

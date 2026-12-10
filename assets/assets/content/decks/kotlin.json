@@ -1,0 +1,201 @@
+{
+  "key": "kotlin",
+  "title": "Kotlin",
+  "cards": [
+    {
+      "q": "How does Kotlin handle nullability?",
+      "a": "Types are non-null by default; T? allows null. The compiler forces safe calls (?.), the Elvis operator (?:), smart casts after checks, or !! which throws on null. Platform types from Java are unchecked, so annotate Java code or validate at the boundary.",
+      "level": "easy"
+    },
+    {
+      "q": "What does a data class generate?",
+      "a": "equals, hashCode and toString from primary-constructor properties, componentN functions for destructuring, and copy. Properties declared in the body are excluded from these. Prefer val properties so instances behave as values.",
+      "level": "easy"
+    },
+    {
+      "q": "val vs var vs const val?",
+      "a": "val is a read-only reference assigned once, but the object it points to may be mutable. var can be reassigned. const val is a compile-time constant of a primitive or String, declared top-level or in an object, and inlined at use sites.",
+      "level": "easy"
+    },
+    {
+      "q": "lateinit vs by lazy?",
+      "a": "lateinit var is for non-null mutable properties set later (DI, test setup); reading before set throws. by lazy is for val properties computed on first access and cached, thread-safe by default. lateinit cannot be used with primitives.",
+      "level": "easy"
+    },
+    {
+      "q": "== vs === in Kotlin?",
+      "a": "== checks structural equality by calling equals (null-safe). === checks referential identity, i.e. whether both references point to the same object.",
+      "level": "easy"
+    },
+    {
+      "q": "Name Kotlin's scope functions and a typical use of each.",
+      "a": "let transforms or handles nullable values (it); run computes a result with this as receiver; with groups calls on an object; apply configures an object and returns it; also performs side effects like logging and returns the object.",
+      "level": "easy"
+    },
+    {
+      "q": "What are extension functions and their limits?",
+      "a": "They add functions to existing types, resolved statically by the declared type. They cannot access private members and do not override; a member function with the same signature always wins.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a suspend function?",
+      "a": "A function that can pause without blocking its thread and resume later. The compiler turns it into a state machine with a continuation parameter. It can only be called from another suspend function or a coroutine builder.",
+      "level": "easy"
+    },
+    {
+      "q": "launch vs async?",
+      "a": "launch starts a coroutine for side effects and returns a Job. async returns a Deferred whose await yields a result. Inside a coroutineScope, an exception in either fails the parent; with async the error also surfaces when await is called.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a cold Flow?",
+      "a": "A Flow does nothing until collected, and each collector runs the producer block anew. It is sequential and supports suspending operators like map, filter and flatMapLatest, plus cancellation from the collector's scope.",
+      "level": "easy"
+    },
+    {
+      "q": "Sealed class vs enum in Kotlin?",
+      "a": "An enum has a fixed set of singleton instances with the same shape. A sealed class or interface has a fixed set of subtypes that can carry different data and have many instances. Both give exhaustive when expressions.",
+      "level": "easy"
+    },
+    {
+      "q": "What is structured concurrency?",
+      "a": "Coroutines are launched in a scope and form a parent-child tree. A parent waits for its children, cancelling the parent cancels children, and a failing child cancels its parent and siblings by default. This prevents leaked coroutines and lost errors.",
+      "level": "medium"
+    },
+    {
+      "q": "Job vs SupervisorJob?",
+      "a": "With a regular Job, one child failure cancels the parent and all siblings. With SupervisorJob (or supervisorScope), children fail independently, so one failed request does not cancel others; each child must handle its own exceptions.",
+      "level": "medium"
+    },
+    {
+      "q": "Which coroutine dispatchers exist and when do you use each?",
+      "a": "Dispatchers.Main for UI work, Dispatchers.IO for blocking I/O (elastic pool), Dispatchers.Default for CPU-bound work (sized to cores), and Unconfined, rarely appropriate. Switch with withContext, ideally inside the function doing the blocking work.",
+      "level": "medium"
+    },
+    {
+      "q": "How does coroutine cancellation work?",
+      "a": "It is cooperative: cancellation sets the Job state and suspending functions from kotlinx.coroutines throw CancellationException at suspension points. Tight CPU loops must check isActive or call ensureActive or yield, otherwise they keep running.",
+      "level": "medium"
+    },
+    {
+      "q": "Why must you not swallow CancellationException?",
+      "a": "Catching Exception or Throwable around suspend calls also catches CancellationException, so a cancelled coroutine keeps running and breaks structured concurrency. Rethrow it, or catch narrower exception types. runCatching has the same pitfall.",
+      "level": "medium"
+    },
+    {
+      "q": "Where does CoroutineExceptionHandler work?",
+      "a": "Only on root coroutines started with launch (or children of a SupervisorJob scope). It does not catch exceptions from async, which are delivered via await, nor from children, which propagate to their parent. It is a last-resort logger, not recovery.",
+      "level": "medium"
+    },
+    {
+      "q": "StateFlow vs SharedFlow?",
+      "a": "StateFlow always holds a current value, replays it to new collectors and skips equal consecutive values, which fits UI state. SharedFlow is configurable (replay, buffer) and can emit identical values, which fits events. Both are hot.",
+      "level": "medium"
+    },
+    {
+      "q": "What does stateIn with SharingStarted.WhileSubscribed(5000) achieve?",
+      "a": "It turns a cold flow into a StateFlow shared by collectors and keeps the upstream active for 5 seconds after the last collector stops. That survives configuration changes without restarting, yet stops work when the app stays in the background.",
+      "level": "medium"
+    },
+    {
+      "q": "What does flowOn do?",
+      "a": "It changes the dispatcher for upstream operators only, so emissions run on, say, Dispatchers.IO while the collector stays on its own context. Using withContext inside a flow builder to emit is not allowed and throws.",
+      "level": "medium"
+    },
+    {
+      "q": "collect vs collectLatest?",
+      "a": "collect processes each value fully before the next. collectLatest cancels the block for the previous value when a new one arrives, which suits search-as-you-type or rendering only the latest state. Related tools: conflate, buffer, debounce.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you wrap a callback API as a Flow?",
+      "a": "Use callbackFlow: register a listener that calls trySend, and finish with awaitClose to unregister when the collector cancels. Forgetting awaitClose throws or leaks the listener. Use suspendCancellableCoroutine for one-shot callbacks.",
+      "level": "medium"
+    },
+    {
+      "q": "What do inline and reified do?",
+      "a": "inline copies a function's body and its lambda arguments to call sites, avoiding lambda allocations and enabling non-local returns. reified, allowed only on inline functions, keeps the type argument available at runtime, so T::class and 'is T' work.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a value class?",
+      "a": "@JvmInline value class UserId(val raw: String) wraps one value for type safety, usually without runtime allocation. It is boxed when used as nullable, generic or through an interface, and it cannot have identity.",
+      "level": "medium"
+    },
+    {
+      "q": "Explain in and out variance in Kotlin generics.",
+      "a": "out T (covariance) means the type only produces T, so List<Cat> is a List<out Animal>. in T (contravariance) means it only consumes T, as in Comparator<in T>. Use-site projections like Array<out T> apply the same idea locally.",
+      "level": "medium"
+    },
+    {
+      "q": "Sequences vs collections?",
+      "a": "Collection operators are eager and create intermediate lists at each step. Sequences are lazy and process element by element, short-circuiting with take or first. Sequences help on large chains; for small lists, collections are often faster.",
+      "level": "medium"
+    },
+    {
+      "q": "How does class delegation with 'by' work?",
+      "a": "class Logged(private val repo: Repo) : Repo by repo generates forwarding methods to repo, and you override only what you need. It is composition over inheritance without boilerplate. Property delegation (by lazy, by map, observable) is the related feature.",
+      "level": "medium"
+    },
+    {
+      "q": "What changed with the K2 compiler in Kotlin 2.0?",
+      "a": "K2 is a rewritten frontend made stable and default in Kotlin 2.0. It unifies the pipeline across JVM, Native, JS and Wasm, compiles much faster in many projects, and makes smart casts smarter, e.g. across local variables and || checks. Compiler plugins needed updates.",
+      "level": "hard"
+    },
+    {
+      "q": "What happens when a child coroutine fails inside coroutineScope?",
+      "a": "The child cancels the scope, which cancels other children, waits for them to finish, then rethrows the original exception to the caller. This all-or-nothing behavior suits parallel loads that need every result; use supervisorScope for independent tasks.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you avoid races on shared mutable state in coroutines?",
+      "a": "Prefer confinement (update state on one thread, e.g. Main or a single-thread dispatcher), immutable state with atomic updates like MutableStateFlow.update, or a Mutex with withLock. Never use synchronized around suspension points; Mutex suspends instead of blocking.",
+      "level": "hard"
+    },
+    {
+      "q": "Why is MutableStateFlow.update preferred over value = value.copy(...)?",
+      "a": "Reading value then assigning is not atomic, so concurrent updates can overwrite each other. update runs a compare-and-set loop and retries until the change applies to the latest value, so the transformation must be free of side effects.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you debug a coroutine that never completes?",
+      "a": "Enable kotlinx-coroutines-debug or the IDE coroutine debugger to dump coroutines and their suspension points. Typical causes: awaiting a channel nobody sends to, a deadlock on Main via runBlocking, a missing awaitClose trigger, or a non-cooperative loop.",
+      "level": "hard"
+    },
+    {
+      "q": "What are Channels for and how do they differ from Flows?",
+      "a": "A Channel is a hot, concurrent queue between coroutines with send/receive and capacity policies (rendezvous, buffered, conflated). Each element goes to one receiver. Flows are cold, declarative streams. receiveAsFlow suits one-off events consumed once.",
+      "level": "hard"
+    },
+    {
+      "q": "What does Dispatchers.Main.immediate change?",
+      "a": "If already on the main thread, it runs the coroutine at once instead of posting it to the next loop iteration. This avoids a frame of delay and ordering surprises, which is why viewModelScope and lifecycleScope use it.",
+      "level": "hard"
+    },
+    {
+      "q": "Why can runBlocking on Android's main thread freeze the app?",
+      "a": "runBlocking blocks the calling thread until its coroutine ends. If that coroutine needs the main dispatcher, it waits on a thread that is blocked, causing a deadlock or ANR. It belongs in main functions and tests, not UI code.",
+      "level": "hard"
+    },
+    {
+      "q": "How do Kotlin contracts improve smart casts?",
+      "a": "A contract tells the compiler facts about a function, e.g. require or isNullOrEmpty returning false implies non-null, or a lambda is called exactly once. This lets smart casts and val initialization work through function calls. Wrong contracts are not verified.",
+      "level": "hard"
+    },
+    {
+      "q": "Ktor vs Spring Boot: how does a Kotlin backend's architecture differ?",
+      "a": "Spring Boot is opinionated: annotated controllers, services and repositories, auto-configuration, Spring Data and a reflection-based DI container, with suspend controller functions supported. Ktor is a lightweight toolkit: you install plugins, write the routing DSL and choose DI (Koin or plain constructors) and data access (Exposed, jOOQ). Spring suits big teams wanting conventions; Ktor small, fast, explicit services.",
+      "level": "medium"
+    },
+    {
+      "q": "Which layers should a Kotlin Multiplatform app share?",
+      "a": "Share the data and domain layers first: models, repositories, Ktor API clients, SQLDelight or Room storage and business rules, exposed as suspend functions and Flows. ViewModels can be shared too, since the androidx ViewModel is multiplatform, or kept per platform. UI stays native (Compose and SwiftUI) unless you adopt Compose Multiplatform. Keep platform APIs behind expect/actual or injected interfaces.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you layer a coroutine-based Kotlin app so every call is main-safe?",
+      "a": "Each layer owns its threading: data sources and repositories switch with withContext(ioDispatcher), so their suspend functions are safe to call from Main. ViewModels launch in viewModelScope and expose StateFlow via stateIn; repositories expose cold Flows for streams and suspend functions for one-shots. Inject dispatchers so tests use a TestDispatcher, and an application scope for work that must outlive a screen.",
+      "level": "hard"
+    }
+  ]
+}

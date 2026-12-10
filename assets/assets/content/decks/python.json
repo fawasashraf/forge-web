@@ -1,0 +1,166 @@
+{
+ "key": "python",
+ "title": "Python",
+ "cards": [
+  {
+   "q": "What does 'everything is an object' mean in Python, and why does mutability matter?",
+   "a": "Every value, even ints, functions and modules, is an object with an identity, a type and a value; variables are names bound to objects, not boxes. Mutable objects (list, dict, set, most class instances) can change in place, so every name bound to them sees the change. Immutable ones (int, str, tuple, frozenset) can't, so 'modifying' them creates a new object. Only immutable, hashable objects can be dict keys.",
+   "level": "easy"
+  },
+  {
+   "q": "List vs tuple vs set vs dict: when do you use each, and what do operations cost?",
+   "a": "list: ordered, mutable sequence; index and append are O(1) amortised, but x in list and insert(0, x) are O(n). tuple: immutable sequence, hashable if its items are, good for fixed records and dict keys. set: unique hashable items with O(1) average membership tests. dict: key to value mapping with O(1) average lookup, insertion-ordered since Python 3.7. For a FIFO queue use collections.deque, not list.pop(0).",
+   "level": "easy"
+  },
+  {
+   "q": "What are list, dict and set comprehensions?",
+   "a": "Concise expressions that build a collection from an iterable with an optional filter: [x * x for x in nums if x > 0], {u.id: u for u in users}, {w.lower() for w in words}. They are clearer and usually faster than an append loop. Using parentheses gives a lazy generator expression instead, ideal for sum(x for x in big). Keep them to one or two clauses; nested logic is more readable as a loop.",
+   "level": "easy"
+  },
+  {
+   "q": "What do *args and **kwargs do?",
+   "a": "In a definition, *args collects extra positional arguments into a tuple and **kwargs collects extra keyword arguments into a dict, so a function can accept a variable number of either. At a call site the same symbols unpack: f(*items, **options). A bare * in a signature makes the following parameters keyword-only, and / makes earlier ones positional-only.",
+   "level": "easy"
+  },
+  {
+   "q": "Why is a mutable default argument a bug?",
+   "a": "Default values are evaluated once, when def runs, not on each call. So def add(item, items=[]) reuses the same list across calls and it keeps growing: add(1) then add(2) returns [1, 2]. The idiom is items=None and inside if items is None: items = []. The same applies to dict or set defaults and to dataclass fields, which require field(default_factory=list).",
+   "level": "easy"
+  },
+  {
+   "q": "What does a with statement do?",
+   "a": "with uses a context manager to guarantee setup and cleanup: it calls __enter__ (binding the result to the as target), runs the block, then always calls __exit__, even if an exception is raised. That is how with open(path) as f closes the file and with lock: releases a lock. __exit__ receives the exception and can suppress it by returning True. Several managers can share one with statement.",
+   "level": "easy"
+  },
+  {
+   "q": "How do try/except/else/finally work in Python?",
+   "a": "try holds the code that may fail; except SomeError as e handles matching exceptions (most specific first); else runs only if no exception occurred, keeping the success path out of the try; finally always runs, for cleanup. raise NewError(...) from e chains the cause. Catch specific types, not bare except:, which also swallows KeyboardInterrupt and SystemExit. Python favours EAFP: try it and handle the error.",
+   "level": "easy"
+  },
+  {
+   "q": "What are dataclasses for?",
+   "a": "@dataclass generates __init__, __repr__ and __eq__ from annotated class fields, removing boilerplate for plain data holders, much like a Kotlin data class. Options: frozen=True for immutability and hashing, order=True for comparisons, slots=True for less memory. Mutable defaults need field(default_factory=list). Dataclasses do not validate types at runtime; use Pydantic when data comes from outside.",
+   "level": "easy"
+  },
+  {
+   "q": "How do virtual environments work, and why use one per project?",
+   "a": "python -m venv .venv creates a folder with its own interpreter link and site-packages; activating it puts it first on PATH so pip installs go there instead of the system Python. Each project gets isolated, pinned dependencies, avoiding version clashes and 'works on my machine'. Never commit .venv; commit pyproject.toml and a lock file instead. Tools like uv and Poetry create and manage the venv for you.",
+   "level": "easy"
+  },
+  {
+   "q": "Why is Python a strong choice for scripting and automation?",
+   "a": "It is installed almost everywhere, needs no compile step, and the standard library covers files (pathlib, shutil), processes (subprocess), CLIs (argparse), HTTP (urllib), JSON, CSV and logging. Third-party libraries like requests, httpx and Typer fill gaps. For a mobile dev it fits build scripts, release tooling and data fixes. Use subprocess.run with a list of args and check=True rather than shell=True.",
+   "level": "easy"
+  },
+  {
+   "q": "How do Python names, 'is' and '==' differ?",
+   "a": "Assignment binds a name to an object and never copies, so b = a makes both names point to one list. == compares values via __eq__; is compares identity (same object, same id()). Use is only for singletons like None, True and False. CPython caches small ints and some strings, so 'a is b' may be True by accident, a classic trap. Use copy.copy or copy.deepcopy to get an actual copy.",
+   "level": "medium"
+  },
+  {
+   "q": "What is a generator and how does yield work?",
+   "a": "A function containing yield returns a generator object instead of running. Each next() resumes it until the next yield, which hands back a value and pauses with all local state kept; returning raises StopIteration. Values are produced lazily, one at a time, so you can stream a large file or an infinite sequence in constant memory. yield from delegates to a sub-generator. A generator can only be iterated once.",
+   "level": "medium"
+  },
+  {
+   "q": "What is the iterator protocol in Python?",
+   "a": "An iterable has __iter__ returning an iterator; an iterator has __next__ returning the next item and raising StopIteration when done (and __iter__ returning itself). A for loop calls iter() once then next() until StopIteration. Lists are iterables, not iterators, so they can be looped many times; iterators like generators and file objects are consumed once. itertools builds lazy pipelines on top of this.",
+   "level": "medium"
+  },
+  {
+   "q": "How does a decorator work?",
+   "a": "A decorator is a callable that takes a function and returns a replacement; @timed above def f is shorthand for f = timed(f). The wrapper usually accepts *args, **kwargs, runs extra logic around the call and returns the result. Use functools.wraps on the wrapper to keep the original name and docstring. Decorators with arguments, like @retry(3), are a factory returning the decorator.",
+   "level": "medium"
+  },
+  {
+   "q": "How do you write your own context manager?",
+   "a": "Either a class with __enter__ and __exit__(exc_type, exc, tb), or a generator decorated with @contextlib.contextmanager: code before yield is setup, the yielded value is bound by as, and code in finally after yield is cleanup. Wrap yield in try/finally or cleanup is skipped when the block raises. For async resources use async with and @asynccontextmanager; ExitStack manages a dynamic number of them.",
+   "level": "medium"
+  },
+  {
+   "q": "What are type hints, and does Python enforce them?",
+   "a": "Annotations like def get(id: int) -> User | None document types and power IDEs and static checkers such as mypy and Pyright, which catch bugs before runtime. The interpreter does not enforce them: passing a str where int is hinted runs fine. Know list[str], X | None, Protocol (structural, like Go interfaces) and TypeVar. Libraries like Pydantic and FastAPI read hints at runtime to validate.",
+   "level": "medium"
+  },
+  {
+   "q": "What does Pydantic add over plain type hints and dataclasses?",
+   "a": "Pydantic models (class User(BaseModel)) validate and coerce data at runtime from the type hints: a string '42' becomes int 42, and invalid input raises a ValidationError listing every bad field. It also serialises with model_dump() and model_dump_json(), and generates JSON Schema. FastAPI uses it for request bodies and responses. v2 has a Rust core and is much faster than v1.",
+   "level": "medium"
+  },
+  {
+   "q": "pip vs uv, and what goes in pyproject.toml?",
+   "a": "pyproject.toml is the standard project file: [project] has name, version, requires-python and dependencies; [build-system] names the build backend; tool settings (ruff, pytest, mypy) live in [tool.*]. pip installs packages but does not lock or manage environments by itself. uv is a fast Rust tool that replaces pip, venv and pip-tools: uv add, uv lock (uv.lock) and uv run give reproducible installs.",
+   "level": "medium"
+  },
+  {
+   "q": "FastAPI vs Django vs Flask: when do you pick each?",
+   "a": "Django is batteries-included: ORM, migrations, admin, auth and templates, ideal for data-heavy apps built fast. Flask is a minimal WSGI micro-framework where you choose every extension. FastAPI is an ASGI framework built on Starlette and Pydantic: async handlers, validation from type hints and automatic OpenAPI docs, a good fit for JSON APIs serving mobile apps. Django REST Framework covers APIs on Django.",
+   "level": "medium"
+  },
+  {
+   "q": "How do pytest fixtures work?",
+   "a": "A fixture is a function decorated with @pytest.fixture; tests request it by naming it as a parameter and pytest injects the result. Code after a yield in the fixture is teardown. scope='function' (default), 'module' or 'session' controls reuse, conftest.py shares fixtures across files. Plain assert statements give detailed failure diffs; @pytest.mark.parametrize runs one test over many inputs.",
+   "level": "medium"
+  },
+  {
+   "q": "How do Python imports and packages resolve?",
+   "a": "import x searches sys.path in order: the script's directory (or the current directory), PYTHONPATH, then site-packages of the active environment. A package is a directory of modules. A module runs once on first import and is cached in sys.modules. Prefer absolute imports, use a src/ layout with an editable install, and avoid circular imports by moving shared code or importing inside the function.",
+   "level": "medium"
+  },
+  {
+   "q": "What is the GIL and what does it limit?",
+   "a": "CPython's Global Interpreter Lock lets only one thread execute Python bytecode at a time. Threads still help for I/O, because the GIL is released while waiting on sockets, files or sleep, and C extensions like NumPy release it for heavy work. Pure Python CPU-bound code gets no speedup from threads. Python 3.13 added an experimental free-threaded build (PEP 703) without the GIL.",
+   "level": "hard"
+  },
+  {
+   "q": "Threads vs multiprocessing vs asyncio: which do you use when?",
+   "a": "Use asyncio for many concurrent I/O tasks (thousands of sockets) in one thread with cooperative scheduling, if your libraries are async. Use threads (ThreadPoolExecutor) for blocking I/O with sync libraries; the GIL is released while waiting. Use multiprocessing (ProcessPoolExecutor) for CPU-bound work: separate processes each have their own GIL, at the cost of startup time and pickling data between them.",
+   "level": "hard"
+  },
+  {
+   "q": "How does async/await work in Python?",
+   "a": "async def defines a coroutine; calling it returns a coroutine object that does nothing until awaited or scheduled. An event loop (asyncio.run(main())) runs tasks on one thread; each await on I/O suspends the coroutine and lets the loop run others. asyncio.gather and TaskGroup (3.11) run tasks concurrently, and asyncio.timeout bounds them. Concurrency is cooperative: nothing switches until an await.",
+   "level": "hard"
+  },
+  {
+   "q": "What goes wrong when you call blocking code inside an async function?",
+   "a": "The event loop runs on one thread, so a blocking call like time.sleep, requests.get, a sync DB driver or heavy CPU work freezes every other task until it returns. Use async libraries (httpx, asyncpg, asyncio.sleep), or offload with await asyncio.to_thread(fn) or loop.run_in_executor. In FastAPI, a plain def endpoint runs in a threadpool automatically, so it is safer than async def with sync calls.",
+   "level": "hard"
+  },
+  {
+   "q": "WSGI vs ASGI?",
+   "a": "WSGI (PEP 3333) is the synchronous interface between Python web servers and apps: one request per call, a worker thread or process tied up until it returns; served by Gunicorn or uWSGI for Flask and classic Django. ASGI is its async successor, supporting async handlers, WebSockets, HTTP/2 and long-lived connections; served by Uvicorn or Hypercorn for FastAPI, Starlette and Django's async views.",
+   "level": "hard"
+  },
+  {
+   "q": "Why are dict and set lookups O(1), and what makes an object hashable?",
+   "a": "dict and set are hash tables: hash(key) picks a slot, then == confirms the match, so lookups are O(1) on average but O(n) with many collisions. An object is hashable if its hash never changes during its lifetime and equal objects have equal hashes. That is why lists can't be keys but tuples of immutables can. If you override __eq__ in a class, Python sets __hash__ to None unless you define it too.",
+   "level": "hard"
+  },
+  {
+   "q": "What is Django's MTV pattern and how does it map to MVC?",
+   "a": "Model-Template-View: models define data and ORM queries, templates render HTML, and views are functions or classes that take a request, use models and return a response. So Django's view plays MVC's controller role and the template is MVC's view, while the URLconf does the routing. With Django REST Framework, serializers take the template's place for JSON APIs.",
+   "level": "easy"
+  },
+  {
+   "q": "Django: fat models or a service layer for business logic?",
+   "a": "The classic advice is fat models, thin views: put rules on models and on custom managers or QuerySets. That works until logic spans several models, calls external APIs or needs a transaction, when models turn into god objects. A services.py module of plain functions such as place_order(user, cart), wrapped in transaction.atomic, keeps views thin and models focused once workflows cross models.",
+   "level": "medium"
+  },
+  {
+   "q": "How does FastAPI's Depends() support layering and testing?",
+   "a": "A route declares what it needs, such as svc: Annotated[OrderService, Depends(get_service)], and FastAPI resolves the dependency chain per request, caching each dependency within it. get_service can itself depend on get_session, giving router -> service -> repository layers without globals. Dependencies that yield close sessions after the request, and app.dependency_overrides swaps in fakes for tests.",
+   "level": "medium"
+  },
+  {
+   "q": "When does a Python monolith beat splitting into services?",
+   "a": "Usually, early on: one Django or FastAPI app with well-separated packages gives real transactions, one deploy and simple debugging, and it scales horizontally behind a load balancer. Split out a service only for a concrete force: a CPU-heavy or ML workload needing different hardware or scaling, a separate team, or isolating a risky dependency. Instagram famously grew on a Django monolith.",
+   "level": "medium"
+  },
+  {
+   "q": "How do you apply ports and adapters in Python?",
+   "a": "Define ports as typing.Protocol classes in the domain package (class OrderRepo(Protocol): def get(self, id: str) -> Order: ...), so adapters satisfy them structurally without inheriting. Domain code uses plain dataclasses, not SQLAlchemy or Pydantic models; adapters map between them. A composition root (FastAPI dependencies or a bootstrap module) wires adapters in, tests use in-memory fakes, and import-linter guards the boundaries.",
+   "level": "hard"
+  }
+ ]
+}

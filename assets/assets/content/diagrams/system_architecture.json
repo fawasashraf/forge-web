@@ -1,0 +1,1441 @@
+{
+  "key": "system_architecture",
+  "diagrams": [
+    {
+      "q": "What is a modular monolith?",
+      "kind": "hub",
+      "root": {
+        "label": "One deployable",
+        "note": "Single process, single pipeline",
+        "icon": "box"
+      },
+      "nodes": [
+        {
+          "label": "Orders module",
+          "note": "Owns its tables",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Billing module",
+          "note": "Owns its tables",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Catalog module",
+          "note": "Owns its tables",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Public interfaces",
+          "note": "Modules call APIs, not internals",
+          "icon": "plug"
+        },
+        {
+          "label": "Boundary checks",
+          "note": "Build modules / ArchUnit",
+          "icon": "shield"
+        }
+      ],
+      "caption": "Microservice-style boundaries, in-process calls."
+    },
+    {
+      "q": "When should you split a monolith into microservices?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Modular monolith",
+          "note": "Default starting point",
+          "icon": "box"
+        },
+        {
+          "label": "A real force appears",
+          "note": "Team contention, scaling, isolation",
+          "icon": "warning"
+        },
+        {
+          "label": "Boundary is stable?",
+          "note": "Domain well understood",
+          "icon": "search"
+        },
+        {
+          "label": "Extract one context",
+          "note": "Its own data and deploy",
+          "icon": "split"
+        },
+        {
+          "label": "Measure the payoff",
+          "note": "Deploy freq, incidents, cost",
+          "icon": "chart"
+        }
+      ],
+      "edges": [
+        "grows",
+        "check",
+        "yes",
+        "then"
+      ],
+      "caption": "Split for a reason, along bounded contexts."
+    },
+    {
+      "q": "What does Conway's law mean for architecture?",
+      "kind": "compare",
+      "left": {
+        "title": "Mismatched",
+        "icon": "warning",
+        "points": [
+          "3 teams share 1 service",
+          "Coordination on every deploy",
+          "1 team owns 5 services",
+          "Distributed monolith"
+        ]
+      },
+      "right": {
+        "title": "Aligned",
+        "icon": "check",
+        "points": [
+          "1 team per bounded context",
+          "Team owns its services",
+          "Contracts between teams",
+          "Independent releases"
+        ]
+      },
+      "verdict": "Shape teams around the boundaries you want."
+    },
+    {
+      "q": "What is a bounded context in DDD?",
+      "kind": "compare",
+      "left": {
+        "title": "Billing context",
+        "icon": "money",
+        "points": [
+          "Customer = payer",
+          "Payment method",
+          "Invoices",
+          "Own model and DB"
+        ]
+      },
+      "right": {
+        "title": "Support context",
+        "icon": "chat",
+        "points": [
+          "Customer = requester",
+          "Tickets",
+          "SLA tier",
+          "Own model and DB"
+        ]
+      },
+      "verdict": "Same word, two models; translate at the edge."
+    },
+    {
+      "q": "What is ubiquitous language and why does it matter?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Domain expert speaks",
+          "note": "\"The policy lapses\"",
+          "icon": "users"
+        },
+        {
+          "label": "Shared term agreed",
+          "note": "Glossary for this context",
+          "icon": "doc"
+        },
+        {
+          "label": "Code uses the term",
+          "note": "policy.lapse()",
+          "icon": "code"
+        },
+        {
+          "label": "Mismatch is visible",
+          "note": "Wrong model caught early",
+          "icon": "eye"
+        }
+      ],
+      "edges": [
+        "captured",
+        "named in",
+        "reveals"
+      ],
+      "caption": "One vocabulary in talk, docs and code."
+    },
+    {
+      "q": "Event vs command: what is the difference?",
+      "kind": "compare",
+      "left": {
+        "title": "Command",
+        "icon": "send",
+        "points": [
+          "PlaceOrder (imperative)",
+          "One handler",
+          "Can be rejected",
+          "Sender expects outcome"
+        ]
+      },
+      "right": {
+        "title": "Event",
+        "icon": "event",
+        "points": [
+          "OrderPlaced (past tense)",
+          "Any number of subscribers",
+          "A fact; cannot be rejected",
+          "Publisher unaware of readers"
+        ]
+      },
+      "verdict": "Ask with commands; announce with events."
+    },
+    {
+      "q": "What does an API gateway do?",
+      "kind": "hub",
+      "root": {
+        "label": "API gateway",
+        "note": "One entry point",
+        "icon": "route"
+      },
+      "nodes": [
+        {
+          "label": "Routing",
+          "note": "/orders -> orders svc",
+          "icon": "route"
+        },
+        {
+          "label": "TLS + auth",
+          "note": "Verify tokens at the edge",
+          "icon": "lock"
+        },
+        {
+          "label": "Rate limiting",
+          "note": "Per client / per key",
+          "icon": "speed"
+        },
+        {
+          "label": "Aggregation",
+          "note": "Optional response merge",
+          "icon": "merge"
+        },
+        {
+          "label": "No business logic",
+          "note": "Else it becomes a bottleneck",
+          "icon": "warning"
+        }
+      ],
+      "caption": "Edge concerns only."
+    },
+    {
+      "q": "What is the Backend-for-Frontend (BFF) pattern?",
+      "kind": "tree",
+      "root": {
+        "label": "Downstream services",
+        "note": "Orders, users, catalog",
+        "icon": "cloud"
+      },
+      "nodes": [
+        {
+          "label": "Mobile BFF",
+          "note": "One compact payload per screen",
+          "icon": "phone"
+        },
+        {
+          "label": "Web BFF",
+          "note": "Richer pages, SSR needs",
+          "icon": "screen"
+        },
+        {
+          "label": "Partner BFF",
+          "note": "Stable public contract",
+          "icon": "api"
+        },
+        {
+          "label": "Owned by UI team",
+          "note": "Ships with the client",
+          "icon": "users"
+        }
+      ],
+      "caption": "One backend per client; domain rules stay in services."
+    },
+    {
+      "q": "What does 'each service owns its data' mean?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Other service",
+          "note": "Needs order data",
+          "icon": "cloud"
+        },
+        {
+          "label": "Orders API / events",
+          "note": "The only way in",
+          "icon": "api"
+        },
+        {
+          "label": "Orders service",
+          "note": "Sole reader and writer",
+          "icon": "box"
+        },
+        {
+          "label": "Orders schema",
+          "note": "Own credentials",
+          "icon": "db"
+        }
+      ],
+      "edges": [
+        "calls",
+        "handled by",
+        "owns"
+      ],
+      "caption": "Shared tables mean shared breakage."
+    },
+    {
+      "q": "What is the strangler fig pattern?",
+      "kind": "cycle",
+      "nodes": [
+        {
+          "label": "Facade in front",
+          "note": "Proxy routes all traffic",
+          "icon": "route"
+        },
+        {
+          "label": "Rebuild one capability",
+          "note": "In the new system",
+          "icon": "build"
+        },
+        {
+          "label": "Switch that route",
+          "note": "Reversible cutover",
+          "icon": "split"
+        },
+        {
+          "label": "Retire old code path",
+          "note": "Legacy shrinks",
+          "icon": "trash"
+        }
+      ],
+      "caption": "Small reversible steps until the legacy is gone."
+    },
+    {
+      "q": "What is an architecture decision record (ADR)?",
+      "kind": "tree",
+      "root": {
+        "label": "ADR-0012",
+        "note": "Numbered, next to the code",
+        "icon": "doc"
+      },
+      "nodes": [
+        {
+          "label": "Context",
+          "note": "Forces and constraints",
+          "icon": "search"
+        },
+        {
+          "label": "Decision",
+          "note": "What we chose",
+          "icon": "check"
+        },
+        {
+          "label": "Options considered",
+          "note": "And why not",
+          "icon": "filter"
+        },
+        {
+          "label": "Consequences",
+          "note": "Good and bad",
+          "icon": "warning"
+        },
+        {
+          "label": "Status",
+          "note": "Accepted / superseded",
+          "icon": "state"
+        }
+      ],
+      "caption": "Never edited; a later ADR supersedes it."
+    },
+    {
+      "q": "What are quality attributes in architecture?",
+      "kind": "tree",
+      "root": {
+        "label": "Quality attributes",
+        "note": "Make each measurable",
+        "icon": "chart"
+      },
+      "nodes": [
+        {
+          "label": "Availability",
+          "note": "99.9% monthly",
+          "icon": "check"
+        },
+        {
+          "label": "Latency",
+          "note": "p99 < 300 ms",
+          "icon": "speed"
+        },
+        {
+          "label": "Scalability",
+          "note": "2k rps -> 10k rps",
+          "icon": "scale"
+        },
+        {
+          "label": "Cost",
+          "note": "$ per 1k requests",
+          "icon": "money"
+        },
+        {
+          "label": "Operability",
+          "note": "Deploy, debug, recover",
+          "icon": "tool"
+        },
+        {
+          "label": "Security",
+          "note": "Threats and controls",
+          "icon": "shield"
+        }
+      ],
+      "caption": "They drive the architecture more than features do."
+    },
+    {
+      "q": "Layered vs hexagonal architecture for a backend service?",
+      "kind": "compare",
+      "left": {
+        "title": "Layered",
+        "icon": "layers",
+        "points": [
+          "Controller -> service -> repo",
+          "Domain depends on DB layer",
+          "Simple, familiar",
+          "Hard to test without DB"
+        ]
+      },
+      "right": {
+        "title": "Hexagonal",
+        "icon": "puzzle",
+        "points": [
+          "Domain in the centre",
+          "Ports = interfaces it needs",
+          "HTTP, Kafka, SQL = adapters",
+          "Core tested in memory"
+        ]
+      },
+      "verdict": "Small CRUD: layered. Rich domain: hexagonal."
+    },
+    {
+      "q": "Hexagonal vs clean vs onion architecture: do they really differ?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Frameworks & drivers",
+          "note": "HTTP, Kafka, Postgres",
+          "icon": "plug"
+        },
+        {
+          "label": "Adapters",
+          "note": "Controllers, repositories",
+          "icon": "link"
+        },
+        {
+          "label": "Use cases / ports",
+          "note": "Application services",
+          "icon": "function"
+        },
+        {
+          "label": "Domain",
+          "note": "Entities, rules",
+          "icon": "box"
+        }
+      ],
+      "caption": "Same idea, three names: dependencies point inward."
+    },
+    {
+      "q": "What is an aggregate and how big should it be?",
+      "kind": "tree",
+      "root": {
+        "label": "Order (aggregate root)",
+        "note": "Only entry point",
+        "icon": "box"
+      },
+      "nodes": [
+        {
+          "label": "OrderLine",
+          "note": "Inside: same transaction",
+          "icon": "data"
+        },
+        {
+          "label": "ShippingAddress",
+          "note": "Value object inside",
+          "icon": "data"
+        },
+        {
+          "label": "customerId",
+          "note": "Reference by ID only",
+          "icon": "link"
+        },
+        {
+          "label": "One aggregate per tx",
+          "note": "Keeps locks small",
+          "icon": "lock"
+        },
+        {
+          "label": "Cross-aggregate rules",
+          "note": "Domain events, eventual",
+          "icon": "event"
+        }
+      ],
+      "caption": "Small aggregates, invariants inside, IDs outside."
+    },
+    {
+      "q": "Choreography vs orchestration for multi-service workflows?",
+      "kind": "compare",
+      "left": {
+        "title": "Choreography",
+        "icon": "event",
+        "points": [
+          "Services react to events",
+          "No central brain",
+          "Loose coupling",
+          "Flow is implicit, hard to trace"
+        ]
+      },
+      "right": {
+        "title": "Orchestration",
+        "icon": "gear",
+        "points": [
+          "Coordinator issues commands",
+          "Temporal, Step Functions",
+          "Flow explicit and monitored",
+          "Coordinator knows everyone"
+        ]
+      },
+      "verdict": "Short, simple: choreography. Long, critical: orchestration."
+    },
+    {
+      "q": "What is event sourcing?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Command",
+          "note": "Withdraw 20",
+          "icon": "send"
+        },
+        {
+          "label": "Append event",
+          "note": "Withdrew(20) to the stream",
+          "icon": "save"
+        },
+        {
+          "label": "Event store",
+          "note": "Append-only, never updated",
+          "icon": "db"
+        },
+        {
+          "label": "Replay events",
+          "note": "Fold to current state",
+          "icon": "refresh"
+        },
+        {
+          "label": "Projections",
+          "note": "Read models from history",
+          "icon": "eye"
+        }
+      ],
+      "edges": [
+        "validated",
+        "stored",
+        "load",
+        "feeds"
+      ],
+      "caption": "State is derived; events are the truth."
+    },
+    {
+      "q": "What is CQRS and when is it worth it?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Command",
+          "note": "Validated by write model",
+          "icon": "send"
+        },
+        {
+          "label": "Write model",
+          "note": "Invariants, normalised",
+          "icon": "db"
+        },
+        {
+          "label": "Events",
+          "note": "OrderPlaced...",
+          "icon": "event"
+        },
+        {
+          "label": "Read models",
+          "note": "Denormalised per query",
+          "icon": "cache"
+        },
+        {
+          "label": "Query",
+          "note": "Fast, may lag",
+          "icon": "search"
+        }
+      ],
+      "edges": [
+        "changes",
+        "emits",
+        "async update",
+        "serves"
+      ],
+      "caption": "Separate shapes for writes and reads."
+    },
+    {
+      "q": "How do you design compensations in a saga?",
+      "kind": "lanes",
+      "lanes": [
+        {
+          "title": "Forward steps",
+          "icon": "play",
+          "steps": [
+            "ReserveStock",
+            "ChargeCard",
+            "Pivot: confirm",
+            "Ship (last)"
+          ]
+        },
+        {
+          "title": "Compensations",
+          "icon": "refresh",
+          "steps": [
+            "ReleaseStock",
+            "Refund",
+            "None after pivot",
+            "Idempotent, retryable"
+          ]
+        }
+      ],
+      "caption": "Semantic undo per step; irreversible steps go last."
+    },
+    {
+      "q": "Outbox relay: polling vs change data capture?",
+      "kind": "compare",
+      "left": {
+        "title": "Polling relay",
+        "icon": "refresh",
+        "points": [
+          "SELECT ... SKIP LOCKED",
+          "Publish, mark sent",
+          "Simple, no extra infra",
+          "DB load, poll latency"
+        ]
+      },
+      "right": {
+        "title": "CDC (Debezium)",
+        "icon": "stream",
+        "points": [
+          "Tails the WAL",
+          "Streams inserts to Kafka",
+          "Low latency",
+          "More infrastructure"
+        ]
+      },
+      "verdict": "Both are at-least-once: consumers dedupe."
+    },
+    {
+      "q": "What is read-your-writes consistency and how do you provide it?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "User writes",
+          "note": "Update goes to primary",
+          "icon": "user"
+        },
+        {
+          "label": "Return version token",
+          "note": "e.g. LSN or version",
+          "icon": "key"
+        },
+        {
+          "label": "User reads",
+          "note": "Sends the token",
+          "icon": "search"
+        },
+        {
+          "label": "Replica caught up?",
+          "note": "Else read primary",
+          "icon": "db"
+        }
+      ],
+      "edges": [
+        "commit",
+        "next request",
+        "route by token"
+      ],
+      "caption": "You see your own writes; others may lag."
+    },
+    {
+      "q": "What do a service mesh and sidecars give you?",
+      "kind": "hub",
+      "root": {
+        "label": "Sidecar proxy (Envoy)",
+        "note": "Next to each instance",
+        "icon": "network"
+      },
+      "nodes": [
+        {
+          "label": "mTLS",
+          "note": "Encrypted, identity per service",
+          "icon": "lock"
+        },
+        {
+          "label": "Retries & timeouts",
+          "note": "Uniform policies",
+          "icon": "refresh"
+        },
+        {
+          "label": "Traffic splitting",
+          "note": "Canary 5% -> 100%",
+          "icon": "split"
+        },
+        {
+          "label": "Telemetry",
+          "note": "Metrics, traces for free",
+          "icon": "chart"
+        },
+        {
+          "label": "Control plane",
+          "note": "Istio / Linkerd configures",
+          "icon": "gear"
+        }
+      ],
+      "caption": "Network features without code; costs a hop and ops."
+    },
+    {
+      "q": "What is a bulkhead?",
+      "kind": "lanes",
+      "lanes": [
+        {
+          "title": "Checkout pool",
+          "icon": "shield",
+          "steps": [
+            "20 connections",
+            "Payments calls",
+            "Keeps working"
+          ]
+        },
+        {
+          "title": "Recommendations pool",
+          "icon": "warning",
+          "steps": [
+            "5 connections",
+            "Downstream is slow",
+            "Pool exhausted",
+            "Only this fails"
+          ]
+        }
+      ],
+      "caption": "Isolate resources so failures stay contained."
+    },
+    {
+      "q": "What is backpressure and how do you apply it?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Producer",
+          "note": "Sends faster than consumed",
+          "icon": "send"
+        },
+        {
+          "label": "Bounded queue",
+          "note": "Full -> block or reject",
+          "icon": "queue"
+        },
+        {
+          "label": "429 + Retry-After",
+          "note": "Signal to slow down",
+          "icon": "pause"
+        },
+        {
+          "label": "Consumer pulls",
+          "note": "At its own pace",
+          "icon": "inbox"
+        }
+      ],
+      "edges": [
+        "fills",
+        "overflow",
+        "meanwhile"
+      ],
+      "caption": "Unbounded queues turn overload into outages."
+    },
+    {
+      "q": "Multi-tenancy: shared schema vs schema-per-tenant vs database-per-tenant?",
+      "kind": "compare",
+      "left": {
+        "title": "Shared schema",
+        "icon": "users",
+        "points": [
+          "tenant_id on every row",
+          "Row-level security",
+          "Cheapest to run",
+          "Noisy neighbours"
+        ]
+      },
+      "right": {
+        "title": "DB per tenant",
+        "icon": "db",
+        "points": [
+          "Strongest isolation",
+          "Per-tenant backup, residency",
+          "Migrations x N",
+          "Highest cost"
+        ]
+      },
+      "verdict": "Pool by default; dedicate for big customers.",
+      "caption": "Schema-per-tenant sits in between."
+    },
+    {
+      "q": "Why is exactly-once delivery a myth, and what do you build instead?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Send message",
+          "note": "Producer",
+          "icon": "send"
+        },
+        {
+          "label": "Ack lost?",
+          "note": "Or message lost? Unknowable",
+          "icon": "warning"
+        },
+        {
+          "label": "Retry",
+          "note": "At-least-once delivery",
+          "icon": "refresh"
+        },
+        {
+          "label": "Idempotent consumer",
+          "note": "Dedupes by message ID",
+          "icon": "filter"
+        },
+        {
+          "label": "Effectively once",
+          "note": "One outcome",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "timeout",
+        "so",
+        "duplicates",
+        "result"
+      ],
+      "caption": "Exactly-once is a property of processing, not delivery."
+    },
+    {
+      "q": "How do you make a message consumer idempotent?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Message arrives",
+          "note": "id = m-42",
+          "icon": "inbox"
+        },
+        {
+          "label": "Begin transaction",
+          "icon": "lock"
+        },
+        {
+          "label": "Insert id into inbox",
+          "note": "Unique key",
+          "icon": "db"
+        },
+        {
+          "label": "Apply side effect",
+          "note": "Same transaction",
+          "icon": "gear"
+        },
+        {
+          "label": "Commit",
+          "note": "Duplicate -> key conflict, skip",
+          "icon": "check"
+        }
+      ],
+      "edges": [
+        "then",
+        "dedupe",
+        "if new",
+        "then"
+      ],
+      "caption": "Record and act atomically."
+    },
+    {
+      "q": "What goes wrong with event sourcing in production?",
+      "kind": "hub",
+      "root": {
+        "label": "Event sourcing in prod",
+        "icon": "warning"
+      },
+      "nodes": [
+        {
+          "label": "Schema evolution",
+          "note": "Upcasters, versioned events",
+          "icon": "code"
+        },
+        {
+          "label": "Long streams",
+          "note": "Need snapshots",
+          "icon": "save"
+        },
+        {
+          "label": "Projection rebuilds",
+          "note": "Can take hours",
+          "icon": "refresh"
+        },
+        {
+          "label": "GDPR erasure",
+          "note": "Crypto-shred per-user keys",
+          "icon": "key"
+        },
+        {
+          "label": "Leaked internals",
+          "note": "Events become contracts",
+          "icon": "link"
+        }
+      ],
+      "caption": "Use it where history is the product."
+    },
+    {
+      "q": "How do you recognise and avoid a distributed monolith?",
+      "kind": "compare",
+      "left": {
+        "title": "Distributed monolith",
+        "icon": "error",
+        "points": [
+          "Deploy together",
+          "Long sync call chains",
+          "Shared DB or domain lib",
+          "One outage = all down"
+        ]
+      },
+      "right": {
+        "title": "Independent services",
+        "icon": "check",
+        "points": [
+          "Business-capability boundaries",
+          "Async events between contexts",
+          "Data owned per service",
+          "Versioned contracts"
+        ]
+      },
+      "verdict": "If you must deploy together, it is one system."
+    },
+    {
+      "q": "How does a service get data owned by another service?",
+      "kind": "tree",
+      "root": {
+        "label": "Need another's data",
+        "icon": "search"
+      },
+      "nodes": [
+        {
+          "label": "Call owner API",
+          "note": "Simple; latency + coupling",
+          "icon": "api"
+        },
+        {
+          "label": "Compose in BFF",
+          "note": "For read screens",
+          "icon": "merge"
+        },
+        {
+          "label": "Local replica",
+          "note": "Built from events; eventual",
+          "icon": "cache"
+        },
+        {
+          "label": "Read their tables",
+          "note": "Never",
+          "icon": "cancel"
+        }
+      ],
+      "caption": "Trade freshness against coupling."
+    },
+    {
+      "q": "How do you evaluate an architecture trade-off?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Rank quality attributes",
+          "note": "What matters most here",
+          "icon": "chart"
+        },
+        {
+          "label": "List 2-3 real options",
+          "icon": "tree"
+        },
+        {
+          "label": "Score vs scenarios",
+          "note": "\"Region fails\", \"3x traffic\"",
+          "icon": "test"
+        },
+        {
+          "label": "Cost it out",
+          "note": "Run cost, ops, skills, reversibility",
+          "icon": "money"
+        },
+        {
+          "label": "Decide and record",
+          "note": "ADR",
+          "icon": "doc"
+        }
+      ],
+      "caption": "Prefer the cheapest reversible option."
+    },
+    {
+      "q": "How do you extract a service's data from a shared database safely?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Route via new API",
+          "note": "Others stop direct access",
+          "icon": "api"
+        },
+        {
+          "label": "New store + backfill",
+          "note": "CDC or dual-write",
+          "icon": "db"
+        },
+        {
+          "label": "Shadow reads",
+          "note": "Compare old vs new",
+          "icon": "eye"
+        },
+        {
+          "label": "Switch reads then writes",
+          "note": "Reversible",
+          "icon": "split"
+        },
+        {
+          "label": "Revoke and drop",
+          "note": "Old tables retired",
+          "icon": "trash"
+        }
+      ],
+      "caption": "Move ownership step by verified step."
+    },
+    {
+      "q": "How do you handle noisy neighbours in a multi-tenant system?",
+      "kind": "hub",
+      "root": {
+        "label": "Noisy tenant",
+        "note": "Measure usage per tenant",
+        "icon": "users"
+      },
+      "nodes": [
+        {
+          "label": "Quotas & rate limits",
+          "note": "Per tenant",
+          "icon": "speed"
+        },
+        {
+          "label": "Fair-share queues",
+          "note": "Weight per tenant",
+          "icon": "queue"
+        },
+        {
+          "label": "Bulkheaded workers",
+          "note": "Separate pools",
+          "icon": "shield"
+        },
+        {
+          "label": "Query timeouts",
+          "note": "Cap runaway work",
+          "icon": "timer"
+        },
+        {
+          "label": "Dedicated cell",
+          "note": "Move outliers out",
+          "icon": "box"
+        }
+      ],
+      "caption": "Cap the blast radius of any one tenant."
+    },
+    {
+      "q": "How do you evolve event schemas without breaking consumers?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Add optional field",
+          "note": "With a default",
+          "icon": "code"
+        },
+        {
+          "label": "Registry checks",
+          "note": "Compatibility in CI",
+          "icon": "check"
+        },
+        {
+          "label": "Breaking change?",
+          "note": "Publish OrderPlacedV2 too",
+          "icon": "split"
+        },
+        {
+          "label": "Migrate consumers",
+          "note": "They ignore unknown fields",
+          "icon": "users"
+        },
+        {
+          "label": "Retire V1",
+          "icon": "trash"
+        }
+      ],
+      "edges": [
+        "checked",
+        "if breaking",
+        "then",
+        "finally"
+      ],
+      "caption": "Additive changes only; version the rest."
+    },
+    {
+      "q": "Domain events vs integration events?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Domain events",
+          "note": "LineItemAdded: internal",
+          "icon": "event"
+        },
+        {
+          "label": "Translator",
+          "note": "At the context edge",
+          "icon": "filter"
+        },
+        {
+          "label": "Integration event",
+          "note": "OrderSubmitted v1: contract",
+          "icon": "send"
+        },
+        {
+          "label": "Other contexts",
+          "note": "Depend on the contract",
+          "icon": "users"
+        }
+      ],
+      "edges": [
+        "many",
+        "one stable",
+        "consumed by"
+      ],
+      "caption": "Keep the internal model private."
+    },
+    {
+      "q": "What is a layered (n-tier) architecture, and what is the sinkhole anti-pattern?",
+      "kind": "layers",
+      "nodes": [
+        {
+          "label": "Presentation",
+          "note": "Controllers, views",
+          "icon": "screen"
+        },
+        {
+          "label": "Business",
+          "note": "Rules, services",
+          "icon": "gear"
+        },
+        {
+          "label": "Persistence",
+          "note": "Repositories, ORM",
+          "icon": "box"
+        },
+        {
+          "label": "Database",
+          "icon": "db"
+        }
+      ],
+      "caption": "Sinkhole: requests pass through layers that add nothing."
+    },
+    {
+      "q": "What is the microkernel (plug-in) architecture style?",
+      "kind": "hub",
+      "root": {
+        "label": "Core system",
+        "note": "Runtime + plug-in contract",
+        "icon": "cpu"
+      },
+      "nodes": [
+        {
+          "label": "Plug-in A",
+          "note": "Independent feature",
+          "icon": "plug"
+        },
+        {
+          "label": "Plug-in B",
+          "note": "Customer-specific",
+          "icon": "plug"
+        },
+        {
+          "label": "Third-party plug-in",
+          "note": "Extensions, marketplace",
+          "icon": "puzzle"
+        },
+        {
+          "label": "Registry",
+          "note": "Discovers and loads",
+          "icon": "search"
+        }
+      ],
+      "caption": "IDEs and browsers: stable API, isolated plug-ins."
+    },
+    {
+      "q": "What is the pipes-and-filters architecture style?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Source",
+          "note": "Raw input",
+          "icon": "inbox"
+        },
+        {
+          "label": "Filter: parse",
+          "note": "One transformation",
+          "icon": "filter"
+        },
+        {
+          "label": "Filter: enrich",
+          "note": "One transformation",
+          "icon": "filter"
+        },
+        {
+          "label": "Filter: format",
+          "note": "One transformation",
+          "icon": "filter"
+        },
+        {
+          "label": "Sink",
+          "note": "Output",
+          "icon": "save"
+        }
+      ],
+      "edges": [
+        "pipe",
+        "pipe",
+        "pipe",
+        "pipe"
+      ],
+      "caption": "Like cat | grep | sort: reorder, reuse, scale."
+    },
+    {
+      "q": "Event-driven architecture: broker vs mediator topology?",
+      "kind": "compare",
+      "left": {
+        "title": "Broker",
+        "icon": "stream",
+        "points": [
+          "Publish to Kafka",
+          "Services react freely",
+          "Scales, decoupled",
+          "Flow hard to see"
+        ]
+      },
+      "right": {
+        "title": "Mediator",
+        "icon": "gear",
+        "points": [
+          "Orchestrator directs steps",
+          "Central error handling",
+          "Visible flow",
+          "Coupled to mediator"
+        ]
+      },
+      "verdict": "Broker for scale; mediator for control."
+    },
+    {
+      "q": "SOA vs microservices: what actually differs?",
+      "kind": "compare",
+      "left": {
+        "title": "Classic SOA",
+        "icon": "network",
+        "points": [
+          "Smart ESB in the middle",
+          "Canonical data model",
+          "Shared databases",
+          "Enterprise reuse"
+        ]
+      },
+      "right": {
+        "title": "Microservices",
+        "icon": "puzzle",
+        "points": [
+          "Smart endpoints, dumb pipes",
+          "Each service owns data",
+          "Own deploy pipeline",
+          "One context, one team"
+        ]
+      }
+    },
+    {
+      "q": "What is a serverless (function-based) architecture and when does it fit?",
+      "kind": "flow",
+      "nodes": [
+        {
+          "label": "Trigger",
+          "note": "HTTP, queue, file, schedule",
+          "icon": "bolt"
+        },
+        {
+          "label": "Function instance",
+          "note": "Started on demand",
+          "icon": "function"
+        },
+        {
+          "label": "Managed state",
+          "note": "DynamoDB, S3, queues",
+          "icon": "db"
+        },
+        {
+          "label": "Scale to zero",
+          "note": "Pay per invocation",
+          "icon": "money"
+        }
+      ],
+      "edges": [
+        "invokes",
+        "reads/writes",
+        "idle"
+      ],
+      "caption": "Spiky load and glue: yes. Steady, long, latency-critical: no."
+    },
+    {
+      "q": "What is space-based architecture?",
+      "kind": "hub",
+      "root": {
+        "label": "In-memory data grid",
+        "note": "Replicated across units",
+        "icon": "memory"
+      },
+      "nodes": [
+        {
+          "label": "Processing unit 1",
+          "note": "App + grid replica",
+          "icon": "cpu"
+        },
+        {
+          "label": "Processing unit 2",
+          "note": "App + grid replica",
+          "icon": "cpu"
+        },
+        {
+          "label": "Middleware",
+          "note": "Routing, replication, scaling",
+          "icon": "network"
+        },
+        {
+          "label": "Data pump",
+          "note": "Async writes to the DB",
+          "icon": "send"
+        },
+        {
+          "label": "Database",
+          "note": "Off the hot path",
+          "icon": "db"
+        }
+      ],
+      "caption": "For extreme spikes: ticket sales, auctions."
+    },
+    {
+      "q": "What is a cell-based architecture and why do large platforms use it?",
+      "kind": "hub",
+      "root": {
+        "label": "Cell router",
+        "note": "Tenant -> cell mapping",
+        "icon": "route"
+      },
+      "nodes": [
+        {
+          "label": "Cell 1",
+          "note": "Full stack + own data",
+          "icon": "box"
+        },
+        {
+          "label": "Cell 2",
+          "note": "Full stack + own data",
+          "icon": "box"
+        },
+        {
+          "label": "Cell 3",
+          "note": "Bad deploy stays here",
+          "icon": "warning"
+        },
+        {
+          "label": "New cell",
+          "note": "Add capacity by copying",
+          "icon": "scale"
+        }
+      ],
+      "caption": "A failure hits one cell's users, not everyone."
+    },
+    {
+      "q": "How do you choose an architecture style for a new system?",
+      "kind": "tree",
+      "root": {
+        "label": "Top quality attribute",
+        "icon": "star"
+      },
+      "nodes": [
+        {
+          "label": "Team / domain split",
+          "note": "Modular monolith, services",
+          "icon": "users"
+        },
+        {
+          "label": "Extreme elasticity",
+          "note": "Space-based, serverless",
+          "icon": "scale"
+        },
+        {
+          "label": "Extensibility",
+          "note": "Microkernel",
+          "icon": "plug"
+        },
+        {
+          "label": "Staged data processing",
+          "note": "Pipes and filters",
+          "icon": "filter"
+        },
+        {
+          "label": "Async reactions",
+          "note": "Event-driven",
+          "icon": "event"
+        }
+      ],
+      "caption": "Simplest style meeting the top two; record it in an ADR."
+    },
+    {
+      "q": "Same Clean Architecture in Go, Kotlin and Python: what changes?",
+      "kind": "lanes",
+      "lanes": [
+        {
+          "title": "Go",
+          "icon": "code",
+          "steps": [
+            "Interface at consumer",
+            "Implicit satisfaction",
+            "Wiring in main"
+          ]
+        },
+        {
+          "title": "Kotlin",
+          "icon": "build",
+          "steps": [
+            "Domain module",
+            "suspend + Flow ports",
+            "Spring, Koin, Hilt"
+          ]
+        },
+        {
+          "title": "Python",
+          "icon": "function",
+          "steps": [
+            "typing.Protocol ports",
+            "Depends() / bootstrap",
+            "import-linter rules"
+          ]
+        }
+      ],
+      "caption": "Same dependency rule, different idioms."
+    }
+  ]
+}

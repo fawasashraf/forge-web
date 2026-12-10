@@ -1,0 +1,271 @@
+{
+  "key": "flutter",
+  "title": "Flutter",
+  "cards": [
+    {
+      "q": "StatelessWidget vs StatefulWidget: what is the real difference?",
+      "a": "A StatelessWidget builds purely from its constructor config and inherited data. A StatefulWidget pairs an immutable widget with a long-lived State object that survives rebuilds; calling setState marks it dirty so build runs again on the next frame.",
+      "level": "easy"
+    },
+    {
+      "q": "What are Flutter's three trees and what does each do?",
+      "a": "Widgets are cheap immutable descriptions. Elements are the live instances that hold tree position, lifecycle and the link between widget and render object. RenderObjects do layout, painting and hit testing. Rebuilding widgets is cheap because elements and render objects are reused when possible.",
+      "level": "easy"
+    },
+    {
+      "q": "What exactly does setState do?",
+      "a": "It runs the callback synchronously, marks the element dirty and schedules a frame; build runs during that frame, not immediately. It must not be async, and calling it after dispose throws, so check mounted after awaits.",
+      "level": "easy"
+    },
+    {
+      "q": "Why prefer const constructors for widgets?",
+      "a": "Const widgets are canonicalized compile-time instances. When the same const instance appears on rebuild, the framework sees an identical widget and skips rebuilding that subtree, saving both allocation and build work.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a BuildContext?",
+      "a": "It is the Element for a widget, exposed as a handle to its location in the tree. It is used to look up ancestors (Theme.of, Navigator.of, providers). Its position matters: a context above a Scaffold cannot find that Scaffold.",
+      "level": "easy"
+    },
+    {
+      "q": "Hot reload vs hot restart vs full rebuild?",
+      "a": "Hot reload injects changed Dart code into the running VM and rebuilds widgets while keeping state; main and initState do not rerun. Hot restart reloads code and resets all app state. Native code, plugin or asset-manifest changes need a full rebuild.",
+      "level": "easy"
+    },
+    {
+      "q": "State the core layout rule in Flutter.",
+      "a": "Constraints go down, sizes go up, parent sets position. A parent passes min/max constraints to each child, the child picks a size within them, and the parent decides where to place it. A child cannot choose a size its constraints forbid.",
+      "level": "easy"
+    },
+    {
+      "q": "Expanded vs Flexible?",
+      "a": "Both share leftover main-axis space in a Row/Column by flex factor. Flexible uses FlexFit.loose, so the child may be smaller than its share. Expanded is Flexible with FlexFit.tight, forcing the child to fill its share.",
+      "level": "easy"
+    },
+    {
+      "q": "When do you need a Key?",
+      "a": "When widgets of the same type in a collection are added, removed or reordered and carry state. Without keys, elements match by type and position, so state sticks to the wrong item. Use ValueKey/ObjectKey from stable IDs; avoid UniqueKey in build since it recreates state every time.",
+      "level": "easy"
+    },
+    {
+      "q": "Debug vs profile vs release builds in Flutter?",
+      "a": "Debug uses the JIT with asserts and hot reload, so it is slow and misleading for performance. Profile is AOT-compiled with tracing kept for DevTools. Release is AOT, fully optimized, without debugging. Always measure performance in profile mode on a real device.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Impeller and why did Flutter adopt it?",
+      "a": "Impeller is Flutter's rendering engine replacing Skia. It compiles a small fixed set of shaders ahead of time, removing first-run shader compilation jank. It uses Metal on iOS (no Skia fallback) and Vulkan on modern Android, with an OpenGL ES fallback.",
+      "level": "easy"
+    },
+    {
+      "q": "ListView vs ListView.builder?",
+      "a": "ListView with a children list builds every child up front. ListView.builder builds items lazily as they scroll into view and recycles off-screen ones, so it is the right choice for long or unbounded lists.",
+      "level": "easy"
+    },
+    {
+      "q": "What are platform channels and the main channel types?",
+      "a": "Asynchronous message passing between Dart and host code using a codec. MethodChannel is for request/response calls, EventChannel streams events to Dart, and BasicMessageChannel sends raw messages. Host handlers run on the platform main thread by default.",
+      "level": "easy"
+    },
+    {
+      "q": "Why use MediaQuery.sizeOf(context) instead of MediaQuery.of(context).size?",
+      "a": "The aspect-specific accessors register a dependency only on that property, so the widget rebuilds when size changes but not when unrelated values like keyboard insets or text scaling change. MediaQuery.of rebuilds on any change.",
+      "level": "easy"
+    },
+    {
+      "q": "How do you pass build-time configuration such as an API base URL?",
+      "a": "Use --dart-define or --dart-define-from-file and read it with String.fromEnvironment as a compile-time constant, often combined with flavors. These values ship in the binary, so they are not secrets.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the difference between pubspec.yaml and pubspec.lock?",
+      "a": "pubspec.yaml declares dependency constraints; pubspec.lock records the exact resolved versions. Commit the lock file for apps so builds are reproducible; packages usually do not commit it so they are tested against a range.",
+      "level": "easy"
+    },
+    {
+      "q": "Why is creating a Future inside build for FutureBuilder a bug?",
+      "a": "build can run many times (parent rebuilds, theme or MediaQuery changes), and each run creates a new Future, restarting the work and flickering the loading state. Create the Future once in initState or in a state-management layer and pass it in.",
+      "level": "medium"
+    },
+    {
+      "q": "How does InheritedWidget propagate data efficiently?",
+      "a": "Descendants call dependOnInheritedWidgetOfExactType, which is an O(1) lookup that also registers a dependency. When the InheritedWidget is replaced and updateShouldNotify returns true, only registered dependents rebuild. Provider and Riverpod's Flutter binding build on this.",
+      "level": "medium"
+    },
+    {
+      "q": "List the State lifecycle methods in order.",
+      "a": "createState, initState, didChangeDependencies, build, then didUpdateWidget when the parent rebuilds with a new config, setState-driven builds, deactivate when removed (activate if reinserted in the same frame via GlobalKey), and dispose. Release controllers and subscriptions in dispose.",
+      "level": "medium"
+    },
+    {
+      "q": "What is didUpdateWidget for?",
+      "a": "It is called when the parent rebuilds with a new widget of the same runtimeType and key, reusing this State. Compare oldWidget with widget to react to config changes, e.g. resubscribe to a new stream or update a controller.",
+      "level": "medium"
+    },
+    {
+      "q": "What is the 'BuildContext across async gaps' issue and the fix?",
+      "a": "After an await, the widget may have been disposed, so using its context (Navigator, ScaffoldMessenger) can throw or act on a dead tree. Check context.mounted (or State.mounted) after the await, or capture what you need before awaiting.",
+      "level": "medium"
+    },
+    {
+      "q": "Why does a ListView inside a Column throw an unbounded height error?",
+      "a": "Column gives children unbounded vertical constraints and ListView wants to be as tall as possible, so its height is infinite. Wrap it in Expanded or a fixed-height box. shrinkWrap also works but forces laying out all items.",
+      "level": "medium"
+    },
+    {
+      "q": "Why is shrinkWrap: true on large lists a performance problem?",
+      "a": "The list must lay out every child to compute its total extent, so laziness is lost and cost grows with item count. For mixed scrolling content, use a CustomScrollView with slivers (SliverList, SliverToBoxAdapter) instead.",
+      "level": "medium"
+    },
+    {
+      "q": "What are slivers and when would you use them?",
+      "a": "Slivers are scroll-aware pieces of a viewport that lay out with sliver constraints. CustomScrollView combines SliverAppBar, SliverList, SliverGrid and others into one lazily built scroll, e.g. a collapsing header above a grid and a list.",
+      "level": "medium"
+    },
+    {
+      "q": "What does RepaintBoundary do and when is it worth it?",
+      "a": "It gives a subtree its own layer so it repaints independently of its surroundings. It helps when a small area repaints often (animations, tickers) next to static content. Each boundary costs memory and compositing, so verify with DevTools' highlight repaints.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you diagnose jank in a Flutter app?",
+      "a": "Run in profile mode on a real device and open DevTools Performance. Find slow frames: long UI (Dart) time points to heavy build, layout or sync work; long raster time points to costly painting like saveLayer, clips or shadows. Then trace into the CPU profile or timeline events.",
+      "level": "medium"
+    },
+    {
+      "q": "If Dart is async, why can heavy JSON parsing still freeze the UI?",
+      "a": "async/await only schedules work on the same isolate's event loop; it is not parallel. CPU-bound work still blocks frames. Move it to another isolate with Isolate.run (or compute), which runs it on a separate thread with its own heap.",
+      "level": "medium"
+    },
+    {
+      "q": "Isolate.run vs compute vs Isolate.spawn?",
+      "a": "compute is Flutter's helper for one-off work; Isolate.run is the newer Dart API for the same and handles errors cleanly. Both spawn, return one result and exit. For a long-lived worker handling many messages, use Isolate.spawn with SendPort/ReceivePort to avoid repeated spawn cost.",
+      "level": "medium"
+    },
+    {
+      "q": "Why does AnimationController need vsync?",
+      "a": "vsync takes a TickerProvider so ticks align with frames and stop when the widget is not visible (e.g. a route underneath), saving CPU and battery. Use SingleTickerProviderStateMixin or TickerProviderStateMixin, and dispose the controller.",
+      "level": "medium"
+    },
+    {
+      "q": "Implicit vs explicit animations?",
+      "a": "Implicit ones (AnimatedContainer, AnimatedOpacity, TweenAnimationBuilder) animate automatically when a property changes and manage the controller for you. Explicit ones use an AnimationController with transitions for repeat, reverse, sequencing or gesture-driven control.",
+      "level": "medium"
+    },
+    {
+      "q": "Navigator 1.0 vs the Router API (Navigator 2.0)?",
+      "a": "Navigator 1.0 is imperative push/pop. The Router API is declarative: app state produces a list of pages and URL changes are parsed into state, which handles web URLs, deep links and complex back stacks. Packages like go_router wrap it in simpler route definitions.",
+      "level": "medium"
+    },
+    {
+      "q": "What is Pigeon and why use it over raw MethodChannels?",
+      "a": "Pigeon generates type-safe host and Dart code for platform channels from a Dart interface definition. It removes stringly typed method names and manual map serialization, so mismatches become compile errors rather than runtime failures.",
+      "level": "medium"
+    },
+    {
+      "q": "When would you use dart:ffi instead of platform channels?",
+      "a": "FFI calls C APIs directly and synchronously with no message serialization, which suits native libraries (crypto, SQLite, image codecs) and hot paths. Platform channels suit platform SDK calls in Kotlin/Swift. ffigen and jnigen generate bindings.",
+      "level": "medium"
+    },
+    {
+      "q": "Compare Bloc and Riverpod for state management.",
+      "a": "Bloc models events in and states out through streams, giving strong structure, traceability and easy testing at the cost of boilerplate. Riverpod offers compile-safe providers outside the widget tree, with caching, auto-dispose and dependency overrides, and is more flexible but less prescriptive.",
+      "level": "medium"
+    },
+    {
+      "q": "When are ValueNotifier and ListenableBuilder enough?",
+      "a": "For local or small shared state, a ChangeNotifier/ValueNotifier with ListenableBuilder or ValueListenableBuilder rebuilds just the listening subtree with no packages. It lacks built-in async states, scoping and dependency management, so it gets unwieldy in large apps.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you obfuscate a Flutter release and still read crash stacks?",
+      "a": "Build with --obfuscate and --split-debug-info=<dir>. Symbol files are written to that dir; keep them per version and upload to your crash reporter, or use flutter symbolize. Obfuscation only renames symbols; it does not protect secrets.",
+      "level": "medium"
+    },
+    {
+      "q": "How would you reduce a Flutter app's download size?",
+      "a": "Measure with --analyze-size and DevTools' app size tool. Ship an Android App Bundle so ABIs are split per device, compress or drop assets, rely on icon tree shaking, audit heavy plugins, and consider deferred components for rarely used features.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you make a Flutter app accessible?",
+      "a": "Flutter builds a semantics tree mapped to TalkBack and VoiceOver. Use Semantics, labels and tooltips for icons, keep tap targets at least 48x48, support text scaling via TextScaler without overflow, and check contrast. Test with a screen reader and guideline tests.",
+      "level": "medium"
+    },
+    {
+      "q": "How is localization set up in Flutter?",
+      "a": "Add flutter_localizations and enable generation, write ARB files per locale, and the gen-l10n tool generates a typed AppLocalizations class. Register its delegates and supported locales on MaterialApp. ICU syntax handles plurals and gender.",
+      "level": "medium"
+    },
+    {
+      "q": "How does Flutter decide whether to reuse an Element on rebuild?",
+      "a": "Widget.canUpdate returns true if the old and new widgets share runtimeType and key; the element is then updated in place and keeps its State and render object. Otherwise the old element is unmounted and a new subtree is inflated, losing state.",
+      "level": "hard"
+    },
+    {
+      "q": "What does a GlobalKey give you and what does it cost?",
+      "a": "It is unique app-wide and lets a widget move to a new parent while keeping its State, or reach its State/context from outside. It costs global registry bookkeeping and reparenting work, duplicates crash, and reaching into State breaks encapsulation.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a relayout boundary?",
+      "a": "A render object whose size cannot change its parent's layout: tight constraints, sizedByParent, or a parent that ignores its size (parentUsesSize false). When something inside it needs layout, the dirty marking stops there, so relayout does not spread up the tree.",
+      "level": "hard"
+    },
+    {
+      "q": "Why is saveLayer expensive and what triggers it?",
+      "a": "It renders into an offscreen buffer and switches render targets, which is costly on the GPU. Opacity with children, ShaderMask, ColorFilter, some BackdropFilter use and Clip.antiAliasWithSaveLayer can trigger it. Prefer color alpha, FadeTransition or simpler clips.",
+      "level": "hard"
+    },
+    {
+      "q": "Describe the phases of a Flutter frame.",
+      "a": "On vsync the scheduler runs transient callbacks (animation tickers), then microtasks, then persistent callbacks where the pipeline builds dirty elements, lays out, composites and paints into a layer tree sent to the raster thread. Post-frame callbacks run last.",
+      "level": "hard"
+    },
+    {
+      "q": "Which threads does the Flutter engine use on mobile today?",
+      "a": "Since Flutter 3.29 on Android and iOS, Dart runs on the platform main thread instead of a separate UI thread. Rasterization uses a raster thread and resource loading an IO thread. Long Dart work still blocks frames, so heavy work belongs in isolates.",
+      "level": "hard"
+    },
+    {
+      "q": "Why did Skia cause first-run jank that Impeller avoids?",
+      "a": "Skia generated and compiled shaders at runtime the first time an effect appeared, which could stall a frame; SkSL warm-up was a fragile workaround. Impeller compiles all its shaders when the engine is built, so there is no runtime shader compilation.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you find memory leaks in a Flutter app?",
+      "a": "Typical causes are undisposed controllers, uncancelled stream subscriptions and timers, and closures retaining State or context. Use DevTools Memory to take and diff heap snapshots after repeating a flow, and enable leak_tracker in widget tests to flag undisposed objects.",
+      "level": "hard"
+    },
+    {
+      "q": "Name changes hot reload cannot apply and why.",
+      "a": "Code in main or initState that already ran does not rerun, and initialized globals or statics keep old values. Changing a class to an enum, generic type parameters or native code needs a restart or rebuild, since reload only swaps code in the live VM.",
+      "level": "hard"
+    },
+    {
+      "q": "When would you write a custom RenderObject?",
+      "a": "When composition, CustomPaint, CustomMultiChildLayout or Flow cannot express the layout or painting efficiently, e.g. text-aware or highly dynamic layouts. You implement performLayout, paint and hit testing, and must handle intrinsics, semantics and repaint marking yourself.",
+      "level": "hard"
+    },
+    {
+      "q": "What are Flutter web's current renderers?",
+      "a": "CanvasKit (Skia compiled to WebAssembly) is the default. Building with --wasm compiles Dart to WasmGC and uses the skwasm renderer, falling back to CanvasKit on browsers without WasmGC. The HTML renderer was removed in Flutter 3.29.",
+      "level": "hard"
+    },
+    {
+      "q": "How do platform views affect performance?",
+      "a": "Embedding native views (maps, web views) means compositing native and Flutter content, which adds extra layers, synchronization and on Android modes with different trade-offs between fidelity and frame rate. Keep their number low and avoid animating or overlaying them heavily.",
+      "level": "hard"
+    },
+    {
+      "q": "In add-to-app, why pre-warm and cache a FlutterEngine?",
+      "a": "Starting an engine and running Dart takes noticeable time and memory, so creating one when the screen opens shows a blank delay. Pre-warm and cache it at startup. FlutterEngineGroup lets multiple engines share resources, making extra instances cheaper.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you implement verified deep links in a Flutter app?",
+      "a": "Host assetlinks.json for Android App Links and an apple-app-site-association file for iOS Universal Links on your domain, declare intent filters and associated domains, then let the Router (e.g. go_router) map the incoming path to routes, with guards for auth.",
+      "level": "hard"
+    }
+  ]
+}

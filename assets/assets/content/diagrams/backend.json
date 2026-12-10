@@ -1,0 +1,876 @@
+{
+ "key": "backend",
+ "diagrams": [
+  {
+   "q": "What happens end to end when a client calls https://api.example.com/orders?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "DNS lookup",
+     "note": "Name to IP of CDN or load balancer",
+     "icon": "search"
+    },
+    {
+     "label": "TLS connection",
+     "note": "TCP+TLS or QUIC handshake",
+     "icon": "lock"
+    },
+    {
+     "label": "Load balancer",
+     "note": "Terminates TLS, picks healthy node",
+     "icon": "split"
+    },
+    {
+     "label": "App server",
+     "note": "Middleware, then route handler",
+     "icon": "gear"
+    },
+    {
+     "label": "Service + database",
+     "note": "Business logic, queries",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "IP",
+    "encrypted",
+    "forward",
+    "call"
+   ],
+   "caption": "Each hop adds latency and a failure mode: give each a timeout."
+  },
+  {
+   "q": "Why should application servers be stateless, and where does session state go?",
+   "kind": "compare",
+   "left": {
+    "title": "Stateful server",
+    "icon": "memory",
+    "points": [
+     "Session in local memory",
+     "Needs sticky sessions",
+     "Restart logs users out",
+     "Hard to scale out"
+    ]
+   },
+   "right": {
+    "title": "Stateless server",
+    "icon": "cloud",
+    "points": [
+     "Session in Redis/DB or token",
+     "Any instance serves any request",
+     "Free to scale and redeploy",
+     "Local cache = optional only"
+    ]
+   },
+   "verdict": "Keep state in shared stores so instances are disposable."
+  },
+  {
+   "q": "What is middleware in a backend web framework?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Error handler",
+     "note": "Outermost: catches everything",
+     "icon": "error"
+    },
+    {
+     "label": "Logging + request ID",
+     "note": "Trace every request",
+     "icon": "doc"
+    },
+    {
+     "label": "Auth + rate limit",
+     "note": "Reject early, cheaply",
+     "icon": "shield"
+    },
+    {
+     "label": "Body parsing",
+     "note": "JSON, validation",
+     "icon": "filter"
+    },
+    {
+     "label": "Route handler",
+     "note": "Business logic",
+     "icon": "function"
+    }
+   ],
+   "caption": "A request passes down the layers; the response passes back up."
+  },
+  {
+   "q": "Why move work into a background job instead of doing it in the request?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Request arrives",
+     "note": "POST /orders",
+     "icon": "api"
+    },
+    {
+     "label": "Save + enqueue job",
+     "note": "Same transaction or outbox",
+     "icon": "queue"
+    },
+    {
+     "label": "Respond fast",
+     "note": "201 or 202 to the client",
+     "icon": "send"
+    },
+    {
+     "label": "Worker processes",
+     "note": "Email, resize, third-party call",
+     "icon": "gear"
+    },
+    {
+     "label": "Retry or dead-letter",
+     "note": "Job must be idempotent",
+     "icon": "refresh"
+    }
+   ],
+   "edges": [
+    "validate",
+    "return",
+    "async",
+    "on failure"
+   ],
+   "caption": "Keep the request path short; push slow work to workers."
+  },
+  {
+   "q": "Queue vs pub/sub: what is the difference?",
+   "kind": "compare",
+   "left": {
+    "title": "Work queue",
+    "icon": "queue",
+    "points": [
+     "Each message to one consumer",
+     "Competing consumers share load",
+     "SQS, RabbitMQ queue",
+     "Use for jobs/tasks"
+    ]
+   },
+   "right": {
+    "title": "Pub/sub",
+    "icon": "stream",
+    "points": [
+     "Each message to every subscriber",
+     "Independent services react",
+     "SNS, Kafka consumer groups",
+     "Use for events/fan-out"
+    ]
+   },
+   "verdict": "One worker must do it: queue. Many services care: pub/sub."
+  },
+  {
+   "q": "Why must every outbound network call have a timeout?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Dependency gets slow",
+     "note": "No timeout set",
+     "icon": "clock"
+    },
+    {
+     "label": "Requests pile up",
+     "note": "Threads, sockets held",
+     "icon": "queue"
+    },
+    {
+     "label": "Pool exhausted",
+     "note": "Caller stops serving",
+     "icon": "warning"
+    },
+    {
+     "label": "Caller fails too",
+     "note": "Outage cascades upstream",
+     "icon": "error"
+    }
+   ],
+   "edges": [
+    "wait",
+    "grow",
+    "fail"
+   ],
+   "caption": "Timeouts bound the damage; a timeout means \"outcome unknown\"."
+  },
+  {
+   "q": "Monolith vs microservices: what are the trade-offs?",
+   "kind": "compare",
+   "left": {
+    "title": "Modular monolith",
+    "icon": "box",
+    "points": [
+     "One deploy, local calls",
+     "Real DB transactions",
+     "Easy debugging",
+     "Teams share a release"
+    ]
+   },
+   "right": {
+    "title": "Microservices",
+    "icon": "puzzle",
+    "points": [
+     "Independent deploy and scale",
+     "Network failures, retries",
+     "Eventual consistency",
+     "Tracing, ops overhead"
+    ]
+   },
+   "verdict": "Start modular; split where team or scaling pain is proven."
+  },
+  {
+   "q": "What does 12-factor config mean in practice?",
+   "kind": "hub",
+   "root": {
+    "label": "One build artifact",
+    "note": "Same image in every environment",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "Env variables",
+     "note": "DB_URL, API endpoints",
+     "icon": "gear"
+    },
+    {
+     "label": "Secret manager",
+     "note": "Injected at runtime, not committed",
+     "icon": "key"
+    },
+    {
+     "label": "Validate at startup",
+     "note": "Fail fast if missing",
+     "icon": "check"
+    },
+    {
+     "label": "Dev / staging / prod",
+     "note": "Differ only by config",
+     "icon": "cloud"
+    }
+   ],
+   "caption": "Code is identical everywhere; only the environment changes."
+  },
+  {
+   "q": "What is a webhook?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Event at provider",
+     "note": "payment.succeeded",
+     "icon": "event"
+    },
+    {
+     "label": "POST to your URL",
+     "note": "JSON payload + signature",
+     "icon": "send"
+    },
+    {
+     "label": "Verify + store",
+     "note": "Dedupe by event ID",
+     "icon": "shield"
+    },
+    {
+     "label": "Return 2xx fast",
+     "note": "Else provider retries",
+     "icon": "check"
+    },
+    {
+     "label": "Process async",
+     "note": "Worker handles the event",
+     "icon": "gear"
+    }
+   ],
+   "edges": [
+    "triggers",
+    "arrives",
+    "ack",
+    "enqueue"
+   ],
+   "caption": "Expect retries, duplicates and out-of-order delivery."
+  },
+  {
+   "q": "What does at-least-once delivery mean for a message consumer?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Broker delivers",
+     "note": "Message becomes invisible",
+     "icon": "send"
+    },
+    {
+     "label": "Consumer does work",
+     "note": "Writes DB, calls APIs",
+     "icon": "gear"
+    },
+    {
+     "label": "Ack after commit",
+     "note": "Message removed",
+     "icon": "check"
+    },
+    {
+     "label": "Crash before ack",
+     "note": "Visibility timeout expires",
+     "icon": "error"
+    }
+   ],
+   "edges": [
+    "process",
+    "ok",
+    "or crash",
+    "redeliver"
+   ],
+   "caption": "Duplicates are normal: dedupe by message ID or use upserts."
+  },
+  {
+   "q": "How do Kafka, RabbitMQ and SQS differ conceptually?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Kafka",
+     "icon": "stream",
+     "steps": [
+      "Append-only log",
+      "Retained, replayable",
+      "Consumer-tracked offsets",
+      "Order per partition"
+     ]
+    },
+    {
+     "title": "RabbitMQ",
+     "icon": "route",
+     "steps": [
+      "Exchanges route to queues",
+      "Deleted on ack",
+      "Fanout, topic, direct",
+      "Push to consumers"
+     ]
+    },
+    {
+     "title": "SQS",
+     "icon": "cloud",
+     "steps": [
+      "Managed AWS queue",
+      "Visibility timeout",
+      "DLQ built in",
+      "FIFO per message group"
+     ]
+    }
+   ],
+   "caption": "Need replay and streams: Kafka. Routing: RabbitMQ. Zero ops: SQS."
+  },
+  {
+   "q": "How does a server implement an idempotency key?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Request + key",
+     "note": "Idempotency-Key header",
+     "icon": "key"
+    },
+    {
+     "label": "Insert key row",
+     "note": "Unique constraint, body hash",
+     "icon": "db"
+    },
+    {
+     "label": "Key exists?",
+     "note": "Replay stored response",
+     "icon": "cache"
+    },
+    {
+     "label": "Do the work",
+     "note": "Charge, create order",
+     "icon": "gear"
+    },
+    {
+     "label": "Save response",
+     "note": "Same transaction, TTL",
+     "icon": "save"
+    }
+   ],
+   "edges": [
+    "lookup",
+    "conflict",
+    "new",
+    "commit"
+   ],
+   "caption": "Same key + same body = same response, executed once."
+  },
+  {
+   "q": "Why retry with exponential backoff and jitter, and what should not be retried?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Call fails",
+     "note": "Timeout, 503, 429?",
+     "icon": "error"
+    },
+    {
+     "label": "Retryable?",
+     "note": "No for 400, 401, 422",
+     "icon": "filter"
+    },
+    {
+     "label": "Wait base * 2^n",
+     "note": "Capped, plus random jitter",
+     "icon": "timer"
+    },
+    {
+     "label": "Retry",
+     "note": "Idempotent operations only",
+     "icon": "refresh"
+    },
+    {
+     "label": "Give up after N",
+     "note": "Surface or dead-letter",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "classify",
+    "yes",
+    "then",
+    "still failing"
+   ],
+   "caption": "Jitter stops thousands of clients retrying in lockstep."
+  },
+  {
+   "q": "How does the token bucket algorithm work?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Refill at R/sec",
+     "note": "Up to capacity B",
+     "icon": "refresh"
+    },
+    {
+     "label": "Request arrives",
+     "note": "Per user or API key",
+     "icon": "api"
+    },
+    {
+     "label": "Take one token",
+     "note": "Allowed",
+     "icon": "check"
+    },
+    {
+     "label": "Bucket empty",
+     "note": "Reject with 429",
+     "icon": "block"
+    }
+   ],
+   "edges": [
+    "wait",
+    "has token?",
+    "next",
+    "refills"
+   ],
+   "caption": "Bursts up to B, average rate R; refill computed lazily."
+  },
+  {
+   "q": "Which caching layers sit between a user and the database?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Client / browser cache",
+     "note": "Cache-Control, ETag",
+     "icon": "phone"
+    },
+    {
+     "label": "CDN edge",
+     "note": "Static and public GETs",
+     "icon": "cloud"
+    },
+    {
+     "label": "In-process cache",
+     "note": "Per instance, fastest",
+     "icon": "memory"
+    },
+    {
+     "label": "Redis",
+     "note": "Shared across instances",
+     "icon": "cache"
+    },
+    {
+     "label": "Database",
+     "note": "Buffer cache, source of truth",
+     "icon": "db"
+    }
+   ],
+   "caption": "Closer to the user = faster but harder to invalidate."
+  },
+  {
+   "q": "How do you invalidate a Redis cache entry when the data changes?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Write to database",
+     "note": "Commit first",
+     "icon": "db"
+    },
+    {
+     "label": "Delete cache key",
+     "note": "Not update: avoids races",
+     "icon": "trash"
+    },
+    {
+     "label": "Next read misses",
+     "note": "Load from DB",
+     "icon": "search"
+    },
+    {
+     "label": "Repopulate with TTL",
+     "note": "TTL bounds missed deletes",
+     "icon": "cache"
+    }
+   ],
+   "edges": [
+    "after commit",
+    "later",
+    "set"
+   ],
+   "caption": "Delete after commit; TTL is the safety net."
+  },
+  {
+   "q": "How does cursor pagination work under the hood?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "First page",
+     "note": "ORDER BY created_at, id LIMIT n",
+     "icon": "db"
+    },
+    {
+     "label": "Encode last row",
+     "note": "base64 of (ts, id) = cursor",
+     "icon": "code"
+    },
+    {
+     "label": "Client sends cursor",
+     "note": "?after=eyJ0cyI6...",
+     "icon": "phone"
+    },
+    {
+     "label": "Keyset query",
+     "note": "WHERE (ts, id) < (:ts, :id)",
+     "icon": "search"
+    }
+   ],
+   "edges": [
+    "last row",
+    "return",
+    "next page"
+   ],
+   "caption": "Index seek at any depth; no skipped or repeated rows."
+  },
+  {
+   "q": "Sync vs async communication between services?",
+   "kind": "compare",
+   "left": {
+    "title": "Sync (REST/gRPC)",
+    "icon": "api",
+    "points": [
+     "Immediate answer",
+     "Availability coupled",
+     "Latency adds up",
+     "Simple to trace"
+    ]
+   },
+   "right": {
+    "title": "Async (events/queues)",
+    "icon": "queue",
+    "points": [
+     "Decoupled in time",
+     "Absorbs traffic spikes",
+     "Eventually consistent",
+     "Needs idempotent consumers"
+    ]
+   },
+   "verdict": "User waits for the answer: sync. Side effects: async."
+  },
+  {
+   "q": "How do pre-signed URLs work for file uploads?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Client asks API",
+     "note": "POST /uploads",
+     "icon": "phone"
+    },
+    {
+     "label": "Server signs URL",
+     "note": "Auth check, key, expiry, size",
+     "icon": "key"
+    },
+    {
+     "label": "Upload to storage",
+     "note": "PUT bytes directly to S3",
+     "icon": "cloud"
+    },
+    {
+     "label": "Storage event",
+     "note": "Or client confirm call",
+     "icon": "event"
+    },
+    {
+     "label": "Validate + record",
+     "note": "Scan, check type, save row",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "authorized",
+    "URL",
+    "stored",
+    "process"
+   ],
+   "caption": "Bytes skip your servers; your API only signs and verifies."
+  },
+  {
+   "q": "What states does a circuit breaker move through?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Closed",
+     "note": "Calls pass, failures counted",
+     "icon": "play"
+    },
+    {
+     "label": "Open",
+     "note": "Fail fast or fallback",
+     "icon": "stop"
+    },
+    {
+     "label": "Half-open",
+     "note": "A few trial calls",
+     "icon": "pause"
+    }
+   ],
+   "edges": [
+    "threshold hit",
+    "cool-down ends",
+    "success closes / failure reopens"
+   ],
+   "caption": "Fail fast while the dependency recovers."
+  },
+  {
+   "q": "How do you verify that a webhook really came from the sender?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Read raw body",
+     "note": "Before JSON parsing",
+     "icon": "doc"
+    },
+    {
+     "label": "Recompute HMAC",
+     "note": "SHA-256 with shared secret",
+     "icon": "key"
+    },
+    {
+     "label": "Constant-time compare",
+     "note": "Against signature header",
+     "icon": "shield"
+    },
+    {
+     "label": "Check timestamp",
+     "note": "Reject if older than ~5 min",
+     "icon": "clock"
+    },
+    {
+     "label": "Dedupe event ID",
+     "note": "Then process",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "sign",
+    "compare",
+    "fresh?",
+    "accept"
+   ],
+   "caption": "Raw bytes, constant-time compare, timestamp window."
+  },
+  {
+   "q": "What is a dead-letter queue and how do you handle poison messages?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Message fails",
+     "note": "Bad payload or bug",
+     "icon": "error"
+    },
+    {
+     "label": "Redelivered",
+     "note": "Receive count grows",
+     "icon": "refresh"
+    },
+    {
+     "label": "Max receives hit",
+     "note": "e.g. maxReceiveCount = 5",
+     "icon": "warning"
+    },
+    {
+     "label": "Moved to DLQ",
+     "note": "Main queue keeps flowing",
+     "icon": "inbox"
+    },
+    {
+     "label": "Alert, fix, redrive",
+     "note": "Never drop silently",
+     "icon": "tool"
+    }
+   ],
+   "edges": [
+    "retry",
+    "limit",
+    "move",
+    "investigate"
+   ],
+   "caption": "Isolate poison messages so the queue keeps moving."
+  },
+  {
+   "q": "What is a retry storm and how do you stop retries from amplifying an outage?",
+   "kind": "hub",
+   "root": {
+    "label": "Stop a retry storm",
+    "note": "3 retries x 4 layers = 81x",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Retry at one layer",
+     "note": "Others fail fast",
+     "icon": "filter"
+    },
+    {
+     "label": "Backoff + jitter",
+     "note": "Spread attempts out",
+     "icon": "timer"
+    },
+    {
+     "label": "Retry budget",
+     "note": "e.g. max 10% extra load",
+     "icon": "chart"
+    },
+    {
+     "label": "Propagate deadlines",
+     "note": "Stop doomed work",
+     "icon": "clock"
+    },
+    {
+     "label": "Circuit breaker",
+     "note": "Shed load from sick service",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Retries multiply per layer; budget them."
+  },
+  {
+   "q": "How do you shut a server or worker down gracefully during a deploy?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "SIGTERM received",
+     "note": "Deploy or scale-in",
+     "icon": "stop"
+    },
+    {
+     "label": "Fail readiness",
+     "note": "LB stops new traffic",
+     "icon": "eye"
+    },
+    {
+     "label": "Stop intake",
+     "note": "No new conns or messages",
+     "icon": "block"
+    },
+    {
+     "label": "Drain in-flight",
+     "note": "Within grace period",
+     "icon": "timer"
+    },
+    {
+     "label": "Close + exit",
+     "note": "Unacked jobs redeliver",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "then",
+    "then",
+    "wait",
+    "done"
+   ],
+   "caption": "Drain, do not drop: unfinished work must be re-queued."
+  },
+  {
+   "q": "How do you keep per-entity ordering with competing consumers?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Partition A: order 17",
+     "icon": "stream",
+     "steps": [
+      "created",
+      "paid",
+      "shipped"
+     ]
+    },
+    {
+     "title": "Partition B: order 42",
+     "icon": "stream",
+     "steps": [
+      "created",
+      "cancelled"
+     ]
+    },
+    {
+     "title": "Partition C: order 99",
+     "icon": "stream",
+     "steps": [
+      "created",
+      "paid"
+     ]
+    }
+   ],
+   "caption": "Same key, same lane: ordered per entity, parallel across entities."
+  },
+  {
+   "q": "How do you migrate from a monolith to services without a big-bang rewrite?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Gateway in front",
+     "note": "All traffic via router",
+     "icon": "route"
+    },
+    {
+     "label": "Pick a seam",
+     "note": "Low-coupling bounded context",
+     "icon": "search"
+    },
+    {
+     "label": "Build new service",
+     "note": "Own data, synced via CDC",
+     "icon": "build"
+    },
+    {
+     "label": "Route its endpoints",
+     "note": "Monolith serves the rest",
+     "icon": "split"
+    },
+    {
+     "label": "Retire old code",
+     "note": "Repeat per context",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "then",
+    "extract",
+    "switch",
+    "repeat"
+   ],
+   "caption": "Small reversible steps; the monolith shrinks over time."
+  }
+ ]
+}

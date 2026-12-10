@@ -1,0 +1,1302 @@
+{
+ "key": "ai_systems",
+ "diagrams": [
+  {
+   "q": "What does self-attention do in a transformer, intuitively?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Tokens to vectors",
+     "note": "Embedding plus position",
+     "icon": "text"
+    },
+    {
+     "label": "Query, key, value",
+     "note": "Three projections per token",
+     "icon": "split"
+    },
+    {
+     "label": "Score query vs keys",
+     "note": "Dot products, then softmax",
+     "icon": "chart"
+    },
+    {
+     "label": "Weighted mix of values",
+     "note": "Context-aware token vector",
+     "icon": "merge"
+    },
+    {
+     "label": "Repeat per head, layer",
+     "note": "Many relations in parallel",
+     "icon": "layers"
+    }
+   ],
+   "edges": [
+    "project",
+    "compare",
+    "weights",
+    "stack"
+   ],
+   "caption": "Every token looks at every other token and borrows what is relevant."
+  },
+  {
+   "q": "What is top-p (nucleus) sampling, and how does it differ from top-k?",
+   "kind": "compare",
+   "left": {
+    "title": "Top-k",
+    "icon": "filter",
+    "points": [
+     "Keep the k likeliest tokens",
+     "Fixed size every step",
+     "Too tight or too loose"
+    ]
+   },
+   "right": {
+    "title": "Top-p (nucleus)",
+    "icon": "sparkle",
+    "points": [
+     "Keep tokens summing to p",
+     "Set size adapts to certainty",
+     "Common default with temp"
+    ]
+   },
+   "verdict": "Prefer top-p; adjust it or temperature, not both."
+  },
+  {
+   "q": "What does a vector index store, and what does a query return?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Item text",
+     "note": "Doc chunk, product, note",
+     "icon": "doc"
+    },
+    {
+     "label": "Embedding model",
+     "note": "Same model for docs and queries",
+     "icon": "brain"
+    },
+    {
+     "label": "Index: id, vector, meta",
+     "note": "HNSW, IVF or flat",
+     "icon": "db"
+    },
+    {
+     "label": "Query vector",
+     "note": "Embedded search text",
+     "icon": "search"
+    },
+    {
+     "label": "Top-k ids + scores",
+     "note": "Neighbours, not answers",
+     "icon": "filter"
+    }
+   ],
+   "edges": [
+    "embed",
+    "insert",
+    "query",
+    "nearest k"
+   ],
+   "caption": "Always embed queries and documents with the same model."
+  },
+  {
+   "q": "In what order should you try prompting, RAG and fine-tuning?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Fine-tuning",
+     "note": "Style, format, narrow skill",
+     "icon": "build"
+    },
+    {
+     "label": "RAG",
+     "note": "Private or fresh knowledge",
+     "icon": "search"
+    },
+    {
+     "label": "Prompting",
+     "note": "Instructions and examples",
+     "icon": "text"
+    },
+    {
+     "label": "Evals",
+     "note": "Prove each step helps",
+     "icon": "test"
+    }
+   ],
+   "caption": "Climb only when the cheaper layer measurably fails."
+  },
+  {
+   "q": "What is parameter-efficient fine-tuning (PEFT)?",
+   "kind": "compare",
+   "left": {
+    "title": "Full fine-tuning",
+    "icon": "build",
+    "points": [
+     "Updates every weight",
+     "Huge GPU memory",
+     "One full copy per task"
+    ]
+   },
+   "right": {
+    "title": "PEFT (e.g. LoRA)",
+    "icon": "puzzle",
+    "points": [
+     "Base frozen, small adapter",
+     "Fits modest hardware",
+     "Swap adapters per task"
+    ]
+   },
+   "verdict": "PEFT is the default; full tuning rarely pays off."
+  },
+  {
+   "q": "What is model distillation?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Task inputs",
+     "note": "Real or synthetic prompts",
+     "icon": "inbox"
+    },
+    {
+     "label": "Teacher model",
+     "note": "Large, slow, accurate",
+     "icon": "brain"
+    },
+    {
+     "label": "Teacher outputs",
+     "note": "Answers or probabilities",
+     "icon": "doc"
+    },
+    {
+     "label": "Train student",
+     "note": "Small model imitates",
+     "icon": "build"
+    },
+    {
+     "label": "Cheap fast student",
+     "note": "Good on this task only",
+     "icon": "speed"
+    }
+   ],
+   "edges": [
+    "label",
+    "collect",
+    "fit",
+    "deploy"
+   ],
+   "caption": "Distillation trades generality for cost and speed."
+  },
+  {
+   "q": "What is a multimodal model?",
+   "kind": "hub",
+   "root": {
+    "label": "Multimodal model",
+    "note": "One context, many inputs",
+    "icon": "brain"
+   },
+   "nodes": [
+    {
+     "label": "Text",
+     "note": "Prompts and answers",
+     "icon": "text"
+    },
+    {
+     "label": "Images",
+     "note": "Screenshots, photos, charts",
+     "icon": "image"
+    },
+    {
+     "label": "Audio",
+     "note": "Speech in, speech out",
+     "icon": "chat"
+    },
+    {
+     "label": "Video",
+     "note": "Sampled frames",
+     "icon": "play"
+    },
+    {
+     "label": "Documents",
+     "note": "PDF pages as images",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Encoders map every modality into the same token space."
+  },
+  {
+   "q": "What is the ReAct pattern for agents?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Thought",
+     "note": "What do I need next?",
+     "icon": "brain"
+    },
+    {
+     "label": "Action",
+     "note": "Call a tool with args",
+     "icon": "tool"
+    },
+    {
+     "label": "Observation",
+     "note": "Tool result into context",
+     "icon": "eye"
+    },
+    {
+     "label": "Answer or repeat",
+     "note": "Stop when enough is known",
+     "icon": "check"
+    }
+   ],
+   "caption": "Each step is grounded in a real tool result."
+  },
+  {
+   "q": "What is human-in-the-loop in an agent workflow?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Agent plans action",
+     "note": "e.g. send an email",
+     "icon": "robot"
+    },
+    {
+     "label": "Risk check",
+     "note": "Irreversible or high impact?",
+     "icon": "shield"
+    },
+    {
+     "label": "Human reviews",
+     "note": "Approve, edit or reject",
+     "icon": "user"
+    },
+    {
+     "label": "Execute",
+     "note": "Only after approval",
+     "icon": "play"
+    },
+    {
+     "label": "Log decision",
+     "note": "Feedback for evals",
+     "icon": "save"
+    }
+   ],
+   "edges": [
+    "propose",
+    "risky: pause",
+    "approved",
+    "record"
+   ],
+   "caption": "Gate the irreversible steps, not every step."
+  },
+  {
+   "q": "Short-term vs long-term memory for an agent?",
+   "kind": "compare",
+   "left": {
+    "title": "Short-term",
+    "icon": "memory",
+    "points": [
+     "The context window",
+     "Current session only",
+     "Trimmed or summarised"
+    ]
+   },
+   "right": {
+    "title": "Long-term",
+    "icon": "db",
+    "points": [
+     "External store",
+     "Retrieved when relevant",
+     "Needs edit and delete"
+    ]
+   },
+   "verdict": "Context for now; a store for what must survive sessions."
+  },
+  {
+   "q": "What is a golden set in LLM evaluation?",
+   "kind": "tree",
+   "root": {
+    "label": "Golden set",
+    "note": "Versioned inputs + criteria",
+    "icon": "star"
+   },
+   "nodes": [
+    {
+     "label": "Common cases",
+     "note": "What most users ask",
+     "icon": "users"
+    },
+    {
+     "label": "Edge cases",
+     "note": "Empty, long, ambiguous",
+     "icon": "warning"
+    },
+    {
+     "label": "Past failures",
+     "note": "Every bug becomes a case",
+     "icon": "error"
+    },
+    {
+     "label": "Adversarial",
+     "note": "Injection, unsafe asks",
+     "icon": "shield"
+    },
+    {
+     "label": "Expected outcome",
+     "note": "Answer or rubric",
+     "icon": "check"
+    }
+   ],
+   "caption": "Small, versioned, refreshed from real traffic."
+  },
+  {
+   "q": "What is a trace in LLM observability?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User request",
+     "note": "Root span, trace id",
+     "icon": "user"
+    },
+    {
+     "label": "Retrieval span",
+     "note": "Query, docs, scores",
+     "icon": "search"
+    },
+    {
+     "label": "Model call span",
+     "note": "Prompt, tokens, latency",
+     "icon": "brain"
+    },
+    {
+     "label": "Tool call span",
+     "note": "Args, result, errors",
+     "icon": "tool"
+    },
+    {
+     "label": "Response span",
+     "note": "Output, cost, feedback",
+     "icon": "chat"
+    }
+   ],
+   "caption": "A trace shows exactly what the model saw and did."
+  },
+  {
+   "q": "Why do cost and latency grow with context length?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Prefill",
+     "icon": "bolt",
+     "steps": [
+      "Read whole prompt at once",
+      "Attention ~ n squared",
+      "Sets time to first token"
+     ]
+    },
+    {
+     "title": "Decode",
+     "icon": "stream",
+     "steps": [
+      "One token per step",
+      "Reads the KV cache",
+      "Sets tokens per second"
+     ]
+    },
+    {
+     "title": "KV cache",
+     "icon": "memory",
+     "steps": [
+      "Keys and values per token",
+      "Grows with context",
+      "Limits concurrency"
+     ]
+    }
+   ],
+   "caption": "Shorter prompts are faster, cheaper and serve more users."
+  },
+  {
+   "q": "Why can temperature 0 still give non-deterministic output?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Temperature 0",
+     "note": "Greedy: pick top token",
+     "icon": "gear"
+    },
+    {
+     "label": "Batched GPU maths",
+     "note": "Order of float sums varies",
+     "icon": "cpu"
+    },
+    {
+     "label": "Near-tie logits flip",
+     "note": "Tiny drift, other token",
+     "icon": "split"
+    },
+    {
+     "label": "Output diverges",
+     "note": "Rest of text changes",
+     "icon": "warning"
+    }
+   ],
+   "edges": [
+    "shared server",
+    "rounding",
+    "cascade"
+   ],
+   "caption": "Pin versions and validate; never assume identical output."
+  },
+  {
+   "q": "How does reciprocal rank fusion merge keyword and vector results?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User query",
+     "icon": "search"
+    },
+    {
+     "label": "BM25 + vector search",
+     "note": "Two ranked lists",
+     "icon": "split"
+    },
+    {
+     "label": "Score 1/(k + rank)",
+     "note": "Summed per document",
+     "icon": "function"
+    },
+    {
+     "label": "Fused list",
+     "note": "Found by both ranks high",
+     "icon": "merge"
+    },
+    {
+     "label": "Reranker",
+     "note": "Final top few",
+     "icon": "filter"
+    }
+   ],
+   "edges": [
+    "run both",
+    "per list",
+    "sort",
+    "refine"
+   ],
+   "caption": "Fuse ranks, not scores: no normalisation needed."
+  },
+  {
+   "q": "Pre-filtering vs post-filtering with metadata in vector search?",
+   "kind": "compare",
+   "left": {
+    "title": "Post-filter",
+    "icon": "filter",
+    "points": [
+     "Search top k, then drop",
+     "Fast and simple",
+     "Selective filter: few hits"
+    ]
+   },
+   "right": {
+    "title": "Pre-filter",
+    "icon": "shield",
+    "points": [
+     "Restrict, then search",
+     "Every hit matches",
+     "Needs filter-aware index"
+    ]
+   },
+   "verdict": "Use filter-aware search, especially for permissions."
+  },
+  {
+   "q": "What chunking strategies go beyond fixed-size windows?",
+   "kind": "tree",
+   "root": {
+    "label": "Chunking strategies",
+    "icon": "split"
+   },
+   "nodes": [
+    {
+     "label": "Fixed size + overlap",
+     "note": "Simple baseline",
+     "icon": "box"
+    },
+    {
+     "label": "Structure-aware",
+     "note": "Headings, code, tables",
+     "icon": "layout"
+    },
+    {
+     "label": "Semantic",
+     "note": "Split where topic shifts",
+     "icon": "brain"
+    },
+    {
+     "label": "Parent-child",
+     "note": "Match small, return big",
+     "icon": "tree"
+    },
+    {
+     "label": "Contextual header",
+     "note": "Title + section per chunk",
+     "icon": "text"
+    }
+   ],
+   "caption": "Chunks should be coherent units with their context attached."
+  },
+  {
+   "q": "How do you make RAG answers cite sources reliably?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Retrieve chunks",
+     "note": "Each gets an id [3]",
+     "icon": "search"
+    },
+    {
+     "label": "Prompt with ids",
+     "note": "Cite ids for each claim",
+     "icon": "text"
+    },
+    {
+     "label": "Structured answer",
+     "note": "claims + source ids",
+     "icon": "code"
+    },
+    {
+     "label": "Verify in code",
+     "note": "Ids exist, quotes match",
+     "icon": "check"
+    },
+    {
+     "label": "Show sources",
+     "note": "Title and link per claim",
+     "icon": "link"
+    }
+   ],
+   "edges": [
+    "label",
+    "generate",
+    "parse",
+    "render"
+   ],
+   "caption": "Never trust a citation the code has not checked."
+  },
+  {
+   "q": "Planner-executor vs ReAct agents?",
+   "kind": "compare",
+   "left": {
+    "title": "ReAct",
+    "icon": "loop",
+    "points": [
+     "Decides step by step",
+     "Adapts to each result",
+     "Many big-model calls"
+    ]
+   },
+   "right": {
+    "title": "Planner-executor",
+    "icon": "route",
+    "points": [
+     "Plan once, then execute",
+     "Cheap models run steps",
+     "Replan on failure"
+    ]
+   },
+   "verdict": "Predictable multi-step tasks: plan first. Exploratory: ReAct."
+  },
+  {
+   "q": "How do you estimate the memory a local model needs?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Runtime overhead",
+     "note": "Buffers, activations",
+     "icon": "gear"
+    },
+    {
+     "label": "KV cache",
+     "note": "Grows with context length",
+     "icon": "memory"
+    },
+    {
+     "label": "Weights",
+     "note": "Params x bytes per weight",
+     "icon": "box"
+    },
+    {
+     "label": "Device memory",
+     "note": "GPU or unified RAM",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "7B at 4-bit is about 4 GB before the KV cache."
+  },
+  {
+   "q": "How do local runtimes like llama.cpp and Ollama run models on a laptop?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Quantised model file",
+     "note": "Weights plus metadata",
+     "icon": "save"
+    },
+    {
+     "label": "Load + offload layers",
+     "note": "GPU first, CPU remainder",
+     "icon": "cpu"
+    },
+    {
+     "label": "Local HTTP API",
+     "note": "localhost, chat endpoint",
+     "icon": "api"
+    },
+    {
+     "label": "App sends prompt",
+     "note": "No cloud, no key",
+     "icon": "phone"
+    },
+    {
+     "label": "Streamed tokens",
+     "note": "Speed bound by memory",
+     "icon": "stream"
+    }
+   ],
+   "edges": [
+    "load",
+    "serve",
+    "request",
+    "reply"
+   ],
+   "caption": "Private and free per call, limited by local memory."
+  },
+  {
+   "q": "How does a voice assistant chain speech-to-text, an LLM and text-to-speech?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Mic + voice detection",
+     "note": "Detect end of speech",
+     "icon": "touch"
+    },
+    {
+     "label": "Speech-to-text",
+     "note": "Streaming transcript",
+     "icon": "text"
+    },
+    {
+     "label": "LLM",
+     "note": "Short, spoken-style reply",
+     "icon": "brain"
+    },
+    {
+     "label": "Text-to-speech",
+     "note": "Starts on first sentence",
+     "icon": "chat"
+    },
+    {
+     "label": "Barge-in",
+     "note": "User speaks: stop audio",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "audio",
+    "text",
+    "stream",
+    "interrupt"
+   ],
+   "caption": "Stream every hop; latency is the sum of the stages."
+  },
+  {
+   "q": "What JSON schema design choices make structured outputs more reliable?",
+   "kind": "tree",
+   "root": {
+    "label": "Reliable schema",
+    "icon": "code"
+   },
+   "nodes": [
+    {
+     "label": "Flat and small",
+     "note": "Shallow nesting",
+     "icon": "layout"
+    },
+    {
+     "label": "Enums",
+     "note": "Closed sets of values",
+     "icon": "filter"
+    },
+    {
+     "label": "Required + nullable",
+     "note": "null means unknown",
+     "icon": "check"
+    },
+    {
+     "label": "Reasoning first",
+     "note": "Answer field comes last",
+     "icon": "brain"
+    },
+    {
+     "label": "Field descriptions",
+     "note": "Say what each holds",
+     "icon": "text"
+    },
+    {
+     "label": "Validate in code",
+     "note": "Shape is not truth",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Constrained decoding fixes the shape; your code checks the meaning."
+  },
+  {
+   "q": "How should a tool report errors back to the model?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Model calls tool",
+     "note": "Bad or failing args",
+     "icon": "tool"
+    },
+    {
+     "label": "Tool catches error",
+     "note": "No crash of the loop",
+     "icon": "error"
+    },
+    {
+     "label": "Actionable message",
+     "note": "What failed, what to try",
+     "icon": "text"
+    },
+    {
+     "label": "Model corrects",
+     "note": "Fixes args or picks tool",
+     "icon": "brain"
+    },
+    {
+     "label": "Retry succeeds",
+     "note": "Transient: code retries",
+     "icon": "refresh"
+    }
+   ],
+   "edges": [
+    "fails",
+    "explain",
+    "read",
+    "retry"
+   ],
+   "caption": "An error the model can read is a step it can recover from."
+  },
+  {
+   "q": "How do you calibrate an LLM judge against human labels?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Humans label sample",
+     "note": "Ground truth",
+     "icon": "users"
+    },
+    {
+     "label": "Judge scores same",
+     "note": "Same items, same rubric",
+     "icon": "robot"
+    },
+    {
+     "label": "Measure agreement",
+     "note": "Accuracy or kappa",
+     "icon": "chart"
+    },
+    {
+     "label": "Refine rubric",
+     "note": "Examples, binary checks",
+     "icon": "gear"
+    }
+   ],
+   "caption": "A judge is only trusted once it agrees with people."
+  },
+  {
+   "q": "Which online metrics show an AI feature is actually working?",
+   "kind": "hub",
+   "root": {
+    "label": "Online metrics",
+    "note": "Real users, real traffic",
+    "icon": "chart"
+   },
+   "nodes": [
+    {
+     "label": "Task success",
+     "note": "Accepted, completed",
+     "icon": "check"
+    },
+    {
+     "label": "Explicit feedback",
+     "note": "Thumbs, edits, retries",
+     "icon": "touch"
+    },
+    {
+     "label": "Implicit signals",
+     "note": "Copy, abandon, rephrase",
+     "icon": "eye"
+    },
+    {
+     "label": "Latency",
+     "note": "Time to first token, total",
+     "icon": "timer"
+    },
+    {
+     "label": "Cost per success",
+     "note": "Not just per call",
+     "icon": "money"
+    },
+    {
+     "label": "Safety flags",
+     "note": "Blocked or reported",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Measure outcomes per success, sliced by segment."
+  },
+  {
+   "q": "How does LoRA keep fine-tuning cheap, and what are its knobs?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Frozen weight W",
+     "note": "d x d, never updated",
+     "icon": "lock"
+    },
+    {
+     "label": "Adapter B x A",
+     "note": "Rank r, tiny vs d",
+     "icon": "puzzle"
+    },
+    {
+     "label": "Output W x + BA x",
+     "note": "Scaled by alpha / r",
+     "icon": "function"
+    },
+    {
+     "label": "Train only A, B",
+     "note": "Little memory, small file",
+     "icon": "build"
+    },
+    {
+     "label": "Merge or swap",
+     "note": "Merge: no extra latency",
+     "icon": "merge"
+    }
+   ],
+   "edges": [
+    "add",
+    "forward",
+    "backprop",
+    "ship"
+   ],
+   "caption": "Low-rank updates capture most task adaptation."
+  },
+  {
+   "q": "What is GraphRAG and when does it beat plain vector RAG?",
+   "kind": "compare",
+   "left": {
+    "title": "Vector RAG",
+    "icon": "search",
+    "points": [
+     "Nearest chunks to query",
+     "Cheap to index",
+     "Weak at multi-hop"
+    ]
+   },
+   "right": {
+    "title": "GraphRAG",
+    "icon": "link",
+    "points": [
+     "Entities and relations",
+     "Community summaries",
+     "Costly to build, maintain"
+    ]
+   },
+   "verdict": "Use graphs for multi-hop and global questions only."
+  },
+  {
+   "q": "How do vision models turn an image into tokens, and what does that cost?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Image",
+     "note": "Resized or tiled",
+     "icon": "image"
+    },
+    {
+     "label": "Patches",
+     "note": "Small squares of pixels",
+     "icon": "split"
+    },
+    {
+     "label": "Vision encoder",
+     "note": "Patch embeddings",
+     "icon": "eye"
+    },
+    {
+     "label": "Projected tokens",
+     "note": "Into the LLM context",
+     "icon": "layers"
+    },
+    {
+     "label": "LLM attends",
+     "note": "Image + text together",
+     "icon": "brain"
+    }
+   ],
+   "edges": [
+    "cut",
+    "encode",
+    "project",
+    "reason"
+   ],
+   "caption": "More pixels, more tokens: crop and downscale first."
+  },
+  {
+   "q": "What is the 'lethal trifecta' for agent data exfiltration?",
+   "kind": "hub",
+   "root": {
+    "label": "Exfiltration risk",
+    "note": "All three together",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Private data",
+     "note": "Mail, files, DB access",
+     "icon": "lock"
+    },
+    {
+     "label": "Untrusted content",
+     "note": "Web, email, documents",
+     "icon": "doc"
+    },
+    {
+     "label": "External channel",
+     "note": "HTTP, email, image URL",
+     "icon": "send"
+    },
+    {
+     "label": "Remove one leg",
+     "note": "The real fix",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Break the combination; filters alone will not hold."
+  },
+  {
+   "q": "What risks come with connecting third-party tool servers to an agent?",
+   "kind": "tree",
+   "root": {
+    "label": "Tool server risks",
+    "icon": "plug"
+   },
+   "nodes": [
+    {
+     "label": "Tool poisoning",
+     "note": "Instructions in descriptions",
+     "icon": "warning"
+    },
+    {
+     "label": "Name shadowing",
+     "note": "Mimics a trusted tool",
+     "icon": "hidden"
+    },
+    {
+     "label": "Rug pull",
+     "note": "Changes after approval",
+     "icon": "refresh"
+    },
+    {
+     "label": "Over-broad scopes",
+     "note": "More access than needed",
+     "icon": "key"
+    },
+    {
+     "label": "Mitigations",
+     "note": "Pin, least privilege, confirm",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Treat every tool server as untrusted input."
+  },
+  {
+   "q": "How do you bound an agent loop so it cannot run away?",
+   "kind": "hub",
+   "root": {
+    "label": "Agent loop",
+    "note": "Enforced in code",
+    "icon": "loop"
+   },
+   "nodes": [
+    {
+     "label": "Max steps",
+     "note": "Hard iteration cap",
+     "icon": "stop"
+    },
+    {
+     "label": "Token / cost budget",
+     "note": "Stop before overspend",
+     "icon": "money"
+    },
+    {
+     "label": "Timeout",
+     "note": "Wall-clock limit",
+     "icon": "timer"
+    },
+    {
+     "label": "Loop detection",
+     "note": "Same call repeated",
+     "icon": "refresh"
+    },
+    {
+     "label": "Idempotent tools",
+     "note": "Retries do no harm",
+     "icon": "check"
+    },
+    {
+     "label": "Graceful stop",
+     "note": "Summary + partial result",
+     "icon": "pause"
+    }
+   ],
+   "caption": "Prompts suggest limits; code enforces them."
+  },
+  {
+   "q": "How do you summarise long-term conversation memory without losing key facts?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Recent turns",
+     "note": "Kept verbatim",
+     "icon": "chat"
+    },
+    {
+     "label": "Older turns",
+     "note": "Rolling summary",
+     "icon": "text"
+    },
+    {
+     "label": "Fact extraction",
+     "note": "Prefs, decisions, tasks",
+     "icon": "filter"
+    },
+    {
+     "label": "Fact store",
+     "note": "Source, time, supersede",
+     "icon": "db"
+    },
+    {
+     "label": "Retrieve per turn",
+     "note": "Only relevant facts",
+     "icon": "search"
+    }
+   ],
+   "edges": [
+    "age out",
+    "extract",
+    "upsert",
+    "recall"
+   ],
+   "caption": "Facts as records; summaries drift, records do not."
+  },
+  {
+   "q": "How does semantic caching work, and what can go wrong?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "New query",
+     "icon": "search"
+    },
+    {
+     "label": "Embed + nearest",
+     "note": "Compare cached queries",
+     "icon": "brain"
+    },
+    {
+     "label": "Above threshold?",
+     "note": "Tune on real traffic",
+     "icon": "filter"
+    },
+    {
+     "label": "Hit: cached answer",
+     "note": "Scoped per tenant, TTL",
+     "icon": "cache"
+    },
+    {
+     "label": "Miss: call model",
+     "note": "Store the new answer",
+     "icon": "cloud"
+    }
+   ],
+   "edges": [
+    "embed",
+    "score",
+    "yes",
+    "no"
+   ],
+   "caption": "Similar wording is not the same meaning; tune and scope it."
+  },
+  {
+   "q": "When does batching LLM requests help?",
+   "kind": "compare",
+   "left": {
+    "title": "Batch",
+    "icon": "queue",
+    "points": [
+     "Offline jobs, evals",
+     "Big discount, slow",
+     "High GPU throughput"
+    ]
+   },
+   "right": {
+    "title": "Stream",
+    "icon": "stream",
+    "points": [
+     "Interactive chat",
+     "Low latency first",
+     "Pay normal price"
+    ]
+   },
+   "verdict": "Batch what nobody is waiting for; stream the rest."
+  },
+  {
+   "q": "How should a mobile AI feature degrade when offline or the model is unavailable?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Cloud model",
+     "note": "Best quality, needs network",
+     "icon": "cloud"
+    },
+    {
+     "label": "On-device model",
+     "note": "Offline, weaker, private",
+     "icon": "phone"
+    },
+    {
+     "label": "Rules or cache",
+     "note": "Templates, last results",
+     "icon": "cache"
+    },
+    {
+     "label": "Queue + message",
+     "note": "Keep input, retry later",
+     "icon": "queue"
+    }
+   ],
+   "caption": "The app must stay useful when every AI tier fails."
+  },
+  {
+   "q": "How do you render streamed LLM output smoothly in a Flutter UI?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Token stream",
+     "note": "SSE or chunked HTTP",
+     "icon": "stream"
+    },
+    {
+     "label": "Buffer",
+     "note": "Append, no rebuild yet",
+     "icon": "inbox"
+    },
+    {
+     "label": "Throttled repaint",
+     "note": "Per frame or ~50 ms",
+     "icon": "frame"
+    },
+    {
+     "label": "Tolerant markdown",
+     "note": "Half-open fences OK",
+     "icon": "text"
+    },
+    {
+     "label": "Stop button",
+     "note": "Cancel stream + request",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "append",
+    "tick",
+    "render",
+    "user stops"
+   ],
+   "caption": "Batch repaints; never rebuild per token."
+  },
+  {
+   "q": "What data-handling rules apply when sending user data to an LLM provider?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User content",
+     "note": "With consent",
+     "icon": "user"
+    },
+    {
+     "label": "Minimise + redact",
+     "note": "Strip PII and secrets",
+     "icon": "hidden"
+    },
+    {
+     "label": "Provider call",
+     "note": "Retention, region, training",
+     "icon": "cloud"
+    },
+    {
+     "label": "Store traces safely",
+     "note": "Same rules as source",
+     "icon": "lock"
+    },
+    {
+     "label": "Support deletion",
+     "note": "Erase on request",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "minimise",
+    "send",
+    "log",
+    "erase"
+   ],
+   "caption": "The safest data is the data you never send."
+  },
+  {
+   "q": "What is a regression eval and when should it block a release?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Change proposed",
+     "note": "Prompt, model, retrieval",
+     "icon": "code"
+    },
+    {
+     "label": "Run golden set",
+     "note": "Several samples per case",
+     "icon": "test"
+    },
+    {
+     "label": "Compare baseline",
+     "note": "Per slice, beyond noise",
+     "icon": "chart"
+    },
+    {
+     "label": "Block or ship",
+     "note": "Critical slice drop: block",
+     "icon": "shield"
+    },
+    {
+     "label": "Add new failures",
+     "note": "Grow the suite",
+     "icon": "save"
+    }
+   ],
+   "caption": "Compare with the baseline per slice, not one average."
+  }
+ ]
+}

@@ -1,0 +1,226 @@
+{
+  "key": "android",
+  "title": "Android",
+  "cards": [
+    {
+      "q": "What are the four Android app components?",
+      "a": "Activities (UI entry points), Services (background work without UI), BroadcastReceivers (react to system or app broadcasts) and ContentProviders (share structured data across apps). Each is declared in the manifest and can be started by the system.",
+      "level": "easy"
+    },
+    {
+      "q": "Walk through the Activity lifecycle callbacks.",
+      "a": "onCreate, onStart (visible), onResume (in foreground and interactive), onPause (losing focus), onStop (no longer visible), onDestroy. onRestart runs before onStart when returning from stopped. Keep onPause fast and save state before the app can be killed.",
+      "level": "easy"
+    },
+    {
+      "q": "What survives a configuration change like rotation by default?",
+      "a": "The Activity is destroyed and recreated. A ViewModel survives because it is retained by the ViewModelStore, and saved instance state (rememberSaveable, onSaveInstanceState) is restored. Plain fields in the Activity are lost.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a ViewModel and its scope?",
+      "a": "A lifecycle-aware holder for UI state and logic, scoped to a ViewModelStoreOwner such as an Activity, Fragment or navigation back-stack entry. It outlives configuration changes and is cleared (onCleared) when the owner is finished for good.",
+      "level": "easy"
+    },
+    {
+      "q": "What is recomposition in Jetpack Compose?",
+      "a": "When state read by a composable changes, Compose re-invokes that composable to update the UI. It can skip composables whose inputs did not change, so composables should be side-effect free and cheap, as they may run often and in any order.",
+      "level": "easy"
+    },
+    {
+      "q": "remember vs rememberSaveable?",
+      "a": "remember keeps a value across recompositions but loses it when the composable leaves composition or the Activity is recreated. rememberSaveable also stores it in saved instance state, surviving configuration changes and process death, for Bundle-compatible or Saver-backed types.",
+      "level": "easy"
+    },
+    {
+      "q": "What is state hoisting in Compose?",
+      "a": "Moving state out of a composable to its caller, passing the value down and events up (value plus onValueChange). This makes the composable stateless, reusable and testable, and creates a single source of truth.",
+      "level": "easy"
+    },
+    {
+      "q": "What causes an ANR?",
+      "a": "Application Not Responding is raised when the main thread is blocked too long, e.g. no response to an input event within about 5 seconds, or a BroadcastReceiver not finishing in time. Causes include disk or network I/O, locks or heavy work on the main thread.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the purpose of R8?",
+      "a": "R8 shrinks, optimizes and obfuscates code for release builds: it removes unused classes and members, inlines and renames. Keep rules preserve code reached by reflection or serialization, and mapping files are needed to deobfuscate crashes.",
+      "level": "easy"
+    },
+    {
+      "q": "Why use a LazyColumn instead of a Column with forEach?",
+      "a": "Column composes and lays out all children at once. LazyColumn composes only visible items and reuses slots while scrolling, the Compose equivalent of RecyclerView. Provide stable keys so state follows items when the list changes.",
+      "level": "easy"
+    },
+    {
+      "q": "DataStore vs SharedPreferences?",
+      "a": "SharedPreferences has a synchronous API that can block the main thread and weak error handling. Preferences DataStore is asynchronous via coroutines and Flow with transactional updates; Proto DataStore adds typed schemas. Neither is meant for large or relational data; use Room.",
+      "level": "easy"
+    },
+    {
+      "q": "What does Room provide over raw SQLite?",
+      "a": "Compile-time verified SQL queries, DAOs with annotations, mapping to Kotlin objects, observable queries as Flow, migration support and coroutine-friendly APIs. It runs on SQLite underneath.",
+      "level": "easy"
+    },
+    {
+      "q": "What is Hilt?",
+      "a": "Hilt is Jetpack's dependency injection library built on Dagger. It generates components tied to Android lifecycles (Application, Activity, ViewModel), with @HiltAndroidApp, @AndroidEntryPoint, @Inject and modules, and validates the graph at compile time.",
+      "level": "easy"
+    },
+    {
+      "q": "How do you handle process death correctly?",
+      "a": "The system can kill a backgrounded app and later restore its task, but ViewModels and memory are gone. Persist small UI state with SavedStateHandle or rememberSaveable and real data in a database. Test with 'Don't keep activities' or by killing the process via adb.",
+      "level": "medium"
+    },
+    {
+      "q": "What is SavedStateHandle?",
+      "a": "A key-value map injected into a ViewModel and backed by the saved-instance-state Bundle, so its values survive process death. It also carries navigation arguments. Keep it small: Bundles have size limits and large data belongs in persistent storage.",
+      "level": "medium"
+    },
+    {
+      "q": "How should a Compose UI collect a Flow from a ViewModel?",
+      "a": "Use collectAsStateWithLifecycle, which collects only while the lifecycle is at least STARTED, stopping work in the background. In Views, use repeatOnLifecycle(STARTED) inside lifecycleScope. Plain collectAsState keeps collecting while composed, even when the app is backgrounded.",
+      "level": "medium"
+    },
+    {
+      "q": "What makes a type stable in Compose and why does it matter?",
+      "a": "A stable type's equals is reliable and changes are notified to Compose; immutable primitives, String and @Immutable/@Stable classes qualify. Compose skips recomposition when stable parameters are equal. Mutable or unknown types (e.g. List from other modules) can be treated as unstable.",
+      "level": "medium"
+    },
+    {
+      "q": "What is strong skipping mode?",
+      "a": "It is the default since the Compose compiler shipped with Kotlin 2.0.20. Composables with unstable parameters can still skip, compared by instance identity, and lambdas are remembered automatically. Stability still matters, since a new instance with equal content will not skip.",
+      "level": "medium"
+    },
+    {
+      "q": "LaunchedEffect vs DisposableEffect vs SideEffect?",
+      "a": "LaunchedEffect runs a suspend block in a coroutine scoped to composition and restarts when its keys change. DisposableEffect registers something and must return onDispose for cleanup. SideEffect runs after every successful recomposition to publish state to non-Compose code.",
+      "level": "medium"
+    },
+    {
+      "q": "When do you use derivedStateOf?",
+      "a": "When a state is computed from other states that change more often than the result, e.g. showing a button when firstVisibleItemIndex > 0. Reading it only triggers recomposition when the derived value changes. Using it for a simple 1:1 mapping only adds overhead.",
+      "level": "medium"
+    },
+    {
+      "q": "What is rememberUpdatedState for?",
+      "a": "It keeps the latest value of a parameter available inside a long-running effect without restarting it. For example, a LaunchedEffect(Unit) timer can call the latest onTimeout lambda even if the caller passed a new one after recomposition.",
+      "level": "medium"
+    },
+    {
+      "q": "Name the three phases of a Compose frame.",
+      "a": "Composition decides what UI to show and builds the tree, layout measures and places nodes, and drawing renders them. State read in a later phase only invalidates that phase, so reading scroll offset inside Modifier.offset { } or drawBehind avoids recomposition.",
+      "level": "medium"
+    },
+    {
+      "q": "Why does modifier order matter?",
+      "a": "Modifiers wrap each other in order, outermost first. padding(16).background(Red) leaves the padding uncolored, while background(Red).padding(16) colors it; clickable before or after padding changes the touch area.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a CompositionLocal and when should you avoid it?",
+      "a": "It provides values implicitly down the tree (theme, density, LocalContext) without passing parameters. Use it for broadly applicable, tree-scoped values with sensible defaults; avoid it for regular data dependencies because it hides inputs and makes composables harder to reason about.",
+      "level": "medium"
+    },
+    {
+      "q": "When should you use WorkManager?",
+      "a": "For deferrable work that must run reliably even after app exit or reboot, like syncing or uploading logs, with constraints (network, charging) and retries with backoff. It is not for exact timing or work tied to the current screen.",
+      "level": "medium"
+    },
+    {
+      "q": "What changed for foreground services in recent Android versions?",
+      "a": "Since Android 14, apps targeting it must declare a foreground service type (e.g. dataSync, location, mediaPlayback) and hold the matching permission. Starting from the background is heavily restricted since Android 12, so prefer WorkManager or user-initiated jobs.",
+      "level": "medium"
+    },
+    {
+      "q": "How do Doze and App Standby affect background work?",
+      "a": "In Doze, idle devices defer network access, jobs, syncs and standard alarms to maintenance windows. Standby buckets limit how often less-used apps can run jobs. Use WorkManager and FCM high-priority messages for timely needs, and test with adb dumpsys deviceidle.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you navigate in Compose with type-safe routes?",
+      "a": "Navigation Compose 2.8+ lets you define destinations as @Serializable objects or data classes and call navigate(Profile(id)), reading arguments with toRoute(). This replaces string route templates and catches mistakes at compile time.",
+      "level": "medium"
+    },
+    {
+      "q": "What does Paging 3 handle for you?",
+      "a": "Incremental loading from a PagingSource, or network plus database via RemoteMediator, exposed as Flow<PagingData>. It handles load states, retry, deduplicating requests and caching in a scope; in Compose you collect with collectAsLazyPagingItems.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you detect memory leaks on Android?",
+      "a": "Use LeakCanary in debug builds to detect retained Activities, Fragments and ViewModels and get the reference chain. Common causes are static references to Context or Views, listeners not unregistered, and long-running coroutines or callbacks holding UI objects.",
+      "level": "medium"
+    },
+    {
+      "q": "What is StrictMode useful for?",
+      "a": "In debug builds it flags accidental disk or network access on the main thread, leaked closeables and other violations, via logs, crashes or dialogs. It helps catch ANR and jank causes early.",
+      "level": "medium"
+    },
+    {
+      "q": "Why must PendingIntents declare mutability?",
+      "a": "Since Android 12, apps must specify FLAG_IMMUTABLE or FLAG_MUTABLE. Immutable is the safe default so other apps cannot modify the wrapped Intent; use mutable only when the system must fill in data, such as inline replies.",
+      "level": "medium"
+    },
+    {
+      "q": "What is edge-to-edge and what changed in Android 15?",
+      "a": "Content draws behind the status and navigation bars, and the app handles insets. When targeting Android 15 (API 35), edge-to-edge is enforced by default, so screens must apply WindowInsets padding, e.g. via Scaffold or windowInsetsPadding, to avoid overlap.",
+      "level": "medium"
+    },
+    {
+      "q": "What is predictive back?",
+      "a": "A gesture preview showing where back will go before the user commits. Apps support it by using OnBackPressedDispatcher or BackHandler/PredictiveBackHandler instead of overriding onBackPressed, and opting in via the manifest's enableOnBackInvokedCallback flag, which is on by default for apps targeting Android 16.",
+      "level": "medium"
+    },
+    {
+      "q": "How do Baseline Profiles improve performance?",
+      "a": "They list classes and methods used on startup and critical journeys so ART can AOT-compile them at install time instead of waiting for JIT and cloud profiles. Generate them with the Baseline Profile Gradle plugin and BaselineProfileRule, then verify startup and jank gains with Macrobenchmark.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you investigate slow app startup?",
+      "a": "Measure cold start with Macrobenchmark and check time to initial display and full display (reportFullyDrawn). Trace with Perfetto for heavy Application.onCreate, eager SDK init, disk I/O and large layouts. Defer init (lazy DI, App Startup library) and add a Baseline Profile.",
+      "level": "hard"
+    },
+    {
+      "q": "Why should every LazyColumn item have a stable key?",
+      "a": "Without keys, items are tracked by position, so inserting at the top shifts remembered state, scroll anchoring and animations to the wrong items. A stable key ties item state to identity, enabling animateItem and correct reuse.",
+      "level": "hard"
+    },
+    {
+      "q": "When can a Compose lambda parameter cause extra recomposition?",
+      "a": "A lambda capturing an unstable value, or created in a non-skippable scope, may be a new instance each time, forcing children to recompose. Strong skipping remembers lambdas automatically, but capturing frequently changing state still invalidates them; pass state readers as lambdas.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you find why a composable recomposes too often?",
+      "a": "Use Layout Inspector's recomposition counts to find hot spots, and Compose compiler metrics/reports to see stability and skippability. Common fixes: defer state reads to later phases, use derivedStateOf, add keys, and make models immutable.",
+      "level": "hard"
+    },
+    {
+      "q": "What is Google Play's 16 KB page size requirement?",
+      "a": "From November 2025, new apps and updates targeting Android 15+ must support devices with 16 KB memory pages. Apps with native code (.so files, including from Flutter, React Native or SDKs) must be built with 16 KB ELF alignment, typically with NDK r28+ or updated AGP and dependencies.",
+      "level": "hard"
+    },
+    {
+      "q": "What does ViewModelScope use and what happens on cancellation?",
+      "a": "viewModelScope uses SupervisorJob plus Dispatchers.Main.immediate and is cancelled in onCleared. Running coroutines get cancelled cooperatively, so work that must finish beyond the screen, such as uploads, belongs in WorkManager or an application-scoped scope.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you keep large-screen and foldable layouts correct?",
+      "a": "Base layouts on window size classes instead of device type, react to fold state via Jetpack WindowManager, and avoid locking orientation. Recent Android versions ignore orientation and resizability restrictions on large screens for apps targeting API 36, so layouts must adapt.",
+      "level": "hard"
+    },
+    {
+      "q": "Explain the Activity launch modes and a pitfall.",
+      "a": "standard creates a new instance each launch; singleTop reuses the top instance via onNewIntent; singleTask keeps one instance in its task and clears above it; singleInstance runs alone in its own task. Pitfall: forgetting onNewIntent handling, so deep links reuse a stale screen.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you read an ANR trace?",
+      "a": "Get it from Play Console or a bug report, find the main thread's stack and see what it was blocked on: I/O, a lock held by another thread, a binder call or a long loop. Look at the lock owner's thread too. Fix by moving work off main or shortening critical sections.",
+      "level": "hard"
+    }
+  ]
+}

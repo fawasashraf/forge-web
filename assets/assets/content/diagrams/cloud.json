@@ -1,0 +1,998 @@
+{
+ "key": "cloud",
+ "diagrams": [
+  {
+   "q": "TCP vs UDP: when do you pick each?",
+   "kind": "compare",
+   "left": {
+    "title": "TCP",
+    "icon": "link",
+    "points": [
+     "Handshake, then a stream",
+     "Ordered, retransmitted",
+     "Congestion control",
+     "HTTP/1.1, HTTP/2, DB"
+    ]
+   },
+   "right": {
+    "title": "UDP",
+    "icon": "send",
+    "points": [
+     "Fire-and-forget datagrams",
+     "May drop or reorder",
+     "No connection setup",
+     "DNS, VoIP, games, QUIC"
+    ]
+   },
+   "verdict": "Need every byte in order: TCP. Need low latency: UDP."
+  },
+  {
+   "q": "What is a port, and what identifies a single TCP connection?",
+   "kind": "hub",
+   "root": {
+    "label": "TCP connection",
+    "note": "Unique by its 5-tuple",
+    "icon": "link"
+   },
+   "nodes": [
+    {
+     "label": "Protocol",
+     "note": "TCP or UDP",
+     "icon": "network"
+    },
+    {
+     "label": "Source IP",
+     "note": "Client address",
+     "icon": "user"
+    },
+    {
+     "label": "Source port",
+     "note": "Ephemeral, e.g. 52814",
+     "icon": "plug"
+    },
+    {
+     "label": "Destination IP",
+     "note": "Server address",
+     "icon": "cloud"
+    },
+    {
+     "label": "Destination port",
+     "note": "Service, e.g. 443",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Same server port, many connections: the client side differs."
+  },
+  {
+   "q": "Private vs public IP addresses, and what does NAT do?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "App 10.0.1.5",
+     "note": "Private, not routable",
+     "icon": "box"
+    },
+    {
+     "label": "NAT gateway",
+     "note": "Rewrites source to public IP",
+     "icon": "split"
+    },
+    {
+     "label": "Internet 203.0.113.7",
+     "note": "Sees only the public IP",
+     "icon": "cloud"
+    },
+    {
+     "label": "Reply mapped back",
+     "note": "Via the NAT translation table",
+     "icon": "refresh"
+    }
+   ],
+   "edges": [
+    "outbound",
+    "src rewritten",
+    "response"
+   ],
+   "caption": "Outbound works; inbound needs a port mapping or a load balancer."
+  },
+  {
+   "q": "What happens when a client resolves api.example.com?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Client stub resolver",
+     "note": "Checks OS cache",
+     "icon": "phone"
+    },
+    {
+     "label": "Recursive resolver",
+     "note": "Cache, else walks the tree",
+     "icon": "search"
+    },
+    {
+     "label": "Root servers",
+     "note": "Refer to .com",
+     "icon": "tree"
+    },
+    {
+     "label": ".com TLD servers",
+     "note": "Refer to example.com NS",
+     "icon": "network"
+    },
+    {
+     "label": "Authoritative NS",
+     "note": "Returns A 203.0.113.7",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "query",
+    "miss",
+    "referral",
+    "referral"
+   ],
+   "caption": "Every hop caches the answer for its TTL."
+  },
+  {
+   "q": "Which DNS record types should a backend engineer know?",
+   "kind": "tree",
+   "root": {
+    "label": "DNS records",
+    "icon": "network"
+   },
+   "nodes": [
+    {
+     "label": "A / AAAA",
+     "note": "Name to IPv4 / IPv6",
+     "icon": "route"
+    },
+    {
+     "label": "CNAME",
+     "note": "Alias; not allowed at apex",
+     "icon": "link"
+    },
+    {
+     "label": "MX",
+     "note": "Mail servers",
+     "icon": "inbox"
+    },
+    {
+     "label": "TXT",
+     "note": "SPF, DKIM, domain proofs",
+     "icon": "text"
+    },
+    {
+     "label": "NS",
+     "note": "Delegates the zone",
+     "icon": "tree"
+    },
+    {
+     "label": "SRV / CAA",
+     "note": "Service port; allowed CAs",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Apex alias needs ALIAS/ANAME, not CNAME."
+  },
+  {
+   "q": "IaaS vs PaaS vs serverless?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Serverless functions",
+     "note": "You ship a handler; pay per call",
+     "icon": "function"
+    },
+    {
+     "label": "PaaS / containers",
+     "note": "You ship an app or image",
+     "icon": "box"
+    },
+    {
+     "label": "IaaS",
+     "note": "You manage VMs, OS, patching",
+     "icon": "cpu"
+    },
+    {
+     "label": "Physical data centre",
+     "note": "Provider owns hardware",
+     "icon": "build"
+    }
+   ],
+   "caption": "Higher up: less to operate, less control."
+  },
+  {
+   "q": "Regions vs availability zones?",
+   "kind": "tree",
+   "root": {
+    "label": "Region eu-west-1",
+    "note": "Geography, data residency",
+    "icon": "cloud"
+   },
+   "nodes": [
+    {
+     "label": "Zone a",
+     "note": "Own power and network",
+     "icon": "box"
+    },
+    {
+     "label": "Zone b",
+     "note": "Low-latency link to others",
+     "icon": "box"
+    },
+    {
+     "label": "Zone c",
+     "note": "Survives a zone outage",
+     "icon": "box"
+    }
+   ],
+   "caption": "Multi-AZ for availability; multi-region for DR and latency."
+  },
+  {
+   "q": "What is a VPC, and how do public and private subnets differ?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Internet gateway",
+     "note": "Entry from the internet",
+     "icon": "cloud"
+    },
+    {
+     "label": "Public subnet",
+     "note": "Load balancer, NAT gateway",
+     "icon": "network"
+    },
+    {
+     "label": "Private subnet",
+     "note": "App servers, no public IPs",
+     "icon": "box"
+    },
+    {
+     "label": "Isolated subnet",
+     "note": "Databases, no internet route",
+     "icon": "db"
+    }
+   ],
+   "caption": "A subnet is public only because of its route table."
+  },
+  {
+   "q": "Object storage vs block storage vs file storage?",
+   "kind": "tree",
+   "root": {
+    "label": "Cloud storage",
+    "icon": "save"
+   },
+   "nodes": [
+    {
+     "label": "Object (S3, GCS)",
+     "note": "Key to blob over HTTP; uploads",
+     "icon": "box"
+    },
+    {
+     "label": "Block (EBS, PD)",
+     "note": "Disk for one VM; databases",
+     "icon": "db"
+    },
+    {
+     "label": "File (EFS)",
+     "note": "Shared POSIX mount",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Media and backups go to object storage."
+  },
+  {
+   "q": "Security groups vs network ACLs?",
+   "kind": "compare",
+   "left": {
+    "title": "Security group",
+    "icon": "shield",
+    "points": [
+     "Per instance / interface",
+     "Stateful: replies allowed",
+     "Allow rules only",
+     "Can reference other groups"
+    ]
+   },
+   "right": {
+    "title": "Network ACL",
+    "icon": "filter",
+    "points": [
+     "Per subnet",
+     "Stateless: open return ports",
+     "Allow and deny, ordered",
+     "Coarse guard rail"
+    ]
+   },
+   "verdict": "Do real access control with security groups."
+  },
+  {
+   "q": "L4 vs L7 load balancers?",
+   "kind": "compare",
+   "left": {
+    "title": "Layer 4 (NLB)",
+    "icon": "network",
+    "points": [
+     "Routes TCP/UDP by IP:port",
+     "Payload never read",
+     "Very low latency",
+     "Per-connection balancing"
+    ]
+   },
+   "right": {
+    "title": "Layer 7 (ALB)",
+    "icon": "route",
+    "points": [
+     "Terminates HTTP and TLS",
+     "Route by host, path, header",
+     "Per-request balancing",
+     "Fits gRPC and HTTP/2"
+    ]
+   },
+   "verdict": "Non-HTTP or raw speed: L4. HTTP routing: L7."
+  },
+  {
+   "q": "How do load balancer health checks work?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Probe GET /healthz",
+     "note": "Every interval, per target",
+     "icon": "search"
+    },
+    {
+     "label": "Healthy",
+     "note": "Receives traffic",
+     "icon": "check"
+    },
+    {
+     "label": "N failures",
+     "note": "Marked unhealthy",
+     "icon": "error"
+    },
+    {
+     "label": "Drained",
+     "note": "In-flight requests finish",
+     "icon": "pause"
+    },
+    {
+     "label": "M successes",
+     "note": "Back in rotation",
+     "icon": "refresh"
+    }
+   ],
+   "caption": "Check the process, not its dependencies."
+  },
+  {
+   "q": "What is a pre-signed URL and why use it for uploads?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Client asks to upload",
+     "note": "POST /uploads",
+     "icon": "phone"
+    },
+    {
+     "label": "Backend checks auth",
+     "note": "Signs PUT for one key",
+     "icon": "key"
+    },
+    {
+     "label": "Client PUTs file",
+     "note": "Directly to the bucket",
+     "icon": "send"
+    },
+    {
+     "label": "Bucket checks signature",
+     "note": "Rejects if expired",
+     "icon": "shield"
+    },
+    {
+     "label": "Event notifies backend",
+     "note": "Record metadata",
+     "icon": "event"
+    }
+   ],
+   "edges": [
+    "request",
+    "URL, 5 min",
+    "bytes",
+    "stored"
+   ],
+   "caption": "Your servers never touch the file bytes."
+  },
+  {
+   "q": "How do you control what a CDN caches and invalidate it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Origin response",
+     "note": "Cache-Control: s-maxage=3600",
+     "icon": "cloud"
+    },
+    {
+     "label": "Edge cache key",
+     "note": "URL + chosen headers",
+     "icon": "search"
+    },
+    {
+     "label": "Hit at edge",
+     "note": "Served near the user",
+     "icon": "speed"
+    },
+    {
+     "label": "Deploy new asset",
+     "note": "app.3f9a.js: new URL",
+     "icon": "build"
+    }
+   ],
+   "edges": [
+    "cached by",
+    "next request",
+    "on change"
+   ],
+   "caption": "Version file names; purge only as a last resort."
+  },
+  {
+   "q": "How does IAM work: roles, policies and least privilege?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Workload assumes role",
+     "note": "No stored access keys",
+     "icon": "robot"
+    },
+    {
+     "label": "Short-lived credentials",
+     "note": "Issued by STS, auto-rotated",
+     "icon": "key"
+    },
+    {
+     "label": "Request s3:GetObject",
+     "note": "On bucket/reports/*",
+     "icon": "send"
+    },
+    {
+     "label": "Policy evaluation",
+     "note": "Explicit deny wins",
+     "icon": "shield"
+    },
+    {
+     "label": "Allow or deny",
+     "note": "Default is deny",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "gets",
+    "signs",
+    "checked by",
+    "result"
+   ],
+   "caption": "Grant the narrowest action and resource that works."
+  },
+  {
+   "q": "What is a serverless cold start and how do you reduce it?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Event arrives",
+     "note": "No warm instance",
+     "icon": "event"
+    },
+    {
+     "label": "Create sandbox",
+     "note": "Allocate micro-VM",
+     "icon": "box"
+    },
+    {
+     "label": "Load runtime + code",
+     "note": "Package size matters",
+     "icon": "code"
+    },
+    {
+     "label": "Run init code",
+     "note": "DB clients, config",
+     "icon": "gear"
+    },
+    {
+     "label": "Invoke handler",
+     "note": "Warm reuse skips steps 2-4",
+     "icon": "function"
+    }
+   ],
+   "caption": "Shrink init or pay to keep instances warm."
+  },
+  {
+   "q": "What does a managed database service handle, and what is still on you?",
+   "kind": "compare",
+   "left": {
+    "title": "Provider handles",
+    "icon": "cloud",
+    "points": [
+     "OS and engine patching",
+     "Backups and PITR",
+     "Replicas, multi-AZ failover",
+     "Hardware and storage"
+    ]
+   },
+   "right": {
+    "title": "You still own",
+    "icon": "user",
+    "points": [
+     "Schema and indexes",
+     "Slow queries, pooling",
+     "Sizing and tuning",
+     "Restore drills, retries"
+    ]
+   },
+   "verdict": "Managed removes chores, not database design."
+  },
+  {
+   "q": "Why does DNS TTL matter during a migration or failover?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "TTL 3600",
+     "note": "Normal steady state",
+     "icon": "clock"
+    },
+    {
+     "label": "Lower to 60",
+     "note": "Wait one old TTL",
+     "icon": "timer"
+    },
+    {
+     "label": "Switch the record",
+     "note": "Clients move within ~60 s",
+     "icon": "route"
+    },
+    {
+     "label": "Raise TTL again",
+     "note": "Cut resolver load",
+     "icon": "refresh"
+    }
+   ],
+   "edges": [
+    "days before",
+    "cutover",
+    "after"
+   ],
+   "caption": "You cannot shorten a TTL that is already cached."
+  },
+  {
+   "q": "Pod vs Deployment vs Service in Kubernetes?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Service",
+     "note": "Stable IP + DNS, selects by label",
+     "icon": "route"
+    },
+    {
+     "label": "Deployment",
+     "note": "Desired replicas, rollouts",
+     "icon": "gear"
+    },
+    {
+     "label": "ReplicaSet",
+     "note": "Keeps N pods running",
+     "icon": "refresh"
+    },
+    {
+     "label": "Pods",
+     "note": "Containers; ephemeral IPs",
+     "icon": "box"
+    }
+   ],
+   "caption": "Never address Pods directly; go through a Service."
+  },
+  {
+   "q": "ConfigMap vs Secret in Kubernetes?",
+   "kind": "compare",
+   "left": {
+    "title": "ConfigMap",
+    "icon": "gear",
+    "points": [
+     "Feature settings, URLs",
+     "Plain text in etcd",
+     "Env vars or files",
+     "Safe to show in git"
+    ]
+   },
+   "right": {
+    "title": "Secret",
+    "icon": "lock",
+    "points": [
+     "Passwords, tokens, certs",
+     "base64, not encryption",
+     "Needs etcd encryption, RBAC",
+     "Often synced from a vault"
+    ]
+   },
+   "verdict": "Treat Secret as a delivery mechanism, not a vault."
+  },
+  {
+   "q": "How does a private-subnet service reach the internet and cloud APIs?",
+   "kind": "compare",
+   "left": {
+    "title": "NAT gateway",
+    "icon": "network",
+    "points": [
+     "Any internet destination",
+     "Outbound only",
+     "Charged per GB processed",
+     "Lives in a public subnet"
+    ]
+   },
+   "right": {
+    "title": "VPC endpoint",
+    "icon": "plug",
+    "points": [
+     "Provider services only",
+     "Never leaves its network",
+     "Cheaper for heavy S3 use",
+     "Policies can pin the endpoint"
+    ]
+   },
+   "verdict": "Send S3-heavy traffic through endpoints, the rest through NAT."
+  },
+  {
+   "q": "What does the Kubernetes control plane do?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "kubectl apply",
+     "note": "Desired state to API server",
+     "icon": "code"
+    },
+    {
+     "label": "etcd stores it",
+     "note": "Source of truth",
+     "icon": "db"
+    },
+    {
+     "label": "Scheduler",
+     "note": "Binds Pod to a node",
+     "icon": "route"
+    },
+    {
+     "label": "kubelet runs it",
+     "note": "Reports actual status",
+     "icon": "box"
+    },
+    {
+     "label": "Controller compares",
+     "note": "Desired vs actual, acts",
+     "icon": "loop"
+    }
+   ],
+   "caption": "Everything is a reconcile loop toward desired state."
+  },
+  {
+   "q": "What does an Ingress do, and how does it differ from a LoadBalancer Service?",
+   "kind": "hub",
+   "root": {
+    "label": "Ingress controller",
+    "note": "One L7 entry point, TLS",
+    "icon": "route"
+   },
+   "nodes": [
+    {
+     "label": "api.example.com",
+     "note": "Service api",
+     "icon": "api"
+    },
+    {
+     "label": "example.com/",
+     "note": "Service web",
+     "icon": "screen"
+    },
+    {
+     "label": "example.com/admin",
+     "note": "Service admin",
+     "icon": "lock"
+    },
+    {
+     "label": "TLS cert",
+     "note": "Terminated at the edge",
+     "icon": "shield"
+    }
+   ],
+   "caption": "One load balancer, many Services, routed by host and path."
+  },
+  {
+   "q": "How does the Horizontal Pod Autoscaler decide replica count?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Read metrics",
+     "note": "CPU vs requests, or custom",
+     "icon": "chart"
+    },
+    {
+     "label": "Compute desired",
+     "note": "ceil(n x cur / target)",
+     "icon": "function"
+    },
+    {
+     "label": "Clamp",
+     "note": "Min / max, stabilization",
+     "icon": "filter"
+    },
+    {
+     "label": "Scale Deployment",
+     "note": "New pods may need nodes",
+     "icon": "scale"
+    }
+   ],
+   "caption": "Set resource requests or HPA has nothing to measure."
+  },
+  {
+   "q": "What do terraform plan and apply do, and what is state for?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Write .tf config",
+     "note": "Desired infrastructure",
+     "icon": "code"
+    },
+    {
+     "label": "terraform plan",
+     "note": "Config vs state vs reality",
+     "icon": "search"
+    },
+    {
+     "label": "Review the diff",
+     "note": "+ create, ~ update, - destroy",
+     "icon": "eye"
+    },
+    {
+     "label": "terraform apply",
+     "note": "Calls provider APIs",
+     "icon": "play"
+    },
+    {
+     "label": "Remote state updated",
+     "note": "Locked, encrypted backend",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "init",
+    "shows",
+    "approve",
+    "records"
+   ],
+   "caption": "Plan in CI on every PR; apply from one place with a lock."
+  },
+  {
+   "q": "What is infrastructure drift and how do you handle it?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Manual console change",
+     "note": "Hotfix outside code",
+     "icon": "user"
+    },
+    {
+     "label": "Scheduled plan",
+     "note": "Detects unexpected diff",
+     "icon": "search"
+    },
+    {
+     "label": "Decide",
+     "note": "Revert or codify the change",
+     "icon": "split"
+    },
+    {
+     "label": "Apply / update code",
+     "note": "Code matches reality",
+     "icon": "check"
+    }
+   ],
+   "caption": "Lock down console writes so code stays the source of truth."
+  },
+  {
+   "q": "What usually causes surprising cloud bills?",
+   "kind": "hub",
+   "root": {
+    "label": "Cloud bill",
+    "note": "Usually egress and idle",
+    "icon": "money"
+   },
+   "nodes": [
+    {
+     "label": "Internet egress",
+     "note": "Per GB out; ingress free",
+     "icon": "send"
+    },
+    {
+     "label": "Cross-zone traffic",
+     "note": "Chatty services add up",
+     "icon": "network"
+    },
+    {
+     "label": "NAT processing",
+     "note": "Per GB through NAT",
+     "icon": "split"
+    },
+    {
+     "label": "Idle resources",
+     "note": "Unattached disks, old VMs",
+     "icon": "trash"
+    },
+    {
+     "label": "Over-provisioning",
+     "note": "Rightsize and autoscale",
+     "icon": "scale"
+    }
+   ],
+   "caption": "Tag everything and set budget alerts."
+  },
+  {
+   "q": "EC2 vs ECS vs EKS vs Lambda: when do you pick each?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Lambda",
+     "note": "Functions per event; least to run",
+     "icon": "function"
+    },
+    {
+     "label": "ECS on Fargate",
+     "note": "Containers, no servers to manage",
+     "icon": "box"
+    },
+    {
+     "label": "EKS",
+     "note": "Managed Kubernetes",
+     "icon": "gear"
+    },
+    {
+     "label": "EC2",
+     "note": "Virtual machines; most control",
+     "icon": "screen"
+    }
+   ],
+   "caption": "Higher means less to operate and less control."
+  },
+  {
+   "q": "SQS vs SNS vs EventBridge?",
+   "kind": "tree",
+   "root": {
+    "label": "AWS messaging",
+    "icon": "send"
+   },
+   "nodes": [
+    {
+     "label": "SQS",
+     "note": "Queue: one consumer per message",
+     "icon": "queue"
+    },
+    {
+     "label": "SNS",
+     "note": "Fan-out to many subscribers",
+     "icon": "split"
+    },
+    {
+     "label": "EventBridge",
+     "note": "Routes events by rules",
+     "icon": "route"
+    }
+   ],
+   "caption": "Fan out with SNS or EventBridge into one SQS queue per consumer."
+  },
+  {
+   "q": "What are S3 storage classes and lifecycle rules for?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "S3 Standard",
+     "note": "Hot data",
+     "icon": "data"
+    },
+    {
+     "label": "Standard-IA",
+     "note": "After 30 days",
+     "icon": "save"
+    },
+    {
+     "label": "Glacier",
+     "note": "After 90 days; slower retrieval",
+     "icon": "lock"
+    },
+    {
+     "label": "Expire",
+     "note": "Delete after a year",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "lifecycle rule",
+    "lifecycle rule",
+    "lifecycle rule"
+   ],
+   "caption": "Rules move data down as it cools."
+  },
+  {
+   "q": "RDS vs Aurora vs DynamoDB?",
+   "kind": "tree",
+   "root": {
+    "label": "AWS databases",
+    "icon": "db"
+   },
+   "nodes": [
+    {
+     "label": "RDS",
+     "note": "Managed Postgres or MySQL instances",
+     "icon": "db"
+    },
+    {
+     "label": "Aurora",
+     "note": "Compatible engine, distributed storage",
+     "icon": "layers"
+    },
+    {
+     "label": "DynamoDB",
+     "note": "Serverless key-value at any scale",
+     "icon": "bolt"
+    }
+   ],
+   "caption": "DynamoDB needs access patterns designed up front."
+  },
+  {
+   "q": "Terraform vs CloudFormation vs Pulumi?",
+   "kind": "tree",
+   "root": {
+    "label": "Infrastructure as code",
+    "icon": "code"
+   },
+   "nodes": [
+    {
+     "label": "Terraform / OpenTofu",
+     "note": "HCL, any cloud, your state",
+     "icon": "doc"
+    },
+    {
+     "label": "CloudFormation",
+     "note": "AWS-only; AWS keeps state",
+     "icon": "cloud"
+    },
+    {
+     "label": "Pulumi",
+     "note": "Real languages, any cloud",
+     "icon": "code"
+    }
+   ],
+   "caption": "All preview a change, then apply it."
+  },
+  {
+   "q": "How do Terraform modules and remote state work for a team?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Module",
+     "note": "Reusable VPC, service, database",
+     "icon": "box"
+    },
+    {
+     "label": "Environment config",
+     "note": "prod and staging call modules",
+     "icon": "gear"
+    },
+    {
+     "label": "Plan in CI",
+     "note": "Reviewed on the pull request",
+     "icon": "search"
+    },
+    {
+     "label": "Apply with state lock",
+     "note": "Remote state in S3 or TF Cloud",
+     "icon": "lock"
+    }
+   ],
+   "caption": "Split state per environment to limit the blast radius."
+  }
+ ]
+}

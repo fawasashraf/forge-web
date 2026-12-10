@@ -1,0 +1,196 @@
+{
+  "key": "dart",
+  "title": "Dart",
+  "cards": [
+    {
+      "q": "final vs const in Dart?",
+      "a": "final is assigned once, possibly at runtime. const is a compile-time constant, deeply immutable and canonicalized, so identical const expressions share one instance. A const constructor requires all fields to be final.",
+      "level": "easy"
+    },
+    {
+      "q": "What does sound null safety guarantee?",
+      "a": "Non-nullable types can never hold null at runtime, enforced by the type system, so the compiler can skip null checks. Nullable types use ? and must be checked, promoted or handled with ??, ?. or ! before use.",
+      "level": "easy"
+    },
+    {
+      "q": "What does the late keyword do and what is the risk?",
+      "a": "late defers initialization of a non-nullable variable; with an initializer it becomes lazily evaluated on first access. Reading it before assignment throws a LateInitializationError at runtime, so it trades a compile-time check for a runtime one.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a record in Dart 3?",
+      "a": "An anonymous, immutable, fixed-size aggregate with positional and/or named fields, like (int, String) or ({double lat, double lng}). Records have structural equality and are handy for returning multiple values without declaring a class.",
+      "level": "easy"
+    },
+    {
+      "q": "What does a sealed class give you?",
+      "a": "Its direct subtypes must be declared in the same library, so the compiler knows the full set and can check that switch statements and expressions over it are exhaustive. A sealed class is implicitly abstract.",
+      "level": "easy"
+    },
+    {
+      "q": "What are mixins used for?",
+      "a": "Mixins let a class reuse members from several sources without multiple inheritance, applied with 'with'. An 'on' clause restricts which superclasses a mixin can be applied to and lets it call their members.",
+      "level": "easy"
+    },
+    {
+      "q": "What are extension methods?",
+      "a": "They add methods, getters or operators to existing types without subclassing. They resolve statically from the declared type, so they do not work through dynamic and cannot override existing instance members.",
+      "level": "easy"
+    },
+    {
+      "q": "Future vs Stream?",
+      "a": "A Future delivers one value or error later. A Stream delivers a sequence of values or errors over time and may close. Use await for Futures and await for, listen or StreamBuilder for Streams.",
+      "level": "easy"
+    },
+    {
+      "q": "What is the cascade operator?",
+      "a": "The .. operator performs several operations on the same object and evaluates to that object, e.g. builder..add(a)..add(b). ?.. is the null-aware form for the first call in a chain.",
+      "level": "easy"
+    },
+    {
+      "q": "dynamic vs Object? in Dart?",
+      "a": "Both accept any value, but Object? keeps static checking: you must cast or check types before calling specific members. dynamic turns off static checks, so typos and wrong calls fail at runtime. Prefer Object?.",
+      "level": "easy"
+    },
+    {
+      "q": "What are named and required parameters?",
+      "a": "Named parameters go in braces and are passed by name, making call sites readable. They are optional unless marked required, which makes omitting them a compile error; non-nullable optional ones need a default.",
+      "level": "easy"
+    },
+    {
+      "q": "What do switch expressions and patterns enable in Dart 3?",
+      "a": "Patterns destructure and test values: records, lists, maps, objects and types, with guards via 'when'. A switch expression returns a value and must be exhaustive, so with sealed types it replaces visitor patterns and if-is chains.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you destructure a record or object?",
+      "a": "Use a pattern variable declaration: var (name, age) = record; or final Point(:x, :y) = point; where :x binds getter x to a variable of the same name. The same patterns work in switch cases and if-case.",
+      "level": "medium"
+    },
+    {
+      "q": "What does if-case do?",
+      "a": "if (json case {'id': int id, 'name': String name}) matches a value against a pattern and binds variables only when it matches. It replaces manual type checks and casts when validating parsed data.",
+      "level": "medium"
+    },
+    {
+      "q": "Explain the class modifiers base, interface, final and mixin class.",
+      "a": "Outside the library: interface allows implementing but not extending; base allows extending but not implementing, so implementation is always inherited; final allows neither. mixin class lets a type be used both as a class and as a mixin.",
+      "level": "medium"
+    },
+    {
+      "q": "Describe Dart's event loop.",
+      "a": "Each isolate runs one thread with two queues. After the current synchronous code ends, all microtasks run (scheduleMicrotask, completed Future callbacks), then one event (I/O, timers, gestures) is taken, and the cycle repeats. A flood of microtasks can starve events and frames.",
+      "level": "medium"
+    },
+    {
+      "q": "Single-subscription vs broadcast streams?",
+      "a": "A single-subscription stream allows one listener and buffers events until listened, suitable for file or HTTP bodies. A broadcast stream allows many listeners but drops events when none are listening. Use asBroadcastStream or a broadcast StreamController to share.",
+      "level": "medium"
+    },
+    {
+      "q": "What do async* and yield do?",
+      "a": "An async* function returns a Stream and emits values with yield; yield* forwards another stream. The body runs when listened to and pauses at yield if the subscriber pauses, giving natural backpressure.",
+      "level": "medium"
+    },
+    {
+      "q": "How do isolates share data?",
+      "a": "They do not share memory: each has its own heap, and messages through SendPort are copied (immutable objects can be shared within an isolate group). Isolate.exit can hand a result back without copying, and TransferableTypedData moves large byte buffers cheaply.",
+      "level": "medium"
+    },
+    {
+      "q": "Future.wait vs awaiting in a loop?",
+      "a": "Awaiting in a loop runs operations sequentially, so total time is the sum. Future.wait starts them all and waits for every one, so time is roughly the slowest. By default it waits for all and reports the first error; eagerError fails fast.",
+      "level": "medium"
+    },
+    {
+      "q": "Why are unawaited futures dangerous?",
+      "a": "Errors in a future nobody awaits or handles become uncaught errors, and ordering bugs appear because code continues before work finishes. Lints like unawaited_futures and discarded_futures flag them; use unawaited() to mark intentional fire-and-forget.",
+      "level": "medium"
+    },
+    {
+      "q": "What is a Completer used for?",
+      "a": "It creates a Future you complete manually with complete or completeError, typically to wrap callback-based APIs or coordinate one-off signals. Completing it twice throws, so guard with isCompleted.",
+      "level": "medium"
+    },
+    {
+      "q": "When do factory constructors make sense?",
+      "a": "When a constructor should return a cached instance, a subtype, or the result of parsing (fromJson) instead of always creating a new instance of exactly that class. A factory has no access to this and cannot use initializer lists.",
+      "level": "medium"
+    },
+    {
+      "q": "What are enhanced enums?",
+      "a": "Enums can declare final fields, a const constructor, methods, getters and implement interfaces, e.g. enum Plan { free(0), pro(9); const Plan(this.price); final int price; }. They keep exhaustive switch checking.",
+      "level": "medium"
+    },
+    {
+      "q": "What are extension types and how do they differ from wrapper classes?",
+      "a": "An extension type gives a new static interface to an existing representation type with zero runtime cost: no allocation or wrapper at runtime. It is compile-time only, so it can be bypassed with casts and is not a security boundary.",
+      "level": "medium"
+    },
+    {
+      "q": "Why do == and hashCode need to be overridden together?",
+      "a": "Hash-based collections use hashCode to find a bucket and == to compare. Equal objects must have equal hash codes, otherwise Set and Map lookups miss. Records and packages like freezed or equatable generate both.",
+      "level": "medium"
+    },
+    {
+      "q": "Dart compiles with JIT and AOT. When is each used?",
+      "a": "JIT is used in development for fast incremental compilation and hot reload. AOT compiles to native machine code for release, giving fast startup and predictable performance with tree shaking. Web targets use dart2js or dart2wasm.",
+      "level": "medium"
+    },
+    {
+      "q": "What do wildcard variables (Dart 3.7) change?",
+      "a": "A local variable or parameter named _ no longer binds a value, so you can use _ several times in one parameter list, like (_, _) => 0, without collisions or lints about unused names.",
+      "level": "medium"
+    },
+    {
+      "q": "What are null-aware elements (Dart 3.8)?",
+      "a": "Inside list, set and map literals, ?expr adds the element only if it is non-null, e.g. [?maybeTag] or {'id': ?id}. It replaces the longer if (x != null) x collection-if form.",
+      "level": "medium"
+    },
+    {
+      "q": "What are dot shorthands (Dart 3.10)?",
+      "a": "When the context type is known you can omit the type name for enum values, static members and constructors, e.g. mainAxisAlignment: .center or padding: .all(8). Projects must use a language version of 3.10 or later.",
+      "level": "medium"
+    },
+    {
+      "q": "When can Dart promote a class field to non-null after a check?",
+      "a": "Since Dart 3.2, only private final fields with no conflicting getters in the library can be promoted. Public or non-final fields may change between check and use (a getter could be overridden), so copy them to a local variable first.",
+      "level": "hard"
+    },
+    {
+      "q": "Are Dart generics reified, and why does it matter?",
+      "a": "Yes, type arguments are kept at runtime, unlike Java's erasure. So 'is List<int>' works and a List<Object> cannot be passed where List<int> is needed. Generics are covariant by default, which can produce runtime type errors on writes.",
+      "level": "hard"
+    },
+    {
+      "q": "What is runZonedGuarded and how does it relate to Flutter error handling?",
+      "a": "It runs code in a Zone with a handler for uncaught async errors. In Flutter you combine FlutterError.onError for framework errors with PlatformDispatcher.instance.onError for other uncaught errors to report crashes; zones are still useful for scoped values.",
+      "level": "hard"
+    },
+    {
+      "q": "Why does a sealed hierarchy beat an enum plus nullable fields for UI state?",
+      "a": "Each subtype carries only the data valid in that state, e.g. Loaded(items) or Failed(error), so impossible combinations cannot be represented, and exhaustive switching forces every state to be handled when a new one is added.",
+      "level": "hard"
+    },
+    {
+      "q": "What happened to Dart macros?",
+      "a": "The Dart team stopped the macros project in early 2025 because they could not meet their compile-time and hot-reload performance goals. Code generation with build_runner (freezed, json_serializable) remains the standard, with work on faster codegen and augmentations.",
+      "level": "hard"
+    },
+    {
+      "q": "Is Iterable.map eager or lazy, and what bug can that cause?",
+      "a": "It is lazy: the function runs each time the Iterable is iterated. Iterating twice repeats side effects or expensive work, and a captured variable may have changed. Call toList() once when you need a materialized, stable result.",
+      "level": "hard"
+    },
+    {
+      "q": "What does the covariant keyword do?",
+      "a": "It lets an overriding method narrow a parameter type to a subtype, e.g. operator ==(covariant Point other). The compiler inserts a runtime check, so a wrong argument throws a type error at runtime instead of being rejected statically.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you handle a stream subscription in a long-lived service?",
+      "a": "Store the StreamSubscription, cancel it in the owner's dispose or close, and make sure any onError path does not leave it open. For many subscriptions, collect and cancel together. Forgetting cancellation leaks memory and keeps callbacks firing.",
+      "level": "hard"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "key": "testing",
+  "title": "Testing",
+  "cards": [
+    {
+      "q": "What is the test pyramid?",
+      "a": "Many fast, isolated unit tests at the base, fewer integration or widget tests in the middle, and a small number of slow end-to-end UI tests at the top. It balances confidence against speed and flakiness.",
+      "level": "easy"
+    },
+    {
+      "q": "Unit vs widget vs integration tests in Flutter?",
+      "a": "Unit tests check pure Dart logic. Widget tests pump a widget in a simulated environment with flutter_test, fast and without a device. Integration tests use integration_test to drive the full app on a real device or emulator.",
+      "level": "easy"
+    },
+    {
+      "q": "Mock vs fake vs stub?",
+      "a": "A stub returns canned answers. A mock is programmed with expectations and verifies interactions such as calls and arguments. A fake is a working lightweight implementation, like an in-memory repository. Fakes often make tests less brittle than heavy mocking.",
+      "level": "easy"
+    },
+    {
+      "q": "What does code coverage tell you and not tell you?",
+      "a": "It shows which lines ran during tests, which highlights untested code. It does not show whether assertions check meaningful behavior, so high coverage with weak assertions gives false confidence. Use it as a guide, not a target.",
+      "level": "easy"
+    },
+    {
+      "q": "Why inject a clock instead of calling DateTime.now() directly?",
+      "a": "Code that reads the system time directly is non-deterministic and hard to test around midnight, expiry or time zones. Injecting a clock abstraction lets tests set exact times and advance them.",
+      "level": "easy"
+    },
+    {
+      "q": "pump vs pumpAndSettle in widget tests?",
+      "a": "pump triggers one frame, optionally after a duration. pumpAndSettle keeps pumping until no frames are scheduled, which suits finite animations, but times out with infinite animations like a spinning progress indicator; use pump with durations there.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you test a Bloc or Cubit?",
+      "a": "Use bloc_test's blocTest with build, act and expect listing the emitted states, plus seed and verify for setup and interactions. Inject fake repositories so the test checks state transitions, not networking.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you test coroutines in Kotlin?",
+      "a": "Use runTest from kotlinx-coroutines-test, which uses virtual time so delays are skipped. Inject dispatchers and pass a TestDispatcher (StandardTestDispatcher or UnconfinedTestDispatcher), and use Dispatchers.setMain for code using Main.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you test a Kotlin Flow?",
+      "a": "Collect values with Turbine (test { awaitItem() }) or toList in runTest. For StateFlow, assert on the sequence of states including the initial one; remember equal consecutive values are skipped.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you find elements in Compose UI tests?",
+      "a": "Use semantics: composeTestRule.onNodeWithText, onNodeWithContentDescription or onNodeWithTag with Modifier.testTag, then perform actions and assertions. The rule synchronizes with recomposition and idling, so explicit sleeps are unnecessary.",
+      "level": "medium"
+    },
+    {
+      "q": "What does Swift Testing add compared with XCTest?",
+      "a": "Swift Testing uses @Test functions and #expect/#require macros that show the evaluated values on failure, supports parameterized tests, traits like tags and conditions, and runs tests in parallel by default. XCTest remains for UI and performance tests.",
+      "level": "medium"
+    },
+    {
+      "q": "What are common causes of flaky tests?",
+      "a": "Shared mutable state between tests, real time and timers, network calls, async work not awaited, animations, test order dependencies and random data without a fixed seed. Fix by isolating state, faking time and I/O, and awaiting idle.",
+      "level": "medium"
+    },
+    {
+      "q": "When is Robolectric appropriate?",
+      "a": "It runs Android framework code on the JVM without an emulator, which makes tests involving Context, resources or Views fast. It is a simulation, so device-specific behavior and real rendering still need instrumented tests.",
+      "level": "medium"
+    },
+    {
+      "q": "What is Espresso's idling mechanism?",
+      "a": "Espresso waits until the main thread is idle and registered IdlingResources report idle before actions and assertions. Background work it cannot see, like custom executors, needs an IdlingResource, otherwise tests become flaky.",
+      "level": "medium"
+    },
+    {
+      "q": "What is TDD and when does it pay off?",
+      "a": "Write a failing test, make it pass with minimal code, then refactor. It helps most for business rules, parsers and bug fixes where behavior is clear. For exploratory UI work, tests written after the design stabilizes are often more practical.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you make integration tests reliable in CI?",
+      "a": "Run on fixed emulator images or a device farm such as Firebase Test Lab, use test accounts and a stubbed or seeded backend, reset state between tests, disable animations, retry only known-flaky infrastructure failures and record video and logs.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you handle native permission dialogs in Flutter end-to-end tests?",
+      "a": "integration_test cannot tap native system UI. Options: grant permissions with adb or simctl before running, use Patrol, which drives native UI via UIAutomator and XCUITest, or wrap permissions behind an interface faked in tests.",
+      "level": "hard"
+    },
+    {
+      "q": "What is contract testing and why use it for mobile?",
+      "a": "It verifies that the client and server agree on request and response shapes, with consumer-driven contracts such as Pact checked against the provider. Mobile clients cannot be redeployed instantly, so catching breaking API changes before release matters.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you test an offline-first sync engine?",
+      "a": "Unit test the outbox, merge and conflict rules with fakes and a controllable clock; integration test against an in-memory or real local database; simulate failures like timeouts after server success, duplicates and app kills mid-sync, and assert idempotent outcomes.",
+      "level": "hard"
+    },
+    {
+      "q": "How would you test a database migration?",
+      "a": "Create a database at the old schema with representative data, run the migration and check the new schema and data. Room's MigrationTestHelper and Drift's schema tools automate this; test each historical version, not only the latest step.",
+      "level": "hard"
+    },
+    {
+      "q": "What is mutation testing?",
+      "a": "A tool changes production code slightly (flipping conditions, altering values) and reruns tests; a surviving mutant means tests did not detect the change. It measures assertion quality better than coverage, but is slow, so apply it to critical modules.",
+      "level": "hard"
+    }
+  ]
+}

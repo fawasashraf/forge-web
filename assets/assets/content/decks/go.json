@@ -1,0 +1,166 @@
+{
+ "key": "go",
+ "title": "Go",
+ "cards": [
+  {
+   "q": "Why is Go a popular choice for backend services?",
+   "a": "Go compiles to a single static binary with fast startup and a small memory footprint, which suits containers. Goroutines and channels make concurrent I/O cheap, the standard library ships a production-grade net/http, and gofmt plus a small language keep large codebases uniform. The trade-off: less expressive than Kotlin, verbose error handling, and a GC (with low pauses) rather than manual memory control.",
+   "level": "easy"
+  },
+  {
+   "q": "What are Go modules and what does go.mod contain?",
+   "a": "A module is a versioned collection of packages, rooted at a go.mod file. go.mod declares the module path (its import prefix), the go version, and require lines with minimum versions of dependencies; go.sum stores checksums to verify downloads. Go uses minimal version selection: it picks the lowest version satisfying all requirements, so builds are reproducible without a lock file.",
+   "level": "easy"
+  },
+  {
+   "q": "What are zero values in Go?",
+   "a": "Every variable is initialised to its type's zero value when declared without a value: 0 for numbers, false for bool, \"\" for string, nil for pointers, slices, maps, channels, funcs and interfaces, and a struct with each field zeroed. Idiomatic types make the zero value useful, like sync.Mutex or bytes.Buffer. Gotcha: reading a nil map works, but writing to it panics.",
+   "level": "easy"
+  },
+  {
+   "q": "How do value receivers differ from pointer receivers?",
+   "a": "A value receiver func (u User) gets a copy, so changes are lost and large structs are copied on every call. A pointer receiver func (u *User) can mutate the original and avoids the copy. Use pointer receivers when a method mutates, the struct is large, or it holds a sync.Mutex, and keep one style per type. Gotcha: only *T has the pointer-receiver methods in its method set, so a T value may not satisfy an interface.",
+   "level": "easy"
+  },
+  {
+   "q": "How are interfaces satisfied in Go?",
+   "a": "Implicitly: a type satisfies an interface simply by having all its methods; there is no implements keyword. This lets consumers define the interface they need next to the code that uses it, and lets you write an interface for a third-party type after the fact. A compile-time check is var _ io.Reader = (*MyType)(nil). The empty interface any accepts every type.",
+   "level": "easy"
+  },
+  {
+   "q": "How does Go handle errors?",
+   "a": "Errors are ordinary values: functions return error as the last result and callers check if err != nil immediately. error is an interface with one method, Error() string. This makes failure paths explicit in the code instead of hidden in exceptions. Return early on error, add context when passing it up, and never ignore it silently; linters like errcheck catch unchecked errors.",
+   "level": "easy"
+  },
+  {
+   "q": "What does defer do and when do deferred calls run?",
+   "a": "defer schedules a call to run when the surrounding function returns, whether normally or by panic. Deferred calls run in LIFO order, and their arguments are evaluated at the defer statement, not at execution. Typical use is cleanup right after acquiring a resource: f, err := os.Open(p); defer f.Close(). Gotcha: defer in a long loop piles up until the function exits.",
+   "level": "easy"
+  },
+  {
+   "q": "How do maps behave in Go?",
+   "a": "A map is a hash table reference type created with make(map[K]V) or a literal; keys must be comparable. v, ok := m[k] tells a missing key from a zero value, delete(m, k) removes, and iteration order is deliberately random. Writing to a nil map panics, and maps are not safe for concurrent writes: the runtime may crash with 'concurrent map writes', so guard with a Mutex or use sync.Map.",
+   "level": "easy"
+  },
+  {
+   "q": "What is a goroutine?",
+   "a": "A goroutine is a function running concurrently, started with go f(). It is scheduled by the Go runtime onto OS threads (the M:N scheduler, with GOMAXPROCS threads running Go code) and starts with a small stack of a few KB that grows as needed, so hundreds of thousands are practical. The program exits when main returns, without waiting for other goroutines.",
+   "level": "easy"
+  },
+  {
+   "q": "How do len, cap and append work on a slice?",
+   "a": "A slice is a header of pointer, length and capacity over a backing array. len is the number of visible elements, cap is how many fit before the array must grow. append writes in place if len < cap; otherwise it allocates a bigger array (roughly doubling for small slices), copies, and returns a new header, which is why you must write s = append(s, x). Preallocate with make([]T, 0, n) when n is known.",
+   "level": "medium"
+  },
+  {
+   "q": "Why can two slices unexpectedly modify each other?",
+   "a": "Slicing does not copy: b := a[1:3] shares a's backing array, so writing b[0] changes a[1]. Worse, append(b, x) has spare capacity and silently overwrites a[3]. To get independent data, copy into a new slice (copy or slices.Clone) or use a full slice expression a[1:3:3] to cap capacity, so the next append must reallocate. Same issue when returning a subslice of a big buffer: it keeps the whole array alive.",
+   "level": "medium"
+  },
+  {
+   "q": "How do you wrap errors and inspect them with errors.Is and errors.As?",
+   "a": "fmt.Errorf(\"load user %d: %w\", id, err) wraps err with context while keeping it in the chain; %v would flatten it to text. errors.Is(err, sql.ErrNoRows) walks the chain comparing to a sentinel value; errors.As(err, &target) finds the first error of a given type and assigns it, e.g. *os.PathError. Never compare err.Error() strings, and only wrap when callers may depend on the cause.",
+   "level": "medium"
+  },
+  {
+   "q": "Buffered vs unbuffered channels?",
+   "a": "An unbuffered channel make(chan T) has no storage: a send blocks until a receiver takes the value, so it synchronises the two goroutines (a handoff). A buffered channel make(chan T, n) lets sends proceed until n values are queued, decoupling producer and consumer and bounding work, e.g. as a semaphore. Buffers don't fix deadlocks; they only delay them, so choose the size deliberately.",
+   "level": "medium"
+  },
+  {
+   "q": "Who should close a channel, and what happens after it is closed?",
+   "a": "Only the sender closes, and only to signal 'no more values'; channels need not be closed for garbage collection. After close, receives drain remaining buffered values then return the zero value immediately, with v, ok := <-ch giving ok=false, and for range ch ends. Sending on or closing a closed channel panics, which is why receivers must never close. With several senders, coordinate with a WaitGroup and close once.",
+   "level": "medium"
+  },
+  {
+   "q": "What does select do?",
+   "a": "select waits on several channel operations and runs the first one ready; if several are ready it picks one at random, which avoids starvation. A default case makes it non-blocking. Common patterns: a timeout with case <-time.After(d), cancellation with case <-ctx.Done(), and disabling a case by setting its channel to nil (operations on nil channels block forever).",
+   "level": "medium"
+  },
+  {
+   "q": "When do you use sync.WaitGroup vs sync.Mutex?",
+   "a": "WaitGroup waits for a set of goroutines to finish: wg.Add(1) before starting each, defer wg.Done() inside, wg.Wait() to block until the count hits zero. Mutex protects shared state: mu.Lock(); defer mu.Unlock() around reads and writes; RWMutex allows many readers. Gotchas: call Add before the go statement, and never copy a struct containing a Mutex or WaitGroup (go vet flags it). Go 1.25 adds wg.Go(f).",
+   "level": "medium"
+  },
+  {
+   "q": "How do you write an HTTP handler and middleware with net/http?",
+   "a": "A handler implements ServeHTTP(w http.ResponseWriter, r *http.Request), or is a func adapted by http.HandlerFunc. Middleware is a function func(next http.Handler) http.Handler that wraps it to add logging, auth, recovery or timeouts before calling next.ServeHTTP. Since Go 1.22, http.ServeMux supports method and path patterns like \"GET /users/{id}\" read with r.PathValue(\"id\"). Each request runs in its own goroutine.",
+   "level": "medium"
+  },
+  {
+   "q": "How do struct tags control encoding/json?",
+   "a": "Tags like `json:\"user_id,omitempty\"` set the JSON key and options: omitempty skips zero values, \"-\" ignores the field, and ,string encodes numbers as strings. Only exported (capitalised) fields are marshalled, a classic bug when output is {}. Unmarshal ignores unknown keys unless you use a Decoder with DisallowUnknownFields, and decoding into interface{} turns numbers into float64.",
+   "level": "medium"
+  },
+  {
+   "q": "How do you write a table-driven test in Go?",
+   "a": "Define a slice of cases with name, input and expected output, loop over it and call t.Run(tc.name, ...) so each case is a named subtest you can run alone with go test -run 'TestParse/empty'. Adding a case is one line, and failures report which case broke. Use t.Errorf to keep going or t.Fatalf to stop, and t.Parallel() for independent cases.",
+   "level": "medium"
+  },
+  {
+   "q": "Why does Go favour small interfaces?",
+   "a": "Small interfaces like io.Reader, io.Writer and fmt.Stringer have one or two methods, so many types satisfy them and they compose (io.ReadWriter embeds both). The proverb is 'the bigger the interface, the weaker the abstraction'. Define interfaces where they are consumed, not alongside the implementation, and 'accept interfaces, return structs' so callers get concrete types and tests can pass fakes easily.",
+   "level": "medium"
+  },
+  {
+   "q": "What happens when a goroutine panics, and how does recover work?",
+   "a": "panic stops normal execution, runs the deferred calls of each frame as it unwinds, and crashes the whole program if it reaches the top of the goroutine. recover() returns the panic value only when called directly inside a deferred function, stopping the unwinding. It only catches panics in its own goroutine, so a panic in a spawned goroutine kills the server unless that goroutine recovers.",
+   "level": "hard"
+  },
+  {
+   "q": "How does context.Context propagate cancellation and deadlines?",
+   "a": "A Context is passed as the first parameter down the call chain. context.WithCancel, WithTimeout and WithDeadline derive a child whose Done() channel closes when the parent is cancelled, the deadline passes or cancel() is called; ctx.Err() then says Canceled or DeadlineExceeded. Cancellation flows down, never up. Always defer cancel() and check ctx.Done() in loops. net/http cancels r.Context() when the client disconnects.",
+   "level": "hard"
+  },
+  {
+   "q": "What is a data race and how does the race detector find it?",
+   "a": "A data race is two goroutines accessing the same memory concurrently, at least one writing, without synchronisation. The result is undefined: torn values or lost updates. go test -race (or go run -race) instruments memory accesses and reports races that actually happen during the run, with both stack traces. It finds no false positives but only covers executed paths, and costs roughly 5-10x CPU, so run it in CI.",
+   "level": "hard"
+  },
+  {
+   "q": "How do you prevent goroutine leaks?",
+   "a": "A goroutine leaks when it blocks forever, typically sending on a channel nobody reads or receiving from one nobody closes. Give every goroutine an exit path: select on ctx.Done(), use a buffered channel of size 1 when the result may be abandoned, close channels to end range loops, and bound fan-out with errgroup.SetLimit or a semaphore. runtime.NumGoroutine and pprof's goroutine profile reveal leaks.",
+   "level": "hard"
+  },
+  {
+   "q": "How do generics work in Go (type parameters and constraints)?",
+   "a": "Since Go 1.18, functions and types take type parameters in square brackets: func Map[T, U any](s []T, f func(T) U) []U. A constraint is an interface limiting allowed types: any, comparable (usable with ==, map keys), or a type set like ~int | ~float64 where ~ includes named types with that underlying type; cmp.Ordered covers < and >. Types are usually inferred. Methods cannot have their own type parameters.",
+   "level": "hard"
+  },
+  {
+   "q": "What was the loop variable capture gotcha before Go 1.22?",
+   "a": "Before Go 1.22, a for loop declared one variable reused across iterations, so closures or goroutines capturing it all saw the last value: for _, v := range items { go func() { use(v) }() } often processed the final item many times. The fix was shadowing with v := v. Since Go 1.22 (when go.mod says go 1.22 or later) each iteration gets a fresh variable.",
+   "level": "hard"
+  },
+  {
+   "q": "Why can an interface holding a nil pointer be non-nil?",
+   "a": "An interface value is a pair of (dynamic type, value). It is nil only when both are nil. Returning a typed nil like var e *MyErr = nil; return e as error yields (type *MyErr, value nil), which is != nil, so callers think an error occurred. Fix: return a literal nil on success, and declare error results as error, not concrete pointer types. Calling methods on it may still work if they handle a nil receiver.",
+   "level": "hard"
+  },
+  {
+   "q": "Is golang-standards/project-layout the official Go project layout?",
+   "a": "No. It is a community repo, and the Go team has said it is not a standard. The official guide (go.dev/doc/modules/layout) says start simple and add structure as needed: cmd/<app>/main.go when you have several binaries, and internal/ for code other modules must not import, which the go tool enforces. A pkg/ folder has no special meaning; skip it.",
+   "level": "easy"
+  },
+  {
+   "q": "Should a Go service be packaged by layer or by feature?",
+   "a": "By feature or domain: internal/order and internal/billing, each holding its handlers, logic and store, rather than controllers/, services/ and models/ packages. Package names appear at every call site (order.Service), so layer packages give vague names and tend to create import cycles, which Go forbids. Keep packages cohesive, avoid util or common grab-bags, and let main wire them together.",
+   "level": "easy"
+  },
+  {
+   "q": "Where should interfaces live in a layered Go service?",
+   "a": "In the package that uses them. The order service declares the small OrderStore interface it needs (Get, Save); the postgres package returns a concrete *postgres.Store that satisfies it implicitly without importing the service. The dependency points inward, tests pass a tiny fake, and you avoid Java-style interfaces declared next to their only implementation 'just in case'.",
+   "level": "medium"
+  },
+  {
+   "q": "How do you wire dependencies in a Go service without a DI framework?",
+   "a": "Explicitly in main or a run function: read config, open the database, construct stores, then services, then handlers, passing each its dependencies through constructors such as order.NewService(store, clock), then start the server. The wiring is plain code the compiler checks. Avoid package-level globals and init() side effects; code-generation tools like Wire exist, but most services never need one.",
+   "level": "medium"
+  },
+  {
+   "q": "What does hexagonal architecture look like in idiomatic Go?",
+   "a": "The domain package holds types and rules with no net/http or database/sql imports, and declares ports as small interfaces (Repository, Notifier). Adapters live in their own packages, http on the driving side, postgres and smtp on the driven side, and import the domain, never the reverse; main assembles them. Keep it light: no port for a dependency that is easy to test directly, and no mirrored structs per layer.",
+   "level": "hard"
+  }
+ ]
+}

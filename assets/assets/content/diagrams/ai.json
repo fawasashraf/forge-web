@@ -1,0 +1,1478 @@
+{
+ "key": "ai",
+ "diagrams": [
+  {
+   "q": "What is a token in an LLM?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Raw text",
+     "note": "\"Tokenization rocks\"",
+     "icon": "text"
+    },
+    {
+     "label": "Tokenizer",
+     "note": "Subword pieces, BPE-style",
+     "icon": "split"
+    },
+    {
+     "label": "Tokens",
+     "note": "\"Token\" \"ization\" \" rocks\"",
+     "icon": "block"
+    },
+    {
+     "label": "Model reads/writes",
+     "note": "Tokens in, tokens out",
+     "icon": "brain"
+    },
+    {
+     "label": "Measured in tokens",
+     "note": "Pricing, context limit, latency",
+     "icon": "chart"
+    }
+   ],
+   "edges": [
+    "split",
+    "~3-4 chars each (English)",
+    "",
+    ""
+   ],
+   "caption": "Tokens are the unit of text, cost and limits; size varies by model"
+  },
+  {
+   "q": "What is a context window?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Generated output",
+     "note": "Counts against the limit too",
+     "icon": "sparkle"
+    },
+    {
+     "label": "Retrieved documents",
+     "icon": "doc"
+    },
+    {
+     "label": "Conversation history",
+     "icon": "chat"
+    },
+    {
+     "label": "Tool definitions",
+     "icon": "tool"
+    },
+    {
+     "label": "System prompt",
+     "icon": "gear"
+    }
+   ],
+   "caption": "Everything shares one token budget; overflow errors or truncates"
+  },
+  {
+   "q": "What does temperature control?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Logits",
+     "note": "Raw scores per next token",
+     "icon": "data"
+    },
+    {
+     "label": "Divide by temperature",
+     "note": "logits / T",
+     "icon": "scale"
+    },
+    {
+     "label": "Softmax",
+     "note": "Scores to probabilities",
+     "icon": "function"
+    },
+    {
+     "label": "Sample next token",
+     "note": "Low T: focused; high T: diverse",
+     "icon": "sparkle"
+    }
+   ],
+   "caption": "Even at 0, identical outputs are not guaranteed"
+  },
+  {
+   "q": "What is an embedding?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Input",
+     "note": "Text, images or audio",
+     "icon": "text"
+    },
+    {
+     "label": "Embedding model",
+     "icon": "brain"
+    },
+    {
+     "label": "Dense vector",
+     "note": "[0.12, -0.48, 0.91, ...]",
+     "icon": "data"
+    },
+    {
+     "label": "Similar meaning = near",
+     "note": "Search, clustering, dedup, RAG",
+     "icon": "search"
+    }
+   ],
+   "caption": "Semantic similarity becomes distance in vector space"
+  },
+  {
+   "q": "What is retrieval-augmented generation (RAG)?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User query",
+     "icon": "user"
+    },
+    {
+     "label": "Retrieve from your data",
+     "note": "Relevant docs, fresh or private",
+     "icon": "search"
+    },
+    {
+     "label": "Add to prompt",
+     "note": "Query + retrieved context",
+     "icon": "doc"
+    },
+    {
+     "label": "Model generates",
+     "note": "Grounded answer with citations",
+     "icon": "robot"
+    }
+   ],
+   "caption": "New knowledge without retraining"
+  },
+  {
+   "q": "What is a hallucination?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Needed fact missing",
+     "note": "Not in the context",
+     "icon": "hidden"
+    },
+    {
+     "label": "Model predicts text",
+     "note": "Plausible, not looked up",
+     "icon": "brain"
+    },
+    {
+     "label": "Fluent, confident output",
+     "icon": "chat"
+    },
+    {
+     "label": "Unsupported or false",
+     "note": "Invented facts, citations, APIs",
+     "icon": "error"
+    }
+   ],
+   "caption": "Plausible-sounding is not the same as true"
+  },
+  {
+   "q": "What is a system prompt?",
+   "kind": "compare",
+   "left": {
+    "title": "System prompt",
+    "icon": "gear",
+    "points": [
+     "Role, rules, tone",
+     "Output format",
+     "Durable, whole conversation"
+    ]
+   },
+   "right": {
+    "title": "User messages",
+    "icon": "user",
+    "points": [
+     "Per-request data",
+     "The current ask",
+     "Changes every turn"
+    ]
+   },
+   "verdict": "Durable behaviour in the system prompt; request data in user turns"
+  },
+  {
+   "q": "Why stream LLM responses?",
+   "kind": "compare",
+   "left": {
+    "title": "Streaming",
+    "icon": "stream",
+    "points": [
+     "Tokens sent as generated (SSE)",
+     "Fast time to first token",
+     "Can cancel early"
+    ]
+   },
+   "right": {
+    "title": "Non-streaming",
+    "icon": "pause",
+    "points": [
+     "Wait for whole answer",
+     "Blank screen until done",
+     "Same total generation time"
+    ]
+   },
+   "verdict": "Streaming cuts perceived latency, not total time"
+  },
+  {
+   "q": "What is tool use (function calling)?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Describe tools",
+     "note": "Name, description, JSON Schema",
+     "icon": "doc"
+    },
+    {
+     "label": "Model returns tool call",
+     "note": "Structured name + arguments",
+     "icon": "robot"
+    },
+    {
+     "label": "Your code executes it",
+     "note": "The model never runs it",
+     "icon": "code"
+    },
+    {
+     "label": "Send result back",
+     "icon": "send"
+    },
+    {
+     "label": "Model continues",
+     "icon": "chat"
+    }
+   ],
+   "caption": "The model asks; your code acts"
+  },
+  {
+   "q": "What is cosine similarity?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Two vectors A, B",
+     "icon": "data"
+    },
+    {
+     "label": "Dot product A·B",
+     "icon": "function"
+    },
+    {
+     "label": "Divide by |A| × |B|",
+     "icon": "scale"
+    },
+    {
+     "label": "cos θ in [-1, 1]",
+     "note": "1 = same direction",
+     "icon": "chart"
+    }
+   ],
+   "caption": "For normalised embeddings it equals the dot product"
+  },
+  {
+   "q": "What is chunking in a RAG pipeline?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Long document",
+     "icon": "doc"
+    },
+    {
+     "label": "Split into chunks",
+     "note": "Size and boundaries matter",
+     "icon": "split"
+    },
+    {
+     "label": "Embed each chunk",
+     "note": "One focused vector per passage",
+     "icon": "data"
+    },
+    {
+     "label": "Fits in the prompt",
+     "icon": "check"
+    }
+   ],
+   "caption": "Chunking strongly affects retrieval quality"
+  },
+  {
+   "q": "What is an LLM eval?",
+   "kind": "tree",
+   "root": {
+    "label": "LLM eval",
+    "note": "Fixed dataset + defined scoring",
+    "icon": "test"
+   },
+   "nodes": [
+    {
+     "label": "Exact match",
+     "icon": "check"
+    },
+    {
+     "label": "Code tests",
+     "icon": "code"
+    },
+    {
+     "label": "Rubric LLM grading",
+     "icon": "robot"
+    },
+    {
+     "label": "Human review",
+     "icon": "user"
+    }
+   ],
+   "caption": "Compare prompts, models and changes, not vibes"
+  },
+  {
+   "q": "What is few-shot prompting?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Instructions",
+     "icon": "doc"
+    },
+    {
+     "label": "A few examples",
+     "note": "Input → output pairs",
+     "icon": "star"
+    },
+    {
+     "label": "New input",
+     "icon": "text"
+    },
+    {
+     "label": "Output copies pattern",
+     "note": "Format and behaviour",
+     "icon": "sparkle"
+    }
+   ],
+   "caption": "Keep examples diverse: the model copies surface patterns"
+  },
+  {
+   "q": "What is MCP (Model Context Protocol)?",
+   "kind": "hub",
+   "root": {
+    "label": "MCP",
+    "note": "Open protocol, JSON-RPC 2.0",
+    "icon": "plug"
+   },
+   "nodes": [
+    {
+     "label": "Host: IDE",
+     "icon": "code"
+    },
+    {
+     "label": "Host: chat app",
+     "icon": "chat"
+    },
+    {
+     "label": "Host: agent",
+     "icon": "robot"
+    },
+    {
+     "label": "Server: tools",
+     "icon": "tool"
+    },
+    {
+     "label": "Server: data",
+     "icon": "db"
+    }
+   ],
+   "caption": "One server integration works across many hosts"
+  },
+  {
+   "q": "What are guardrails in an LLM app?",
+   "kind": "tree",
+   "root": {
+    "label": "Guardrails",
+    "note": "Checks around the model",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "Input filtering",
+     "note": "PII, prompt injection, off-topic",
+     "icon": "filter"
+    },
+    {
+     "label": "Output validation",
+     "note": "Schema, toxicity, groundedness",
+     "icon": "check"
+    },
+    {
+     "label": "Tool permission limits",
+     "icon": "lock"
+    },
+    {
+     "label": "Human approval",
+     "note": "For risky actions",
+     "icon": "user"
+    }
+   ]
+  },
+  {
+   "q": "Input vs output tokens: why do they matter for cost?",
+   "kind": "compare",
+   "left": {
+    "title": "Input tokens",
+    "icon": "inbox",
+    "points": [
+     "Billed separately",
+     "Cheaper per token",
+     "Can be cached"
+    ]
+   },
+   "right": {
+    "title": "Output tokens",
+    "icon": "send",
+    "points": [
+     "Usually several times pricier",
+     "Generated sequentially",
+     "Dominate latency"
+    ]
+   },
+   "verdict": "Shorter outputs and cached inputs save the most"
+  },
+  {
+   "q": "What are the main stages of a RAG pipeline?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Ingest",
+     "note": "Parse, clean, chunk, embed, index",
+     "icon": "doc"
+    },
+    {
+     "label": "Retrieve",
+     "note": "Embed query, vector/keyword, filter",
+     "icon": "search"
+    },
+    {
+     "label": "Rerank (optional)",
+     "icon": "filter"
+    },
+    {
+     "label": "Build prompt",
+     "note": "Query + retrieved context",
+     "icon": "text"
+    },
+    {
+     "label": "Generate",
+     "note": "Answer with citations",
+     "icon": "sparkle"
+    }
+   ],
+   "caption": "Evaluate retrieval and generation separately"
+  },
+  {
+   "q": "How do you choose chunk size and overlap?",
+   "kind": "compare",
+   "left": {
+    "title": "Smaller chunks",
+    "icon": "block",
+    "points": [
+     "Precise matches",
+     "Lose surrounding context"
+    ]
+   },
+   "right": {
+    "title": "Larger chunks",
+    "icon": "layers",
+    "points": [
+     "Keep context",
+     "Dilute relevance",
+     "Cost more tokens"
+    ]
+   },
+   "verdict": "Start at a few hundred tokens, modest overlap; tune with evals"
+  },
+  {
+   "q": "Why combine keyword search (BM25) with vector search?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Query",
+     "icon": "search"
+    },
+    {
+     "label": "BM25 + vector search",
+     "note": "Run both",
+     "icon": "split"
+    },
+    {
+     "label": "Merge results",
+     "note": "Reciprocal rank fusion",
+     "icon": "merge"
+    },
+    {
+     "label": "Better recall",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "",
+    "exact terms + meaning",
+    ""
+   ],
+   "caption": "Vectors catch paraphrase; BM25 catches IDs, codes, rare names"
+  },
+  {
+   "q": "What is a reranker and why add one?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Query",
+     "icon": "search"
+    },
+    {
+     "label": "First-stage retrieval",
+     "note": "Broad: e.g. top 50",
+     "icon": "db"
+    },
+    {
+     "label": "Cross-encoder reranker",
+     "note": "Scores each query-doc pair",
+     "icon": "filter"
+    },
+    {
+     "label": "Top few to the prompt",
+     "icon": "check"
+    }
+   ],
+   "caption": "Retrieve broadly and fast, then rerank accurately"
+  },
+  {
+   "q": "Bi-encoder vs cross-encoder?",
+   "kind": "compare",
+   "left": {
+    "title": "Bi-encoder",
+    "icon": "split",
+    "points": [
+     "Embeds query, docs separately",
+     "Doc vectors precomputed",
+     "Fast search"
+    ]
+   },
+   "right": {
+    "title": "Cross-encoder",
+    "icon": "merge",
+    "points": [
+     "Reads query + doc together",
+     "Better relevance",
+     "A model call per pair"
+    ]
+   },
+   "verdict": "Bi-encoder to retrieve; cross-encoder only to rerank"
+  },
+  {
+   "q": "How does approximate nearest neighbour (ANN) search work, e.g. HNSW?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Top layer: coarse",
+     "note": "Few nodes, long hops",
+     "icon": "route"
+    },
+    {
+     "label": "Middle layers",
+     "note": "Greedy move toward query",
+     "icon": "network"
+    },
+    {
+     "label": "Bottom layer: fine",
+     "note": "All vectors, nearest found",
+     "icon": "search"
+    }
+   ],
+   "caption": "~log time vs O(n) exact; tune recall vs speed and memory"
+  },
+  {
+   "q": "What metadata should you store with chunks?",
+   "kind": "hub",
+   "root": {
+    "label": "Chunk",
+    "icon": "block"
+   },
+   "nodes": [
+    {
+     "label": "Source ID and URL",
+     "note": "Citations",
+     "icon": "link"
+    },
+    {
+     "label": "Title, section path",
+     "icon": "doc"
+    },
+    {
+     "label": "Timestamp / version",
+     "note": "Reindex on change",
+     "icon": "clock"
+    },
+    {
+     "label": "Access control",
+     "note": "Permission filtering",
+     "icon": "lock"
+    },
+    {
+     "label": "Chunk position",
+     "icon": "layout"
+    }
+   ],
+   "caption": "Enables filtering, citations, dedup and reindexing"
+  },
+  {
+   "q": "How do you evaluate the retrieval part of RAG?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Queries + known chunks",
+     "note": "Labelled relevant chunks",
+     "icon": "test"
+    },
+    {
+     "label": "Run retrieval",
+     "icon": "search"
+    },
+    {
+     "label": "Score results",
+     "note": "recall@k, precision@k, MRR, nDCG",
+     "icon": "chart"
+    }
+   ],
+   "caption": "Generation can't fix context that never got retrieved"
+  },
+  {
+   "q": "How do you evaluate RAG answer quality?",
+   "kind": "tree",
+   "root": {
+    "label": "RAG answer quality",
+    "note": "LLM judge, calibrated to humans",
+    "icon": "test"
+   },
+   "nodes": [
+    {
+     "label": "Faithfulness",
+     "note": "Claims supported by context",
+     "icon": "check"
+    },
+    {
+     "label": "Answer relevance",
+     "icon": "search"
+    },
+    {
+     "label": "Correctness",
+     "note": "Against references",
+     "icon": "star"
+    },
+    {
+     "label": "Citation accuracy",
+     "icon": "link"
+    }
+   ],
+   "caption": "Track scores per release"
+  },
+  {
+   "q": "What is LLM-as-a-judge and its pitfalls?",
+   "kind": "compare",
+   "left": {
+    "title": "Pitfalls",
+    "icon": "warning",
+    "points": [
+     "Position bias",
+     "Verbosity bias",
+     "Self-preference"
+    ]
+   },
+   "right": {
+    "title": "Mitigations",
+    "icon": "shield",
+    "points": [
+     "Specific rubrics",
+     "Pairwise, randomised order",
+     "Validate vs human labels"
+    ]
+   },
+   "verdict": "Scales cheaply, but only trust a judge you've calibrated"
+  },
+  {
+   "q": "Describe the agent loop.",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Call model",
+     "note": "Goal + tool definitions",
+     "icon": "brain"
+    },
+    {
+     "label": "Tool calls returned?",
+     "note": "No: final answer, stop",
+     "icon": "robot"
+    },
+    {
+     "label": "Execute tools",
+     "icon": "tool"
+    },
+    {
+     "label": "Append results",
+     "note": "Then call the model again",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Also stop at a step or budget limit"
+  },
+  {
+   "q": "What makes a good tool definition?",
+   "kind": "tree",
+   "root": {
+    "label": "Good tool definition",
+    "icon": "tool"
+   },
+   "nodes": [
+    {
+     "label": "Clear name",
+     "icon": "text"
+    },
+    {
+     "label": "Detailed description",
+     "note": "What, when to use, what it returns",
+     "icon": "doc"
+    },
+    {
+     "label": "Tight input schema",
+     "note": "Types, enums, required fields",
+     "icon": "code"
+    },
+    {
+     "label": "Concise results",
+     "icon": "check"
+    },
+    {
+     "label": "Actionable errors",
+     "note": "So the model can recover",
+     "icon": "error"
+    }
+   ]
+  },
+  {
+   "q": "What are MCP's core server primitives?",
+   "kind": "tree",
+   "root": {
+    "label": "MCP server",
+    "icon": "plug"
+   },
+   "nodes": [
+    {
+     "label": "Tools",
+     "note": "Functions; model-controlled",
+     "icon": "tool"
+    },
+    {
+     "label": "Resources",
+     "note": "Data identified by URIs",
+     "icon": "doc"
+    },
+    {
+     "label": "Prompts",
+     "note": "Templates; user-controlled",
+     "icon": "chat"
+    }
+   ]
+  },
+  {
+   "q": "Which transports does MCP define?",
+   "kind": "compare",
+   "left": {
+    "title": "stdio",
+    "icon": "code",
+    "points": [
+     "Host launches local subprocess",
+     "JSON-RPC over stdin/stdout",
+     "Credentials from environment"
+    ]
+   },
+   "right": {
+    "title": "Streamable HTTP",
+    "icon": "network",
+    "points": [
+     "Each message: POST to one endpoint",
+     "Replies: JSON or SSE stream",
+     "OAuth-based authorization"
+    ]
+   },
+   "verdict": "stdio for local servers; Streamable HTTP for remote ones"
+  },
+  {
+   "q": "Host vs client vs server in MCP?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Host",
+     "note": "AI app: IDE, chat; controls consent",
+     "icon": "screen"
+    },
+    {
+     "label": "Client",
+     "note": "Inside host; one per server",
+     "icon": "link"
+    },
+    {
+     "label": "Server",
+     "note": "Separate program: tools, resources, prompts",
+     "icon": "plug"
+    }
+   ],
+   "caption": "The host decides what reaches the model"
+  },
+  {
+   "q": "What is prompt injection?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Untrusted input",
+     "note": "Web page, email, retrieved doc",
+     "icon": "warning"
+    },
+    {
+     "label": "Hidden instructions",
+     "note": "Override the developer's rules",
+     "icon": "hidden"
+    },
+    {
+     "label": "Model follows them",
+     "icon": "robot"
+    },
+    {
+     "label": "Harmful tool use",
+     "note": "Worst with private data + outbound",
+     "icon": "error"
+    }
+   ]
+  },
+  {
+   "q": "How do you reduce hallucinations in a product?",
+   "kind": "tree",
+   "root": {
+    "label": "Fewer hallucinations",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "Ground + cite",
+     "note": "Retrieved sources",
+     "icon": "doc"
+    },
+    {
+     "label": "Allow \"I don't know\"",
+     "icon": "chat"
+    },
+    {
+     "label": "Lower temperature",
+     "note": "For factual tasks",
+     "icon": "scale"
+    },
+    {
+     "label": "Schema constraints",
+     "icon": "code"
+    },
+    {
+     "label": "Verify programmatically",
+     "icon": "check"
+    },
+    {
+     "label": "Eval faithfulness",
+     "note": "Continuously",
+     "icon": "chart"
+    }
+   ]
+  },
+  {
+   "q": "How do you get reliable structured output?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Simple JSON Schema",
+     "note": "Describe each field",
+     "icon": "code"
+    },
+    {
+     "label": "Structured output mode",
+     "note": "Or tool calling",
+     "icon": "robot"
+    },
+    {
+     "label": "Validate with parser",
+     "note": "Never trust unvalidated",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "",
+    "invalid: retry or repair"
+   ],
+   "caption": "Provider features + your own validation"
+  },
+  {
+   "q": "What is prompt caching?",
+   "kind": "compare",
+   "left": {
+    "title": "Identical prefix",
+    "icon": "cache",
+    "points": [
+     "Processed prefix reused",
+     "Cheaper",
+     "Faster"
+    ]
+   },
+   "right": {
+    "title": "Prefix changed",
+    "icon": "refresh",
+    "points": [
+     "Full reprocessing",
+     "Normal price",
+     "Normal latency"
+    ]
+   },
+   "verdict": "Static content first, byte-identical across requests"
+  },
+  {
+   "q": "How do you reduce LLM latency?",
+   "kind": "tree",
+   "root": {
+    "label": "Lower latency",
+    "note": "Measure TTFT and total separately",
+    "icon": "speed"
+   },
+   "nodes": [
+    {
+     "label": "Stream output",
+     "icon": "stream"
+    },
+    {
+     "label": "Shorter prompts/outputs",
+     "icon": "text"
+    },
+    {
+     "label": "Cache stable prefixes",
+     "icon": "cache"
+    },
+    {
+     "label": "Smaller, faster models",
+     "note": "For simple steps",
+     "icon": "bolt"
+    },
+    {
+     "label": "Parallelise calls",
+     "icon": "split"
+    },
+    {
+     "label": "Fewer sequential steps",
+     "icon": "route"
+    }
+   ]
+  },
+  {
+   "q": "How do you control LLM cost in production?",
+   "kind": "tree",
+   "root": {
+    "label": "Cost control",
+    "note": "Monitor tokens per feature, user",
+    "icon": "money"
+   },
+   "nodes": [
+    {
+     "label": "Route to cheaper models",
+     "note": "For easy requests",
+     "icon": "route"
+    },
+    {
+     "label": "Cache prompts/responses",
+     "icon": "cache"
+    },
+    {
+     "label": "Trim context",
+     "icon": "filter"
+    },
+    {
+     "label": "Cap output length",
+     "icon": "stop"
+    },
+    {
+     "label": "Batch APIs",
+     "note": "Offline jobs",
+     "icon": "queue"
+    },
+    {
+     "label": "Budgets and alerts",
+     "icon": "warning"
+    }
+   ]
+  },
+  {
+   "q": "Fine-tuning vs RAG: when to use which?",
+   "kind": "compare",
+   "left": {
+    "title": "RAG",
+    "icon": "search",
+    "points": [
+     "Knowledge that changes often",
+     "Must be cited",
+     "Access-controlled"
+    ]
+   },
+   "right": {
+    "title": "Fine-tuning",
+    "icon": "build",
+    "points": [
+     "Changes behaviour: style, format",
+     "Domain task patterns",
+     "Distil big into small",
+     "Poor way to inject facts"
+    ]
+   },
+   "verdict": "Try prompting and RAG first"
+  },
+  {
+   "q": "What are the trade-offs of on-device LLMs in a mobile app?",
+   "kind": "compare",
+   "left": {
+    "title": "On-device",
+    "icon": "phone",
+    "points": [
+     "Private, works offline",
+     "No per-token cost",
+     "Low network latency"
+    ]
+   },
+   "right": {
+    "title": "Costs",
+    "icon": "warning",
+    "points": [
+     "Smaller quantised models",
+     "App size or download",
+     "Memory, battery limits",
+     "Varied hardware"
+    ]
+   },
+   "verdict": "Often hybrid: on-device for simple, cloud for hard"
+  },
+  {
+   "q": "What is quantisation?",
+   "kind": "compare",
+   "left": {
+    "title": "16-bit weights",
+    "icon": "memory",
+    "points": [
+     "Full precision",
+     "Large memory footprint"
+    ]
+   },
+   "right": {
+    "title": "8-bit / 4-bit",
+    "icon": "cpu",
+    "points": [
+     "Much less memory",
+     "Often faster inference",
+     "Some quality loss"
+    ]
+   },
+   "verdict": "What makes LLMs feasible on phones and laptops"
+  },
+  {
+   "q": "How should a Flutter app call an LLM API safely?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Flutter app",
+     "note": "No provider key in the app",
+     "icon": "phone"
+    },
+    {
+     "label": "Your backend",
+     "note": "Auth, rate limits, quotas",
+     "icon": "cloud"
+    },
+    {
+     "label": "Adds API key, logs",
+     "icon": "key"
+    },
+    {
+     "label": "LLM provider",
+     "icon": "robot"
+    },
+    {
+     "label": "Stream back to client",
+     "note": "Handle cancel, timeout, partial",
+     "icon": "stream"
+    }
+   ],
+   "caption": "The key lives only on your server"
+  },
+  {
+   "q": "What is the 'lost in the middle' problem and how do you mitigate it?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Start of context",
+     "note": "Used well: put key chunks here",
+     "icon": "check"
+    },
+    {
+     "label": "Middle of context",
+     "note": "Used poorly",
+     "icon": "hidden"
+    },
+    {
+     "label": "End of context",
+     "note": "Used well: or put them here",
+     "icon": "check"
+    }
+   ],
+   "caption": "Retrieve fewer, better-ranked chunks"
+  },
+  {
+   "q": "How do you defend an agent against prompt injection?",
+   "kind": "tree",
+   "root": {
+    "label": "Defence in depth",
+    "note": "No single fix",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "Untrusted = data",
+     "note": "Separate and label it",
+     "icon": "doc"
+    },
+    {
+     "label": "Least-privilege tools",
+     "icon": "lock"
+    },
+    {
+     "label": "Human approval",
+     "note": "Consequential actions",
+     "icon": "user"
+    },
+    {
+     "label": "Restrict outbound",
+     "note": "Prevent exfiltration",
+     "icon": "block"
+    },
+    {
+     "label": "Monitor, red-team",
+     "note": "Regularly",
+     "icon": "eye"
+    }
+   ]
+  },
+  {
+   "q": "How do you structure an eval suite for an LLM feature?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Collect cases",
+     "note": "Production, edge, adversarial",
+     "icon": "inbox"
+    },
+    {
+     "label": "Define pass criteria",
+     "note": "Code checks first, then graders",
+     "icon": "check"
+    },
+    {
+     "label": "Run in CI",
+     "note": "Every prompt or model change",
+     "icon": "test"
+    },
+    {
+     "label": "Track regressions",
+     "note": "By category",
+     "icon": "chart"
+    }
+   ],
+   "caption": "Keep a held-out set to avoid overfitting"
+  },
+  {
+   "q": "Single agent vs multi-agent systems?",
+   "kind": "compare",
+   "left": {
+    "title": "Single agent",
+    "icon": "robot",
+    "points": [
+     "Easier to debug",
+     "Cheaper",
+     "Start here"
+    ]
+   },
+   "right": {
+    "title": "Orchestrator + workers",
+    "icon": "users",
+    "points": [
+     "Parallel research",
+     "Isolated context per task",
+     "More tokens, coordination bugs",
+     "Harder to evaluate"
+    ]
+   },
+   "verdict": "Add agents only when measured gains justify it"
+  },
+  {
+   "q": "Why does agent context management matter in long tasks?",
+   "kind": "tree",
+   "root": {
+    "label": "Context keeps growing",
+    "note": "Costly, loses focus",
+    "icon": "layers"
+   },
+   "nodes": [
+    {
+     "label": "Summarise / compact",
+     "icon": "merge"
+    },
+    {
+     "label": "Truncate tool outputs",
+     "icon": "filter"
+    },
+    {
+     "label": "External memory",
+     "note": "Notes or state",
+     "icon": "save"
+    },
+    {
+     "label": "Sub-agents",
+     "note": "Fresh context per subtask",
+     "icon": "robot"
+    }
+   ]
+  },
+  {
+   "q": "How do you structure prompts to benefit from prompt caching?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "Tool definitions",
+     "note": "Most static",
+     "icon": "tool"
+    },
+    {
+     "label": "System instructions",
+     "icon": "gear"
+    },
+    {
+     "label": "Reference documents",
+     "icon": "doc"
+    },
+    {
+     "label": "Conversation",
+     "icon": "chat"
+    },
+    {
+     "label": "Latest user input",
+     "note": "Most dynamic",
+     "icon": "user"
+    }
+   ],
+   "caption": "No timestamps or request IDs in the prefix"
+  },
+  {
+   "q": "What happens when you change an embedding model?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "New embedding model",
+     "note": "Old vectors not comparable",
+     "icon": "brain"
+    },
+    {
+     "label": "Re-embed whole corpus",
+     "icon": "refresh"
+    },
+    {
+     "label": "New versioned index",
+     "note": "Dual-write during migration",
+     "icon": "db"
+    },
+    {
+     "label": "Compare retrieval evals",
+     "icon": "chart"
+    },
+    {
+     "label": "Switch traffic",
+     "icon": "route"
+    }
+   ]
+  },
+  {
+   "q": "What are query transformation techniques in RAG?",
+   "kind": "tree",
+   "root": {
+    "label": "Query transformation",
+    "note": "More recall, extra LLM call",
+    "icon": "refresh"
+   },
+   "nodes": [
+    {
+     "label": "Rewrite standalone",
+     "note": "From conversational query",
+     "icon": "text"
+    },
+    {
+     "label": "Expand synonyms",
+     "icon": "sparkle"
+    },
+    {
+     "label": "Decompose",
+     "note": "Into sub-queries",
+     "icon": "split"
+    },
+    {
+     "label": "HyDE",
+     "note": "Embed a hypothetical answer",
+     "icon": "doc"
+    }
+   ],
+   "caption": "Measure the gain against added latency"
+  },
+  {
+   "q": "How do you enforce document permissions in RAG?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "User query + identity",
+     "icon": "user"
+    },
+    {
+     "label": "Retrieve chunks",
+     "note": "Each carries ACL metadata",
+     "icon": "search"
+    },
+    {
+     "label": "Filter by permissions",
+     "note": "Before the model sees them",
+     "icon": "lock"
+    },
+    {
+     "label": "Model sees allowed only",
+     "icon": "robot"
+    }
+   ],
+   "caption": "Never rely on the prompt to hide content"
+  },
+  {
+   "q": "How do you handle streaming tool calls and partial JSON?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Text deltas",
+     "icon": "text",
+     "steps": [
+      "Arrive",
+      "Render immediately"
+     ]
+    },
+    {
+     "title": "Tool call deltas",
+     "icon": "tool",
+     "steps": [
+      "Accumulate per block",
+      "Block complete",
+      "Parse + validate",
+      "Then execute"
+     ]
+    }
+   ],
+   "caption": "Never act on a partial tool input"
+  },
+  {
+   "q": "What is model routing or cascading?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Request",
+     "icon": "inbox"
+    },
+    {
+     "label": "Small, cheap model",
+     "note": "Or classify difficulty upfront",
+     "icon": "bolt"
+    },
+    {
+     "label": "Confident and valid?",
+     "icon": "check"
+    },
+    {
+     "label": "Escalate to big model",
+     "note": "On low confidence or failure",
+     "icon": "brain"
+    }
+   ],
+   "edges": [
+    "",
+    "",
+    "no"
+   ],
+   "caption": "Cheaper and faster; evals guard quality"
+  },
+  {
+   "q": "What should you log and monitor for an LLM feature in production?",
+   "kind": "hub",
+   "root": {
+    "label": "LLM monitoring",
+    "note": "Sample traffic for quality, drift",
+    "icon": "eye"
+   },
+   "nodes": [
+    {
+     "label": "Prompts, outputs",
+     "note": "PII handling, retention",
+     "icon": "chat"
+    },
+    {
+     "label": "Model/prompt versions",
+     "icon": "gear"
+    },
+    {
+     "label": "Tokens and cost",
+     "icon": "money"
+    },
+    {
+     "label": "Latency: TTFT, total",
+     "icon": "clock"
+    },
+    {
+     "label": "Tool calls, errors",
+     "icon": "error"
+    },
+    {
+     "label": "Feedback, safety hits",
+     "icon": "shield"
+    }
+   ]
+  },
+  {
+   "q": "Why is MCP's current spec described as stateless, and what changed?",
+   "kind": "compare",
+   "left": {
+    "title": "Before",
+    "icon": "link",
+    "points": [
+     "Connection-scoped initialize",
+     "Session state",
+     "Servers could send requests"
+    ]
+   },
+   "right": {
+    "title": "2026-07-28 revision",
+    "icon": "api",
+    "points": [
+     "Version, capabilities in _meta",
+     "Explicit IDs for state",
+     "Sampling, roots deprecated",
+     "Elicitation remains"
+    ]
+   },
+   "verdict": "Every request stands alone"
+  }
+ ]
+}

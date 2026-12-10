@@ -1,0 +1,136 @@
+{
+  "key": "backend",
+  "title": "Backend fundamentals",
+  "cards": [
+    {
+      "q": "What happens end to end when a client calls https://api.example.com/orders?",
+      "a": "DNS resolves the name (often to a CDN or load balancer IP), the client opens TCP+TLS (or QUIC), the load balancer terminates TLS and picks a healthy instance, the app server runs middleware then the handler, which calls services and the database, and the response flows back. Every hop adds latency and a failure mode, so each needs a timeout.",
+      "level": "easy"
+    },
+    {
+      "q": "Why should application servers be stateless, and where does session state go?",
+      "a": "A stateless server keeps nothing between requests in local memory or disk, so any instance can serve any request, the load balancer needs no sticky sessions, and instances can be added, killed or redeployed freely. Session data moves to a shared store (Redis, the database) or into a signed token the client sends back. Local caches are fine as long as losing them is harmless.",
+      "level": "easy"
+    },
+    {
+      "q": "What is middleware in a backend web framework?",
+      "a": "Middleware is a chain of functions wrapped around every request handler, each able to inspect or modify the request, short-circuit with a response, or post-process the response. Typical layers: request ID and logging, CORS, authentication, rate limiting, body parsing, error handling. Order matters: authenticate before authorizing, and put the error handler outermost so it catches everything.",
+      "level": "easy"
+    },
+    {
+      "q": "Why move work into a background job instead of doing it in the request?",
+      "a": "Slow or failure-prone work (sending email, resizing images, calling a flaky third party) should not hold the HTTP request open: users wait, timeouts fire and retries duplicate work. Enqueue a job, return 202 or the saved resource immediately, and let workers process it with their own retries. The catch: the job must be idempotent and you need visibility into failures.",
+      "level": "easy"
+    },
+    {
+      "q": "Queue vs pub/sub: what is the difference?",
+      "a": "In a work queue each message is delivered to one of the competing consumers, which spreads load (e.g. SQS, a RabbitMQ queue). In pub/sub each message is delivered to every subscriber, so several independent services react to one event (SNS, Kafka topic with multiple consumer groups, RabbitMQ fanout exchange). Kafka does both: one group shares partitions, separate groups each see everything.",
+      "level": "easy"
+    },
+    {
+      "q": "Why must every outbound network call have a timeout?",
+      "a": "Without a timeout a slow dependency holds threads, connections and memory until the caller's own pool is exhausted and it fails too: one slow service cascades into an outage. Set both a connect timeout and a request timeout, keep the total under the caller's own deadline, and treat a timeout as unknown outcome (the remote side may have completed the work).",
+      "level": "easy"
+    },
+    {
+      "q": "Monolith vs microservices: what are the trade-offs?",
+      "a": "A monolith is one deployable: simple local calls, one database with real transactions, easy debugging, but teams contend on one codebase and release train. Microservices give independent deploys, scaling and ownership, at the cost of network failures, distributed data, eventual consistency, and heavy ops (tracing, CI per service). Most teams should start with a modular monolith and split only where team or scaling pain is real.",
+      "level": "easy"
+    },
+    {
+      "q": "What does 12-factor config mean in practice?",
+      "a": "Config that varies between deploys (database URLs, credentials, feature flags, external endpoints) lives in the environment, not in code, so the same build artifact runs in dev, staging and production. Read env vars at startup, validate them and fail fast if missing. Secrets come from a secret manager injected as env or files, never committed, and nothing is selected by an environment name baked into the code.",
+      "level": "easy"
+    },
+    {
+      "q": "What is a webhook?",
+      "a": "A webhook is an HTTP callback: when an event happens, the provider (Stripe, GitHub) POSTs a JSON payload to a URL you registered, instead of you polling. Your endpoint should verify the signature, store the event, return 2xx quickly, and process it asynchronously. Providers retry on failure and may deliver duplicates or out of order, so dedupe by event ID.",
+      "level": "easy"
+    },
+    {
+      "q": "What does at-least-once delivery mean for a message consumer?",
+      "a": "The broker redelivers a message until the consumer acknowledges it, so a crash after doing the work but before the ack produces a duplicate. Consumers must therefore be idempotent: record processed message IDs in the same transaction as the side effect, or make the operation naturally idempotent (upsert, set status). Ack only after the work is committed, never before.",
+      "level": "medium"
+    },
+    {
+      "q": "How do Kafka, RabbitMQ and SQS differ conceptually?",
+      "a": "Kafka is a distributed append-only log: messages are retained for a period, consumers track their own offsets, ordering is per partition, and you can replay. RabbitMQ is a broker that routes messages via exchanges to queues and deletes them on ack, with rich routing patterns. SQS is a fully managed AWS queue with visibility timeouts, dead-letter queues and FIFO queues ordered per message group.",
+      "level": "medium"
+    },
+    {
+      "q": "How does a server implement an idempotency key?",
+      "a": "On a request with Idempotency-Key, insert the key with a hash of the request body and status in-progress under a unique constraint. If the insert conflicts, return the stored response, 409 if still in progress, or 422 if the body hash differs. Otherwise do the work, save the response with the key in the same transaction, and expire keys after a TTL (Stripe keeps them 24 hours).",
+      "level": "medium"
+    },
+    {
+      "q": "Why retry with exponential backoff and jitter, and what should not be retried?",
+      "a": "Retries fix transient failures, but immediate retries from many callers hammer a struggling service. Exponential backoff (100 ms, 200 ms, 400 ms, capped) spaces attempts out and jitter randomizes them so clients do not retry in sync. Retry only idempotent operations and transient errors (timeouts, 503, 429 honoring Retry-After); never retry 400, 401 or 422, and cap attempts.",
+      "level": "medium"
+    },
+    {
+      "q": "How does the token bucket algorithm work?",
+      "a": "Each client has a bucket of capacity B that refills at R tokens per second. A request takes one token; if the bucket is empty it is rejected with 429 (or queued). This allows bursts up to B while enforcing the average rate R. Store only the token count and last refill time, compute refill lazily on each request, and keep it atomic (a Redis Lua script) when servers share limits.",
+      "level": "medium"
+    },
+    {
+      "q": "Which caching layers sit between a user and the database?",
+      "a": "From the edge inward: the client's HTTP cache, a CDN caching static assets and public GET responses, a reverse proxy or API gateway cache, an in-process cache in each app instance (fast but per instance), a shared cache like Redis, and the database's own buffer cache. Each layer closer to the user is faster but harder to invalidate, so cache private or fast-changing data only near the database.",
+      "level": "medium"
+    },
+    {
+      "q": "How do you invalidate a Redis cache entry when the data changes?",
+      "a": "With cache-aside, update the database first, then delete (not update) the cache key after the commit, so the next read repopulates it. Deleting avoids racing writers leaving an old value, and a TTL bounds any staleness you miss. For many instances or derived keys, publish change events (CDC or pub/sub) that trigger deletes, and use versioned keys when bulk invalidation is needed.",
+      "level": "medium"
+    },
+    {
+      "q": "How does cursor pagination work under the hood?",
+      "a": "Instead of OFFSET, the server sorts by a unique, stable key such as (created_at, id) and returns the last row's values encoded as an opaque cursor. The next page queries WHERE (created_at, id) < (:ts, :id) ORDER BY created_at DESC, id DESC LIMIT n, which uses an index and stays fast at any depth. Inserted rows no longer shift pages, but you cannot jump to page 50.",
+      "level": "medium"
+    },
+    {
+      "q": "Sync vs async communication between services?",
+      "a": "Synchronous calls (REST, gRPC) are simple and give an immediate answer, but couple availability: if the callee is down or slow, the caller is too, and latency adds up along the chain. Asynchronous messaging (queues, events) decouples timing and absorbs spikes, at the cost of eventual consistency, harder debugging and needing idempotent consumers. Use sync for queries the user waits on, async for side effects.",
+      "level": "medium"
+    },
+    {
+      "q": "How do pre-signed URLs work for file uploads?",
+      "a": "The client asks your API for an upload URL; the server checks authorization and signs a short-lived URL for one object key (S3 PutObject, GCS signed URL) with limits like content type and size. The client uploads bytes directly to storage, bypassing your servers, then the storage event or a confirm call tells the backend to validate and record the file. Never trust the claimed type: scan and verify after upload.",
+      "level": "medium"
+    },
+    {
+      "q": "What states does a circuit breaker move through?",
+      "a": "Closed: calls pass and failures are counted. When the failure rate crosses a threshold in a window, it trips to Open: calls fail fast (or use a fallback) without hitting the dependency. After a cool-down it goes Half-open and lets a few trial calls through; success closes it, failure reopens it. This sheds load from a sick service and frees the caller's threads.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you verify that a webhook really came from the sender?",
+      "a": "Providers sign the raw request body with a shared secret (HMAC-SHA256) and send the signature and a timestamp in headers. Recompute the HMAC over the exact raw bytes before JSON parsing, compare with a constant-time function, and reject old timestamps (e.g. older than 5 minutes) to stop replays. Then dedupe by event ID, because valid events can still arrive twice.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a dead-letter queue and how do you handle poison messages?",
+      "a": "A poison message fails every time (bad payload, bug), so with plain redelivery it blocks or burns the consumer forever. Set a max receive count (SQS maxReceiveCount, RabbitMQ dead-letter exchange) after which the broker moves it to a dead-letter queue. Alert on DLQ depth, inspect, fix the bug, then redrive the messages; never silently drop them.",
+      "level": "hard"
+    },
+    {
+      "q": "What is a retry storm and how do you stop retries from amplifying an outage?",
+      "a": "If each of 4 layers retries 3 times, one failing call at the bottom becomes up to 3^4 = 81 attempts, multiplying load on the service that is already struggling. Retry at one layer only (usually closest to the failure or the edge), use backoff with jitter, cap retries with a retry budget (e.g. at most 10% extra traffic), propagate deadlines so doomed work stops, and trip circuit breakers.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you shut a server or worker down gracefully during a deploy?",
+      "a": "On SIGTERM, fail the readiness probe so the load balancer stops routing new traffic, stop accepting new connections or pulling new messages, let in-flight requests and jobs finish within a grace period (Kubernetes terminationGracePeriodSeconds, 30 s default), then close pools and exit. Unfinished jobs must be safely re-queued by not acking them, which again requires idempotent handlers.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you keep per-entity ordering with competing consumers?",
+      "a": "Several consumers on one queue process messages in parallel, so 'order updated' can finish before 'order created'. Route all messages for one entity to the same ordered lane: a Kafka partition key (e.g. orderId), an SQS FIFO MessageGroupId, or a consistent-hash exchange. Order is then guaranteed per key while different keys still run in parallel; consumers should also reject stale versions.",
+      "level": "hard"
+    },
+    {
+      "q": "How do you migrate from a monolith to services without a big-bang rewrite?",
+      "a": "Use the strangler fig pattern: put a routing layer (gateway or proxy) in front of the monolith, extract one bounded context at a time into a new service, and route its endpoints there while everything else still hits the monolith. Split the data too, syncing through events or CDC during the transition. Pick seams with clear ownership and low coupling first, and keep each step reversible.",
+      "level": "hard"
+    }
+  ]
+}

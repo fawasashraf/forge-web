@@ -1,0 +1,1170 @@
+{
+ "key": "kotlin",
+ "diagrams": [
+  {
+   "q": "How does Kotlin handle nullability?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "val name: String?",
+     "note": "T? may hold null; T never can",
+     "icon": "box"
+    },
+    {
+     "label": "name?.length",
+     "note": "Safe call: null if name is null",
+     "icon": "link"
+    },
+    {
+     "label": "?: 0",
+     "note": "Elvis: fallback when left side is null",
+     "icon": "filter"
+    },
+    {
+     "label": "if (name != null)",
+     "note": "Smart cast: name is String inside",
+     "icon": "check"
+    },
+    {
+     "label": "name!!",
+     "note": "Throws NullPointerException on null",
+     "icon": "warning"
+    }
+   ],
+   "edges": [
+    "safe call",
+    "default",
+    "or check",
+    "or force"
+   ],
+   "caption": "Non-null by default; Java platform types are unchecked."
+  },
+  {
+   "q": "What does a data class generate?",
+   "kind": "hub",
+   "root": {
+    "label": "data class User(...)",
+    "note": "Generated from primary-constructor properties",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "equals / hashCode",
+     "note": "Compare by values",
+     "icon": "check"
+    },
+    {
+     "label": "toString",
+     "note": "User(name=Ann, age=30)",
+     "icon": "text"
+    },
+    {
+     "label": "componentN",
+     "note": "val (name, age) = user",
+     "icon": "split"
+    },
+    {
+     "label": "copy(...)",
+     "note": "user.copy(age = 31)",
+     "icon": "build"
+    },
+    {
+     "label": "Body properties",
+     "note": "Excluded from all of these",
+     "icon": "hidden"
+    }
+   ],
+   "caption": "Prefer val properties so instances behave as values."
+  },
+  {
+   "q": "val vs var vs const val?",
+   "kind": "tree",
+   "root": {
+    "label": "Kotlin properties",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "val",
+     "note": "Read-only reference, assigned once; object may mutate",
+     "icon": "lock"
+    },
+    {
+     "label": "var",
+     "note": "Reference can be reassigned",
+     "icon": "refresh"
+    },
+    {
+     "label": "const val",
+     "note": "Compile-time primitive/String, inlined at use sites",
+     "icon": "bolt"
+    },
+    {
+     "label": "const placement",
+     "note": "Top-level or inside an object only",
+     "icon": "tree"
+    }
+   ],
+   "caption": "val fixes the reference, const val fixes the value at compile time."
+  },
+  {
+   "q": "lateinit vs by lazy?",
+   "kind": "compare",
+   "left": {
+    "title": "lateinit var",
+    "icon": "clock",
+    "points": [
+     "Mutable, non-null, set later",
+     "DI or test setup",
+     "Read before set throws",
+     "No primitives (Int, Boolean)"
+    ]
+   },
+   "right": {
+    "title": "val by lazy",
+    "icon": "cache",
+    "points": [
+     "Read-only val",
+     "Computed on first access",
+     "Result cached",
+     "Thread-safe by default"
+    ]
+   },
+   "verdict": "Assigned from outside later: lateinit. Computed on demand: lazy."
+  },
+  {
+   "q": "== vs === in Kotlin?",
+   "kind": "compare",
+   "left": {
+    "title": "a == b",
+    "icon": "check",
+    "points": [
+     "Structural equality",
+     "Calls equals()",
+     "Null-safe"
+    ]
+   },
+   "right": {
+    "title": "a === b",
+    "icon": "link",
+    "points": [
+     "Referential identity",
+     "Same object in memory?",
+     "Never calls equals()"
+    ]
+   },
+   "verdict": "Compare values with ==; use === only to ask \"same instance?\""
+  },
+  {
+   "q": "Name Kotlin's scope functions and a typical use of each.",
+   "kind": "tree",
+   "root": {
+    "label": "Scope functions",
+    "icon": "function"
+   },
+   "nodes": [
+    {
+     "label": "let",
+     "note": "it -> result; x?.let { } for nullables",
+     "icon": "filter"
+    },
+    {
+     "label": "run",
+     "note": "this -> result; compute a value",
+     "icon": "play"
+    },
+    {
+     "label": "with(obj)",
+     "note": "this -> result; group calls on obj",
+     "icon": "users"
+    },
+    {
+     "label": "apply",
+     "note": "this -> obj; configure and return it",
+     "icon": "gear"
+    },
+    {
+     "label": "also",
+     "note": "it -> obj; side effects such as logging",
+     "icon": "eye"
+    }
+   ],
+   "caption": "Ask: is it \"it\" or \"this\"? Returns the result or the object?"
+  },
+  {
+   "q": "What are extension functions and their limits?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "fun String.shout()",
+     "note": "Adds a function to an existing type",
+     "icon": "plug"
+    },
+    {
+     "label": "Resolved statically",
+     "note": "By the declared type, not runtime type",
+     "icon": "code"
+    },
+    {
+     "label": "No private access",
+     "note": "Sees only public API of the receiver",
+     "icon": "lock"
+    },
+    {
+     "label": "Member wins",
+     "note": "Same signature member always beats it",
+     "icon": "warning"
+    }
+   ],
+   "edges": [
+    "compiled as",
+    "so",
+    "and"
+   ],
+   "caption": "Syntax sugar for a static function taking the receiver."
+  },
+  {
+   "q": "What is a suspend function?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "suspend fun runs",
+     "note": "Called from coroutine or suspend fun",
+     "icon": "play"
+    },
+    {
+     "label": "Suspension point",
+     "note": "e.g. delay() or network await",
+     "icon": "pause"
+    },
+    {
+     "label": "Thread freed",
+     "note": "State saved in a Continuation",
+     "icon": "thread"
+    },
+    {
+     "label": "Result ready",
+     "note": "Continuation.resume(value)",
+     "icon": "event"
+    },
+    {
+     "label": "Resumes after point",
+     "note": "State machine jumps to next label",
+     "icon": "refresh"
+    }
+   ],
+   "caption": "Pauses without blocking its thread; compiled to a state machine."
+  },
+  {
+   "q": "launch vs async?",
+   "kind": "compare",
+   "left": {
+    "title": "launch { }",
+    "icon": "send",
+    "points": [
+     "Fire for side effects",
+     "Returns Job",
+     "No result value",
+     "Failure fails the parent"
+    ]
+   },
+   "right": {
+    "title": "async { }",
+    "icon": "inbox",
+    "points": [
+     "Computes a result",
+     "Returns Deferred<T>",
+     "await() yields T",
+     "Fails parent; await rethrows"
+    ]
+   },
+   "verdict": "Need a value back: async + await. Otherwise: launch."
+  },
+  {
+   "q": "What is a cold Flow?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "flow { emit(...) }",
+     "note": "Defining it runs nothing",
+     "icon": "stream"
+    },
+    {
+     "label": ".map / .filter",
+     "note": "Suspending, sequential operators",
+     "icon": "filter"
+    },
+    {
+     "label": "collect { }",
+     "note": "Terminal: starts the producer",
+     "icon": "play"
+    },
+    {
+     "label": "2nd collect { }",
+     "note": "Runs the producer block anew",
+     "icon": "refresh"
+    },
+    {
+     "label": "Scope cancelled",
+     "note": "Collection and producer stop",
+     "icon": "cancel"
+    }
+   ],
+   "edges": [
+    "chain",
+    "nothing until",
+    "each collector",
+    "cancellation"
+   ],
+   "caption": "Cold: no collector, no work; one run per collector."
+  },
+  {
+   "q": "Sealed class vs enum in Kotlin?",
+   "kind": "compare",
+   "left": {
+    "title": "enum class",
+    "icon": "queue",
+    "points": [
+     "Fixed set of singletons",
+     "All share the same shape",
+     "One instance per entry"
+    ]
+   },
+   "right": {
+    "title": "sealed class/interface",
+    "icon": "tree",
+    "points": [
+     "Fixed set of subtypes",
+     "Each can carry its own data",
+     "Many instances per subtype"
+    ]
+   },
+   "verdict": "Both give exhaustive when; need per-case data? sealed."
+  },
+  {
+   "q": "What is structured concurrency?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Parent scope",
+     "icon": "users",
+     "steps": [
+      "launches children",
+      "waits for children",
+      "cancel -> cancels all"
+     ]
+    },
+    {
+     "title": "Child A",
+     "icon": "thread",
+     "steps": [
+      "running",
+      "fails with error",
+      "cancels parent"
+     ]
+    },
+    {
+     "title": "Child B",
+     "icon": "thread",
+     "steps": [
+      "running",
+      "cancelled by parent",
+      "ends cleanly"
+     ]
+    }
+   ],
+   "caption": "A parent-child tree: no leaked coroutines, no lost errors."
+  },
+  {
+   "q": "Job vs SupervisorJob?",
+   "kind": "compare",
+   "left": {
+    "title": "Job",
+    "icon": "link",
+    "points": [
+     "Child fails -> parent fails",
+     "Siblings get cancelled",
+     "All-or-nothing"
+    ]
+   },
+   "right": {
+    "title": "SupervisorJob",
+    "icon": "shield",
+    "points": [
+     "Children fail independently",
+     "Siblings keep running",
+     "Each child handles errors"
+    ]
+   },
+   "verdict": "Independent requests: SupervisorJob or supervisorScope."
+  },
+  {
+   "q": "Which coroutine dispatchers exist and when do you use each?",
+   "kind": "tree",
+   "root": {
+    "label": "Dispatchers",
+    "note": "Switch with withContext(...)",
+    "icon": "route"
+   },
+   "nodes": [
+    {
+     "label": "Dispatchers.Main",
+     "note": "UI work on the main thread",
+     "icon": "screen"
+    },
+    {
+     "label": "Dispatchers.IO",
+     "note": "Blocking I/O; elastic thread pool",
+     "icon": "db"
+    },
+    {
+     "label": "Dispatchers.Default",
+     "note": "CPU-bound work; sized to cores",
+     "icon": "cpu"
+    },
+    {
+     "label": "Dispatchers.Unconfined",
+     "note": "No fixed thread; rarely appropriate",
+     "icon": "warning"
+    }
+   ],
+   "caption": "Put withContext inside the function that does the blocking work."
+  },
+  {
+   "q": "How does coroutine cancellation work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "job.cancel()",
+     "note": "Marks the Job as cancelling",
+     "icon": "cancel"
+    },
+    {
+     "label": "Next suspension point",
+     "note": "delay, await, withContext...",
+     "icon": "pause"
+    },
+    {
+     "label": "CancellationException",
+     "note": "Thrown there; finally blocks run",
+     "icon": "error"
+    },
+    {
+     "label": "Tight CPU loop?",
+     "note": "No suspension points, so keeps running",
+     "icon": "cpu"
+    },
+    {
+     "label": "ensureActive() / yield()",
+     "note": "Or check isActive to stop cooperatively",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "cooperative",
+    "throws",
+    "but",
+    "fix with"
+   ],
+   "caption": "Cancellation is cooperative: code must reach a check."
+  },
+  {
+   "q": "Why must you not swallow CancellationException?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Coroutine cancelled",
+     "icon": "cancel"
+    },
+    {
+     "label": "delay() throws",
+     "note": "CancellationException",
+     "icon": "error"
+    },
+    {
+     "label": "catch (e: Exception)",
+     "note": "Also catches it; runCatching too",
+     "icon": "warning"
+    },
+    {
+     "label": "Keeps running",
+     "note": "Structured concurrency broken",
+     "icon": "bolt"
+    },
+    {
+     "label": "Fix: rethrow it",
+     "note": "Or catch narrower exception types",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "at suspension",
+    "swallowed by",
+    "so it",
+    "instead"
+   ],
+   "caption": "Never let a broad catch eat CancellationException."
+  },
+  {
+   "q": "Where does CoroutineExceptionHandler work?",
+   "kind": "tree",
+   "root": {
+    "label": "ExceptionHandler",
+    "note": "CoroutineExceptionHandler: a logger, not recovery",
+    "icon": "shield"
+   },
+   "nodes": [
+    {
+     "label": "Root launch",
+     "note": "Works: uncaught failure reaches it",
+     "icon": "check"
+    },
+    {
+     "label": "SupervisorJob child",
+     "note": "Works: its children act as roots",
+     "icon": "check"
+    },
+    {
+     "label": "async",
+     "note": "Ignored: error comes from await()",
+     "icon": "cancel"
+    },
+    {
+     "label": "Nested child",
+     "note": "Ignored: error propagates to parent",
+     "icon": "cancel"
+    }
+   ],
+   "caption": "Install it on root launch coroutines only."
+  },
+  {
+   "q": "StateFlow vs SharedFlow?",
+   "kind": "compare",
+   "left": {
+    "title": "StateFlow",
+    "icon": "state",
+    "points": [
+     "Always has a current value",
+     "Replays it to new collectors",
+     "Skips equal consecutive values",
+     "Fits UI state"
+    ]
+   },
+   "right": {
+    "title": "SharedFlow",
+    "icon": "event",
+    "points": [
+     "No required value",
+     "Configurable replay, buffer",
+     "Emits identical values too",
+     "Fits one-off events"
+    ]
+   },
+   "verdict": "Both hot. State: StateFlow. Events: SharedFlow."
+  },
+  {
+   "q": "What does stateIn with SharingStarted.WhileSubscribed(5000) achieve?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Cold upstream flow",
+     "icon": "stream"
+    },
+    {
+     "label": "stateIn(scope, ...)",
+     "note": "One shared StateFlow for all collectors",
+     "icon": "state"
+    },
+    {
+     "label": "Last collector leaves",
+     "note": "e.g. rotation or app backgrounded",
+     "icon": "pause"
+    },
+    {
+     "label": "Wait 5000 ms",
+     "note": "Upstream stays active meanwhile",
+     "icon": "timer"
+    },
+    {
+     "label": "Stop upstream",
+     "note": "Only if nobody re-subscribed",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "shared via",
+    "later",
+    "starts",
+    "then"
+   ],
+   "caption": "Survives config changes, stops work in the background."
+  },
+  {
+   "q": "What does flowOn do?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "collect { }",
+     "note": "Collector keeps its own context (Main)",
+     "icon": "screen"
+    },
+    {
+     "label": ".flowOn(Dispatchers.IO)",
+     "note": "Boundary: affects only what is above it",
+     "icon": "route"
+    },
+    {
+     "label": ".map { parse(it) }",
+     "note": "Upstream: runs on IO",
+     "icon": "function"
+    },
+    {
+     "label": "flow { emit(read()) }",
+     "note": "Upstream: runs on IO",
+     "icon": "db"
+    }
+   ],
+   "caption": "flowOn moves upstream only; withContext + emit throws."
+  },
+  {
+   "q": "collect vs collectLatest?",
+   "kind": "compare",
+   "left": {
+    "title": "collect",
+    "icon": "queue",
+    "points": [
+     "Each value processed fully",
+     "Next waits its turn",
+     "Nothing gets cancelled"
+    ]
+   },
+   "right": {
+    "title": "collectLatest",
+    "icon": "refresh",
+    "points": [
+     "New value arrives...",
+     "...previous block cancelled",
+     "Search-as-you-type, render"
+    ]
+   },
+   "verdict": "Only the newest matters: collectLatest. See conflate, debounce."
+  },
+  {
+   "q": "How do you wrap a callback API as a Flow?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "callbackFlow { }",
+     "icon": "stream"
+    },
+    {
+     "label": "register listener",
+     "note": "Listener calls trySend(value)",
+     "icon": "plug"
+    },
+    {
+     "label": "awaitClose { }",
+     "note": "Suspends while collector is active",
+     "icon": "pause"
+    },
+    {
+     "label": "Collector cancels",
+     "icon": "cancel"
+    },
+    {
+     "label": "unregister listener",
+     "note": "Inside awaitClose; else leak/throw",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "inside",
+    "then",
+    "until",
+    "runs"
+   ],
+   "caption": "One-shot callback? Use suspendCancellableCoroutine."
+  },
+  {
+   "q": "What do inline and reified do?",
+   "kind": "compare",
+   "left": {
+    "title": "inline fun",
+    "icon": "code",
+    "points": [
+     "Body copied to call sites",
+     "Lambdas copied, no allocation",
+     "Allows non-local return"
+    ]
+   },
+   "right": {
+    "title": "reified T",
+    "icon": "eye",
+    "points": [
+     "Only on inline functions",
+     "Type known at runtime",
+     "T::class and is T work"
+    ]
+   },
+   "verdict": "reified needs inline: the copied body knows the real type."
+  },
+  {
+   "q": "What is a value class?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "@JvmInline value class",
+     "note": "value class UserId(val raw: String)",
+     "icon": "box"
+    },
+    {
+     "label": "Type-safe UserId",
+     "note": "Cannot mix up with other Strings",
+     "icon": "shield"
+    },
+    {
+     "label": "Compiled as String",
+     "note": "Usually no runtime allocation",
+     "icon": "speed"
+    },
+    {
+     "label": "Boxed sometimes",
+     "note": "Nullable, generic or via interface",
+     "icon": "warning"
+    },
+    {
+     "label": "No identity",
+     "note": "=== is not allowed",
+     "icon": "hidden"
+    }
+   ],
+   "edges": [
+    "gives",
+    "at runtime",
+    "except",
+    "and"
+   ],
+   "caption": "Type safety of a wrapper, cost of the raw value."
+  },
+  {
+   "q": "Explain in and out variance in Kotlin generics.",
+   "kind": "compare",
+   "left": {
+    "title": "out T (covariant)",
+    "icon": "send",
+    "points": [
+     "Only produces T",
+     "List<Cat> is List<out Animal>",
+     "Read, not write"
+    ]
+   },
+   "right": {
+    "title": "in T (contravariant)",
+    "icon": "inbox",
+    "points": [
+     "Only consumes T",
+     "Comparator<in T>",
+     "Write, not read"
+    ]
+   },
+   "verdict": "Producer out, consumer in; Array<out T> projects at use site."
+  },
+  {
+   "q": "Sequences vs collections?",
+   "kind": "compare",
+   "left": {
+    "title": "Collection ops",
+    "icon": "queue",
+    "points": [
+     "Eager",
+     "New list per step",
+     "Fast for small lists"
+    ]
+   },
+   "right": {
+    "title": "asSequence()",
+    "icon": "stream",
+    "points": [
+     "Lazy, element by element",
+     "No intermediate lists",
+     "take/first short-circuit"
+    ]
+   },
+   "verdict": "Long chains on large data: sequences. Small lists: collections."
+  },
+  {
+   "q": "How does class delegation with 'by' work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Repo by repo",
+     "note": "class Logged(repo: Repo) : Repo by repo",
+     "icon": "link"
+    },
+    {
+     "label": "Forwarders generated",
+     "note": "Every Repo method calls repo",
+     "icon": "build"
+    },
+    {
+     "label": "override what you need",
+     "note": "e.g. add logging to save()",
+     "icon": "code"
+    },
+    {
+     "label": "Composition",
+     "note": "Over inheritance, no forwarding boilerplate",
+     "icon": "puzzle"
+    }
+   ],
+   "edges": [
+    "compiler",
+    "you",
+    "result"
+   ],
+   "caption": "Related: property delegation (by lazy, by map, observable)."
+  },
+  {
+   "q": "What changed with the K2 compiler in Kotlin 2.0?",
+   "kind": "hub",
+   "root": {
+    "label": "K2 compiler",
+    "note": "New frontend; stable and default in 2.0",
+    "icon": "build"
+   },
+   "nodes": [
+    {
+     "label": "Unified pipeline",
+     "note": "JVM, Native, JS and Wasm",
+     "icon": "merge"
+    },
+    {
+     "label": "Faster compilation",
+     "note": "Much faster in many projects",
+     "icon": "speed"
+    },
+    {
+     "label": "Smarter smart casts",
+     "note": "Across local vars and || checks",
+     "icon": "sparkle"
+    },
+    {
+     "label": "Plugins updated",
+     "note": "Compiler plugins needed updates",
+     "icon": "plug"
+    }
+   ],
+   "caption": "A rewritten frontend, same Kotlin language."
+  },
+  {
+   "q": "What happens when a child coroutine fails inside coroutineScope?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "coroutineScope { }",
+     "note": "Several children in parallel",
+     "icon": "box"
+    },
+    {
+     "label": "One child throws",
+     "icon": "error"
+    },
+    {
+     "label": "Siblings cancelled",
+     "icon": "cancel"
+    },
+    {
+     "label": "Wait for them",
+     "note": "Scope waits until all finish",
+     "icon": "clock"
+    },
+    {
+     "label": "Rethrow to caller",
+     "note": "The original exception",
+     "icon": "send"
+    }
+   ],
+   "edges": [
+    "runs",
+    "scope",
+    "then",
+    "then"
+   ],
+   "caption": "All-or-nothing; use supervisorScope for independent tasks."
+  },
+  {
+   "q": "How do you avoid races on shared mutable state in coroutines?",
+   "kind": "tree",
+   "root": {
+    "label": "Shared mutable state",
+    "note": "Avoid races between coroutines",
+    "icon": "warning"
+   },
+   "nodes": [
+    {
+     "label": "Confinement",
+     "note": "Update on one thread: Main or single",
+     "icon": "thread"
+    },
+    {
+     "label": "Atomic update",
+     "note": "Immutable state + MutableStateFlow.update",
+     "icon": "state"
+    },
+    {
+     "label": "Mutex.withLock { }",
+     "note": "Suspends instead of blocking",
+     "icon": "lock"
+    },
+    {
+     "label": "synchronized",
+     "note": "Never around suspension points",
+     "icon": "cancel"
+    }
+   ],
+   "caption": "Confine, update atomically, or lock with a Mutex."
+  },
+  {
+   "q": "Why is MutableStateFlow.update preferred over value = value.copy(...)?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "value = value.copy()",
+     "icon": "warning",
+     "steps": [
+      "A reads v1",
+      "B reads v1",
+      "A writes v2",
+      "B writes v2b: A lost"
+     ]
+    },
+    {
+     "title": "update { it.copy() }",
+     "icon": "check",
+     "steps": [
+      "read current",
+      "compute new",
+      "compareAndSet",
+      "changed? retry"
+     ]
+    }
+   ],
+   "caption": "update retries on the latest value; keep the lambda pure."
+  },
+  {
+   "q": "How would you debug a coroutine that never completes?",
+   "kind": "tree",
+   "root": {
+    "label": "Coroutine never ends",
+    "note": "Dump with kotlinx-coroutines-debug or IDE",
+    "icon": "search"
+   },
+   "nodes": [
+    {
+     "label": "Channel nobody sends",
+     "note": "receive() waits forever",
+     "icon": "inbox"
+    },
+    {
+     "label": "runBlocking on Main",
+     "note": "Deadlock: Main blocked",
+     "icon": "lock"
+    },
+    {
+     "label": "awaitClose not triggered",
+     "note": "callbackFlow never closes",
+     "icon": "pause"
+    },
+    {
+     "label": "Non-cooperative loop",
+     "note": "Never reaches a suspension point",
+     "icon": "cpu"
+    }
+   ],
+   "caption": "Dump the coroutines, read where each is suspended."
+  },
+  {
+   "q": "What are Channels for and how do they differ from Flows?",
+   "kind": "compare",
+   "left": {
+    "title": "Channel",
+    "icon": "queue",
+    "points": [
+     "Hot concurrent queue",
+     "send / receive",
+     "Each element: one receiver",
+     "Rendezvous/buffered/conflated"
+    ]
+   },
+   "right": {
+    "title": "Flow",
+    "icon": "stream",
+    "points": [
+     "Cold declarative stream",
+     "Runs per collector",
+     "Operators: map, filter..."
+    ]
+   },
+   "verdict": "One-off events consumed once: channel.receiveAsFlow()."
+  },
+  {
+   "q": "What does Dispatchers.Main.immediate change?",
+   "kind": "compare",
+   "left": {
+    "title": "Dispatchers.Main",
+    "icon": "queue",
+    "points": [
+     "Posts to the main queue",
+     "Runs on a later loop pass",
+     "Can cost a frame"
+    ]
+   },
+   "right": {
+    "title": "Main.immediate",
+    "icon": "bolt",
+    "points": [
+     "Already on Main? run now",
+     "No posting, no delay",
+     "Used by viewModelScope"
+    ]
+   },
+   "verdict": "immediate avoids a frame of delay and ordering surprises."
+  },
+  {
+   "q": "Why can runBlocking on Android's main thread freeze the app?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Main thread",
+     "icon": "thread",
+     "steps": [
+      "runBlocking { }",
+      "blocked, waiting",
+      "never free: ANR"
+     ]
+    },
+    {
+     "title": "Inner coroutine",
+     "icon": "robot",
+     "steps": [
+      "needs Dispatchers.Main",
+      "waits for Main",
+      "never runs"
+     ]
+    }
+   ],
+   "caption": "Each waits on the other: deadlock. Keep runBlocking in main/tests."
+  },
+  {
+   "q": "How do Kotlin contracts improve smart casts?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "contract { }",
+     "note": "Declares facts about a function",
+     "icon": "doc"
+    },
+    {
+     "label": "returns(false) implies",
+     "note": "!isNullOrEmpty() -> value non-null",
+     "icon": "key"
+    },
+    {
+     "label": "Compiler trusts it",
+     "note": "Not verified: wrong contract = bug",
+     "icon": "brain"
+    },
+    {
+     "label": "Smart cast works",
+     "note": "Also val init via callsInPlace",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "e.g.",
+    "so",
+    "result"
+   ],
+   "caption": "Contracts let smart casts see through function calls."
+  },
+  {
+   "q": "Ktor vs Spring Boot: how does a Kotlin backend's architecture differ?",
+   "kind": "compare",
+   "left": {
+    "title": "Spring Boot",
+    "icon": "gear",
+    "points": [
+     "Annotated layers",
+     "Auto-configuration",
+     "Reflective DI container",
+     "Spring Data"
+    ]
+   },
+   "right": {
+    "title": "Ktor",
+    "icon": "bolt",
+    "points": [
+     "Plugins + routing DSL",
+     "Explicit setup",
+     "Koin or constructors",
+     "Exposed, jOOQ"
+    ]
+   },
+   "verdict": "Spring for conventions; Ktor for lean services."
+  },
+  {
+   "q": "Which layers should a Kotlin Multiplatform app share?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "UI",
+     "note": "Compose / SwiftUI (or Compose MP)",
+     "icon": "screen"
+    },
+    {
+     "label": "ViewModels",
+     "note": "Optional: androidx ViewModel is KMP",
+     "icon": "state"
+    },
+    {
+     "label": "Domain",
+     "note": "Shared business rules",
+     "icon": "gear"
+    },
+    {
+     "label": "Data",
+     "note": "Ktor, SQLDelight/Room, repos",
+     "icon": "db"
+    }
+   ],
+   "caption": "Share bottom-up; platform APIs via expect/actual."
+  },
+  {
+   "q": "How do you layer a coroutine-based Kotlin app so every call is main-safe?",
+   "kind": "layers",
+   "nodes": [
+    {
+     "label": "UI",
+     "note": "Collects StateFlow on Main",
+     "icon": "screen"
+    },
+    {
+     "label": "ViewModel",
+     "note": "viewModelScope, stateIn",
+     "icon": "state"
+    },
+    {
+     "label": "Repository",
+     "note": "Flow streams, suspend one-shots",
+     "icon": "box"
+    },
+    {
+     "label": "Data source",
+     "note": "withContext(ioDispatcher)",
+     "icon": "db"
+    }
+   ],
+   "caption": "Inject dispatchers; tests use a TestDispatcher."
+  }
+ ]
+}

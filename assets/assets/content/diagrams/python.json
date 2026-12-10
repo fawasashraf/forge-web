@@ -1,0 +1,1039 @@
+{
+ "key": "python",
+ "diagrams": [
+  {
+   "q": "What does 'everything is an object' mean in Python, and why does mutability matter?",
+   "kind": "tree",
+   "root": {
+    "label": "Python object",
+    "note": "id, type, value",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "Immutable",
+     "note": "int, float, str, tuple, frozenset",
+     "icon": "lock"
+    },
+    {
+     "label": "Mutable",
+     "note": "list, dict, set, instances",
+     "icon": "refresh"
+    },
+    {
+     "label": "Names are bindings",
+     "note": "a = b shares the object",
+     "icon": "link"
+    },
+    {
+     "label": "Hashable keys",
+     "note": "Only immutable values",
+     "icon": "key"
+    },
+    {
+     "label": "Functions, classes",
+     "note": "Also first-class objects",
+     "icon": "function"
+    }
+   ],
+   "caption": "Mutation is visible through every name bound to the object."
+  },
+  {
+   "q": "List vs tuple vs set vs dict: when do you use each, and what do operations cost?",
+   "kind": "tree",
+   "root": {
+    "label": "Built-in collections",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "list",
+     "note": "Ordered, mutable; 'in' is O(n)",
+     "icon": "data"
+    },
+    {
+     "label": "tuple",
+     "note": "Immutable, hashable record",
+     "icon": "lock"
+    },
+    {
+     "label": "set",
+     "note": "Unique items; 'in' is O(1)",
+     "icon": "filter"
+    },
+    {
+     "label": "dict",
+     "note": "Key lookup O(1); keeps order",
+     "icon": "key"
+    },
+    {
+     "label": "deque",
+     "note": "O(1) at both ends: queues",
+     "icon": "queue"
+    }
+   ],
+   "caption": "Membership tests on big data: set or dict, never list."
+  },
+  {
+   "q": "What are list, dict and set comprehensions?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "for x in nums",
+     "note": "Source iterable",
+     "icon": "loop"
+    },
+    {
+     "label": "if x > 0",
+     "note": "Optional filter",
+     "icon": "filter"
+    },
+    {
+     "label": "x * x",
+     "note": "Expression per item",
+     "icon": "function"
+    },
+    {
+     "label": "[ ... ] / { ... }",
+     "note": "List, set or dict result",
+     "icon": "box"
+    },
+    {
+     "label": "( ... )",
+     "note": "Generator: lazy, no list built",
+     "icon": "stream"
+    }
+   ],
+   "edges": [
+    "each item",
+    "kept",
+    "collect",
+    "or lazy"
+   ],
+   "caption": "One readable line; switch to a loop when it gets nested."
+  },
+  {
+   "q": "What do *args and **kwargs do?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "f(1, 2, 3, a=4, b=5)",
+     "note": "Call site",
+     "icon": "send"
+    },
+    {
+     "label": "def f(x, *args, **kw)",
+     "note": "Signature",
+     "icon": "function"
+    },
+    {
+     "label": "x = 1",
+     "note": "Named positional",
+     "icon": "box"
+    },
+    {
+     "label": "args = (2, 3)",
+     "note": "Extra positionals: tuple",
+     "icon": "data"
+    },
+    {
+     "label": "kwargs = {a: 4, b: 5}",
+     "note": "Extra keywords: dict",
+     "icon": "key"
+    }
+   ],
+   "edges": [
+    "binds",
+    "first",
+    "rest",
+    "keywords"
+   ],
+   "caption": "Collect in the definition, unpack at the call."
+  },
+  {
+   "q": "Why is a mutable default argument a bug?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "def add(x, items=[])",
+     "note": "List created once at def time",
+     "icon": "warning"
+    },
+    {
+     "label": "add(1)",
+     "note": "items is [1]",
+     "icon": "play"
+    },
+    {
+     "label": "add(2)",
+     "note": "Same list: [1, 2]",
+     "icon": "error"
+    },
+    {
+     "label": "Fix: items=None",
+     "note": "if items is None: items = []",
+     "icon": "check"
+    }
+   ],
+   "edges": [
+    "call",
+    "call again",
+    "instead"
+   ],
+   "caption": "Defaults are shared; use None as the sentinel."
+  },
+  {
+   "q": "What does a with statement do?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "with open(p) as f:",
+     "note": "Calls __enter__",
+     "icon": "play"
+    },
+    {
+     "label": "f = file object",
+     "note": "Bound by 'as'",
+     "icon": "doc"
+    },
+    {
+     "label": "Block runs",
+     "note": "May raise",
+     "icon": "code"
+    },
+    {
+     "label": "__exit__ always runs",
+     "note": "File closed even on error",
+     "icon": "check"
+    },
+    {
+     "label": "Exception re-raised",
+     "note": "Unless __exit__ returns True",
+     "icon": "warning"
+    }
+   ],
+   "edges": [
+    "enter",
+    "body",
+    "leave",
+    "then"
+   ],
+   "caption": "Cleanup is guaranteed, like try/finally."
+  },
+  {
+   "q": "How do try/except/else/finally work in Python?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "try:",
+     "note": "Code that may raise",
+     "icon": "play"
+    },
+    {
+     "label": "except ValueError as e:",
+     "note": "Handle specific errors",
+     "icon": "error"
+    },
+    {
+     "label": "else:",
+     "note": "Only if nothing was raised",
+     "icon": "check"
+    },
+    {
+     "label": "finally:",
+     "note": "Always: cleanup",
+     "icon": "shield"
+    }
+   ],
+   "edges": [
+    "raised",
+    "or no error",
+    "then"
+   ],
+   "caption": "Catch narrow types; chain with raise ... from e."
+  },
+  {
+   "q": "What are dataclasses for?",
+   "kind": "hub",
+   "root": {
+    "label": "@dataclass class User",
+    "note": "Fields from annotations",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "__init__",
+     "note": "User(name, age)",
+     "icon": "build"
+    },
+    {
+     "label": "__repr__ / __eq__",
+     "note": "Readable, compared by value",
+     "icon": "check"
+    },
+    {
+     "label": "frozen=True",
+     "note": "Immutable and hashable",
+     "icon": "lock"
+    },
+    {
+     "label": "slots=True",
+     "note": "Less memory, faster access",
+     "icon": "memory"
+    },
+    {
+     "label": "default_factory",
+     "note": "For list or dict defaults",
+     "icon": "gear"
+    }
+   ],
+   "caption": "Boilerplate-free records, but no runtime validation."
+  },
+  {
+   "q": "How do virtual environments work, and why use one per project?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "python -m venv .venv",
+     "note": "Private interpreter + packages",
+     "icon": "box"
+    },
+    {
+     "label": "activate the venv",
+     "note": "source .venv/bin/activate",
+     "icon": "play"
+    },
+    {
+     "label": "pip install fastapi",
+     "note": "Lands in .venv only",
+     "icon": "inbox"
+    },
+    {
+     "label": "Commit pyproject + lock",
+     "note": "Not the .venv folder",
+     "icon": "save"
+    }
+   ],
+   "edges": [
+    "activate",
+    "install",
+    "share"
+   ],
+   "caption": "One isolated environment per project."
+  },
+  {
+   "q": "Why is Python a strong choice for scripting and automation?",
+   "kind": "hub",
+   "root": {
+    "label": "Automation script",
+    "note": "No compile step",
+    "icon": "code"
+   },
+   "nodes": [
+    {
+     "label": "pathlib, shutil",
+     "note": "Files and folders",
+     "icon": "doc"
+    },
+    {
+     "label": "subprocess.run",
+     "note": "Run tools, check=True",
+     "icon": "play"
+    },
+    {
+     "label": "argparse / Typer",
+     "note": "Command-line interface",
+     "icon": "tool"
+    },
+    {
+     "label": "json, csv",
+     "note": "Parse and write data",
+     "icon": "data"
+    },
+    {
+     "label": "requests / httpx",
+     "note": "Call HTTP APIs",
+     "icon": "api"
+    }
+   ],
+   "caption": "Batteries included: glue for builds, releases and data."
+  },
+  {
+   "q": "How do Python names, 'is' and '==' differ?",
+   "kind": "compare",
+   "left": {
+    "title": "a == b",
+    "icon": "check",
+    "points": [
+     "Value equality",
+     "Calls __eq__",
+     "Use for data"
+    ]
+   },
+   "right": {
+    "title": "a is b",
+    "icon": "link",
+    "points": [
+     "Identity: same object",
+     "Compares id()",
+     "Use for None only"
+    ]
+   },
+   "verdict": "Compare values with ==; write 'x is None' for the singleton."
+  },
+  {
+   "q": "What is a generator and how does yield work?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "next(gen)",
+     "note": "Resume execution",
+     "icon": "play"
+    },
+    {
+     "label": "Run to yield",
+     "note": "Compute the next value",
+     "icon": "code"
+    },
+    {
+     "label": "yield value",
+     "note": "Hand it to the caller",
+     "icon": "send"
+    },
+    {
+     "label": "Paused",
+     "note": "Locals kept, nothing more computed",
+     "icon": "pause"
+    }
+   ],
+   "caption": "Lazy and constant memory; ends with StopIteration."
+  },
+  {
+   "q": "What is the iterator protocol in Python?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "for x in items:",
+     "note": "Loop over an iterable",
+     "icon": "loop"
+    },
+    {
+     "label": "it = iter(items)",
+     "note": "Calls __iter__",
+     "icon": "refresh"
+    },
+    {
+     "label": "next(it)",
+     "note": "Calls __next__ per item",
+     "icon": "play"
+    },
+    {
+     "label": "StopIteration",
+     "note": "Loop ends quietly",
+     "icon": "stop"
+    }
+   ],
+   "edges": [
+    "starts",
+    "each step",
+    "exhausted"
+   ],
+   "caption": "Iterables can restart; iterators are used up once."
+  },
+  {
+   "q": "How does a decorator work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "@timed def fetch()",
+     "note": "Applied at definition time",
+     "icon": "code"
+    },
+    {
+     "label": "fetch = timed(fetch)",
+     "note": "What it really means",
+     "icon": "function"
+    },
+    {
+     "label": "wrapper(*a, **kw)",
+     "note": "@functools.wraps(fn)",
+     "icon": "box"
+    },
+    {
+     "label": "before / fn() / after",
+     "note": "Timing, logging, retries",
+     "icon": "timer"
+    }
+   ],
+   "edges": [
+    "sugar for",
+    "returns",
+    "on each call"
+   ],
+   "caption": "A function that wraps and returns a function."
+  },
+  {
+   "q": "How do you write your own context manager?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "@contextmanager",
+     "note": "def transaction(db):",
+     "icon": "gear"
+    },
+    {
+     "label": "setup: conn = begin()",
+     "note": "Runs on enter",
+     "icon": "play"
+    },
+    {
+     "label": "try: yield conn",
+     "note": "Body of the with block",
+     "icon": "pause"
+    },
+    {
+     "label": "finally: release",
+     "note": "Runs even on exceptions",
+     "icon": "shield"
+    }
+   ],
+   "edges": [
+    "enter",
+    "hand over",
+    "exit"
+   ],
+   "caption": "Put cleanup in finally around the yield."
+  },
+  {
+   "q": "What are type hints, and does Python enforce them?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "def get(id: int) -> User",
+     "note": "Annotations in code",
+     "icon": "code"
+    },
+    {
+     "label": "mypy / Pyright",
+     "note": "Static check in CI and IDE",
+     "icon": "search"
+    },
+    {
+     "label": "Interpreter",
+     "note": "Ignores hints at runtime",
+     "icon": "hidden"
+    },
+    {
+     "label": "Pydantic / FastAPI",
+     "note": "Read hints to validate",
+     "icon": "shield"
+    }
+   ],
+   "edges": [
+    "checked by",
+    "but run by",
+    "unless"
+   ],
+   "caption": "Hints are checked by tools, not by Python itself."
+  },
+  {
+   "q": "What does Pydantic add over plain type hints and dataclasses?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Raw JSON / dict",
+     "note": "Untrusted input",
+     "icon": "inbox"
+    },
+    {
+     "label": "User.model_validate(d)",
+     "note": "Types from hints",
+     "icon": "shield"
+    },
+    {
+     "label": "Coerce '42' -> 42",
+     "note": "Or ValidationError per field",
+     "icon": "filter"
+    },
+    {
+     "label": "Typed User object",
+     "note": "Safe to use",
+     "icon": "check"
+    },
+    {
+     "label": "model_dump_json()",
+     "note": "Serialise back",
+     "icon": "send"
+    }
+   ],
+   "edges": [
+    "parse",
+    "validate",
+    "ok",
+    "output"
+   ],
+   "caption": "Validate at the boundary; dataclasses never check types."
+  },
+  {
+   "q": "pip vs uv, and what goes in pyproject.toml?",
+   "kind": "compare",
+   "left": {
+    "title": "pip (+ venv)",
+    "icon": "box",
+    "points": [
+     "Installs packages",
+     "Manual venv",
+     "requirements.txt pins",
+     "Ships with Python"
+    ]
+   },
+   "right": {
+    "title": "uv",
+    "icon": "speed",
+    "points": [
+     "Rust, very fast",
+     "Creates the venv",
+     "uv.lock lock file",
+     "uv add / uv run"
+    ]
+   },
+   "verdict": "Declare in pyproject.toml; uv for locking and speed."
+  },
+  {
+   "q": "FastAPI vs Django vs Flask: when do you pick each?",
+   "kind": "tree",
+   "root": {
+    "label": "Python web frameworks",
+    "icon": "network"
+   },
+   "nodes": [
+    {
+     "label": "Django",
+     "note": "ORM, admin, auth, migrations",
+     "icon": "layers"
+    },
+    {
+     "label": "Flask",
+     "note": "Minimal WSGI, pick extensions",
+     "icon": "puzzle"
+    },
+    {
+     "label": "FastAPI",
+     "note": "ASGI, async, Pydantic, OpenAPI",
+     "icon": "bolt"
+    },
+    {
+     "label": "Django REST Framework",
+     "note": "APIs on top of Django",
+     "icon": "api"
+    }
+   ],
+   "caption": "Full product with admin: Django. Typed async API: FastAPI."
+  },
+  {
+   "q": "How do pytest fixtures work?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "@pytest.fixture def db()",
+     "note": "In conftest.py to share",
+     "icon": "gear"
+    },
+    {
+     "label": "setup: create test DB",
+     "note": "Before the yield",
+     "icon": "build"
+    },
+    {
+     "label": "yield conn",
+     "note": "Injected by name",
+     "icon": "send"
+    },
+    {
+     "label": "def test_save(db):",
+     "note": "Plain assert",
+     "icon": "test"
+    },
+    {
+     "label": "teardown after yield",
+     "note": "Per its scope",
+     "icon": "trash"
+    }
+   ],
+   "edges": [
+    "requested",
+    "",
+    "into",
+    "done"
+   ],
+   "caption": "Dependency injection for tests, matched by parameter name."
+  },
+  {
+   "q": "How do Python imports and packages resolve?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "import app.models",
+     "note": "Absolute import",
+     "icon": "code"
+    },
+    {
+     "label": "sys.modules cache?",
+     "note": "Already loaded: reuse",
+     "icon": "cache"
+    },
+    {
+     "label": "Search sys.path",
+     "note": "Script dir, PYTHONPATH, site",
+     "icon": "search"
+    },
+    {
+     "label": "Run module once",
+     "note": "Top-level code executes",
+     "icon": "play"
+    },
+    {
+     "label": "Bind name 'app'",
+     "note": "Stored in sys.modules",
+     "icon": "link"
+    }
+   ],
+   "edges": [
+    "check",
+    "miss",
+    "found",
+    "cache"
+   ],
+   "caption": "A local file named like a library shadows it."
+  },
+  {
+   "q": "What is the GIL and what does it limit?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Thread A",
+     "icon": "thread",
+     "steps": [
+      "Holds GIL: runs bytecode",
+      "Waits on socket: releases",
+      "Reacquires GIL"
+     ]
+    },
+    {
+     "title": "Thread B",
+     "icon": "thread",
+     "steps": [
+      "Waits for GIL",
+      "Gets GIL: runs bytecode",
+      "Waits again"
+     ]
+    },
+    {
+     "title": "CPU-bound",
+     "icon": "cpu",
+     "steps": [
+      "Only one runs at a time",
+      "No speedup from threads",
+      "Use processes"
+     ]
+    }
+   ],
+   "caption": "I/O overlaps; Python bytecode never runs in parallel."
+  },
+  {
+   "q": "Threads vs multiprocessing vs asyncio: which do you use when?",
+   "kind": "tree",
+   "root": {
+    "label": "Concurrency choice",
+    "icon": "split"
+   },
+   "nodes": [
+    {
+     "label": "asyncio",
+     "note": "Thousands of I/O tasks, one thread",
+     "icon": "loop"
+    },
+    {
+     "label": "Threads",
+     "note": "Blocking I/O with sync libraries",
+     "icon": "thread"
+    },
+    {
+     "label": "Multiprocessing",
+     "note": "CPU-bound: one GIL per process",
+     "icon": "cpu"
+    },
+    {
+     "label": "concurrent.futures",
+     "note": "Same API: thread or process pool",
+     "icon": "tool"
+    }
+   ],
+   "caption": "I/O-bound: async or threads. CPU-bound: processes."
+  },
+  {
+   "q": "How does async/await work in Python?",
+   "kind": "cycle",
+   "nodes": [
+    {
+     "label": "Event loop picks task",
+     "note": "One thread",
+     "icon": "loop"
+    },
+    {
+     "label": "Coroutine runs",
+     "note": "Until it hits await",
+     "icon": "play"
+    },
+    {
+     "label": "await I/O",
+     "note": "Suspends, yields control",
+     "icon": "pause"
+    },
+    {
+     "label": "I/O ready",
+     "note": "Task rescheduled",
+     "icon": "event"
+    }
+   ],
+   "caption": "Switching happens only at await: cooperative concurrency."
+  },
+  {
+   "q": "What goes wrong when you call blocking code inside an async function?",
+   "kind": "lanes",
+   "lanes": [
+    {
+     "title": "Blocking call",
+     "icon": "error",
+     "steps": [
+      "requests.get() in async def",
+      "Event loop frozen",
+      "All requests stall"
+     ]
+    },
+    {
+     "title": "Async library",
+     "icon": "check",
+     "steps": [
+      "await httpx.get()",
+      "Loop runs other tasks",
+      "Resumes when ready"
+     ]
+    },
+    {
+     "title": "Offload",
+     "icon": "thread",
+     "steps": [
+      "await asyncio.to_thread(f)",
+      "Runs in worker thread",
+      "Loop stays free"
+     ]
+    }
+   ],
+   "caption": "Never block the loop; await or offload."
+  },
+  {
+   "q": "WSGI vs ASGI?",
+   "kind": "compare",
+   "left": {
+    "title": "WSGI",
+    "icon": "thread",
+    "points": [
+     "Sync, one request per call",
+     "Gunicorn, uWSGI",
+     "Flask, classic Django",
+     "No WebSockets"
+    ]
+   },
+   "right": {
+    "title": "ASGI",
+    "icon": "bolt",
+    "points": [
+     "Async, many per worker",
+     "Uvicorn, Hypercorn",
+     "FastAPI, Starlette",
+     "WebSockets, streaming"
+    ]
+   },
+   "verdict": "Plain request/response: WSGI is fine. Async or WebSockets: ASGI."
+  },
+  {
+   "q": "Why are dict and set lookups O(1), and what makes an object hashable?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "d[key]",
+     "note": "Lookup",
+     "icon": "search"
+    },
+    {
+     "label": "hash(key)",
+     "note": "Must not change over time",
+     "icon": "key"
+    },
+    {
+     "label": "Slot in table",
+     "note": "Index from the hash",
+     "icon": "db"
+    },
+    {
+     "label": "key == stored key?",
+     "note": "Resolves collisions",
+     "icon": "check"
+    },
+    {
+     "label": "Return value",
+     "note": "O(1) average",
+     "icon": "speed"
+    }
+   ],
+   "edges": [
+    "hash",
+    "index",
+    "compare",
+    "match"
+   ],
+   "caption": "Equal objects must hash equal; mutable ones can't be keys."
+  },
+  {
+   "q": "What is Django's MTV pattern and how does it map to MVC?",
+   "kind": "compare",
+   "left": {
+    "title": "Django MTV",
+    "icon": "code",
+    "points": [
+     "Model",
+     "Template",
+     "View",
+     "URLconf routes"
+    ]
+   },
+   "right": {
+    "title": "Classic MVC",
+    "icon": "layers",
+    "points": [
+     "Model",
+     "View",
+     "Controller",
+     "Router"
+    ]
+   },
+   "verdict": "Django's view is MVC's controller."
+  },
+  {
+   "q": "Django: fat models or a service layer for business logic?",
+   "kind": "compare",
+   "left": {
+    "title": "Fat models",
+    "icon": "box",
+    "points": [
+     "Rules on models",
+     "Custom QuerySets",
+     "Fine for one model"
+    ]
+   },
+   "right": {
+    "title": "Service layer",
+    "icon": "gear",
+    "points": [
+     "services.place_order()",
+     "transaction.atomic",
+     "Spans models, APIs"
+    ]
+   },
+   "verdict": "Add services once workflows cross models."
+  },
+  {
+   "q": "How does FastAPI's Depends() support layering and testing?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Route",
+     "note": "svc = Depends(get_service)",
+     "icon": "route"
+    },
+    {
+     "label": "get_service",
+     "note": "Depends(get_repo)",
+     "icon": "function"
+    },
+    {
+     "label": "get_repo",
+     "note": "Depends(get_session)",
+     "icon": "box"
+    },
+    {
+     "label": "get_session",
+     "note": "yield; closed after request",
+     "icon": "db"
+    }
+   ],
+   "edges": [
+    "resolves",
+    "resolves",
+    "resolves"
+   ],
+   "caption": "dependency_overrides swaps fakes in tests."
+  },
+  {
+   "q": "When does a Python monolith beat splitting into services?",
+   "kind": "compare",
+   "left": {
+    "title": "Stay monolith",
+    "icon": "box",
+    "points": [
+     "One deploy, real transactions",
+     "Simple debugging",
+     "Scale out behind an LB"
+    ]
+   },
+   "right": {
+    "title": "Split a service",
+    "icon": "split",
+    "points": [
+     "CPU or ML workload",
+     "A separate team",
+     "Risky dependency"
+    ]
+   },
+   "verdict": "Split for a concrete force, not fashion."
+  },
+  {
+   "q": "How do you apply ports and adapters in Python?",
+   "kind": "hub",
+   "root": {
+    "label": "Domain",
+    "note": "dataclasses + Protocol ports",
+    "icon": "box"
+   },
+   "nodes": [
+    {
+     "label": "SQLAlchemy adapter",
+     "note": "Maps rows to dataclasses",
+     "icon": "db"
+    },
+    {
+     "label": "HTTP adapter",
+     "note": "FastAPI routes call domain",
+     "icon": "api"
+    },
+    {
+     "label": "In-memory fake",
+     "note": "Satisfies the Protocol",
+     "icon": "test"
+    },
+    {
+     "label": "Composition root",
+     "note": "Wires adapters in",
+     "icon": "gear"
+    },
+    {
+     "label": "import-linter",
+     "note": "Guards the boundaries",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Structural typing: no base class needed."
+  }
+ ]
+}
