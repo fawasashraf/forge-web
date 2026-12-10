@@ -3,10 +3,10 @@
     "short_name": "Forge",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#0E0E0F",
+    "theme_color": "#1C1C1E",
     "description": "Forge: your knowledge, read-only.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
