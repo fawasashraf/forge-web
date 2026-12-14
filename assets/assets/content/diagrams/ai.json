@@ -1473,6 +1473,160 @@
     ]
    },
    "verdict": "Every request stands alone"
+  },
+  {
+   "q": "What is agentic non-execution or premature termination?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Authorized task",
+     "note": "Goal and permitted tools",
+     "icon": "user"
+    },
+    {
+     "label": "Text-only response",
+     "note": "Acknowledges, but does not act",
+     "icon": "chat"
+    },
+    {
+     "label": "Premature stop",
+     "note": "Required tool steps missing",
+     "icon": "error"
+    }
+   ],
+   "caption": "An observable failure, not a diagnosis of the internal cause."
+  },
+  {
+   "q": "Why can an AI repeat generic promises instead of acting?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Repeated context",
+     "note": "Prior response patterns",
+     "icon": "chat"
+    },
+    {
+     "label": "Possible failure",
+     "note": "Tool selection, limits or orchestration",
+     "icon": "gear"
+    },
+    {
+     "label": "Inspect traces",
+     "note": "Confirm cause rather than guess",
+     "icon": "search"
+    }
+   ],
+   "caption": "Several causes are possible; evidence is needed."
+  },
+  {
+   "q": "How can prompt engineering reduce agentic non-execution?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Define task",
+     "note": "Tools, deliverables, constraints",
+     "icon": "doc"
+    },
+    {
+     "label": "Execute steps",
+     "note": "Use authorized tools",
+     "icon": "tool"
+    },
+    {
+     "label": "Verify result",
+     "note": "Evidence or a real blocker",
+     "icon": "check"
+    }
+   ],
+   "caption": "Clear acceptance criteria improve reliability, not guarantee it."
+  },
+  {
+   "q": "What is a useful recovery prompt when a coding agent repeatedly promises changes?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Execute now",
+     "note": "Use available tools",
+     "icon": "code"
+    },
+    {
+     "label": "Inspect results",
+     "note": "Commit, test, artifact",
+     "icon": "search"
+    },
+    {
+     "label": "Report outcome",
+     "note": "Verified completion or blocker",
+     "icon": "check"
+    }
+   ],
+   "caption": "Do not substitute promises for actual execution."
+  },
+  {
+   "q": "How can an agent harness detect a non-execution loop?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Track actions",
+     "note": "Record tools and state",
+     "icon": "data"
+    },
+    {
+     "label": "Detect stagnation",
+     "note": "Repeated replies, no progress",
+     "icon": "search"
+    },
+    {
+     "label": "Bound recovery",
+     "note": "Retry safely or escalate",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Mark completion only when evidence meets acceptance criteria."
+  },
+  {
+   "q": "Why should an agent not automatically retry every failed write?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Ambiguous error",
+     "note": "Write may already have succeeded",
+     "icon": "error"
+    },
+    {
+     "label": "Read remote state",
+     "note": "Check before retrying",
+     "icon": "search"
+    },
+    {
+     "label": "Retry safely",
+     "note": "Idempotency or expected revision",
+     "icon": "shield"
+    }
+   ],
+   "caption": "Avoid duplicate side effects."
+  },
+  {
+   "q": "How would you evaluate a coding agent's execution reliability?",
+   "kind": "flow",
+   "nodes": [
+    {
+     "label": "Known task",
+     "note": "Define acceptance criteria",
+     "icon": "doc"
+    },
+    {
+     "label": "Inspect evidence",
+     "note": "Diffs, tests, artifacts",
+     "icon": "test"
+    },
+    {
+     "label": "Score outcomes",
+     "note": "Completion, recovery, false claims",
+     "icon": "chart"
+    }
+   ],
+   "caption": "Evaluate behavior using real outcomes, not promises."
   }
  ]
 }
