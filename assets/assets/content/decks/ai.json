@@ -295,7 +295,29 @@
     {
       "q": "How can an agent harness detect a non-execution loop?",
       "a": "Track tool calls and state changes, compare them with acceptance criteria, detect repeated status-only turns, bound retries and require evidence before marking a step complete. Escalate a genuine blocker to a human.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "python",
+          "code": "for step in range(max_steps):\n    result = execute_if_authorized(plan.next_action())\n    if result.verified_artifact:\n        return result\n    if result.blocked or repeated_same_failure(result):\n        return report_blocker(result)\nreturn report_incomplete()"
+        }
+      ],
+      "alternatives": [
+        "Explicit state machine with verification gates, tool policies and bounded retries."
+      ],
+      "whenToUse": [
+        "An execution harness that must distinguish intentions from actual tool outcomes."
+      ],
+      "whenNotToUse": [
+        "Do not force tool calls for tasks that require only an explanation, or bypass permission checks."
+      ],
+      "commonMistakes": [
+        "Treating a text promise as a successful action; retrying writes without checking state."
+      ],
+      "interviewFollowUps": [
+        "Which telemetry distinguishes blocked work from premature termination?"
+      ]
     },
     {
       "q": "Why should an agent not automatically retry every failed write?",

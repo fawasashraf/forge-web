@@ -20,7 +20,29 @@
     {
       "q": "What is expect/actual in KMP?",
       "a": "Common code declares an expect function, class or property; each platform source set provides the actual implementation. It suits small platform APIs (UUID, file paths); for larger features, a common interface with platform implementations injected via DI is often cleaner.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "// commonMain\nexpect fun platformName(): String\n// androidMain\nactual fun platformName(): String = \"Android\"\n// iosMain\nactual fun platformName(): String = \"iOS\""
+        }
+      ],
+      "alternatives": [
+        "Shared interface with platform implementations supplied by dependency injection."
+      ],
+      "whenToUse": [
+        "Provide a shared API whose implementation genuinely differs by platform."
+      ],
+      "whenNotToUse": [
+        "Do not use expect/actual for business logic already portable across targets."
+      ],
+      "commonMistakes": [
+        "Making too many platform-specific declarations instead of injecting a small interface."
+      ],
+      "interviewFollowUps": [
+        "Could an interface plus DI replace expect/actual?"
+      ]
     },
     {
       "q": "What is Hermes?",

@@ -30,7 +30,29 @@
     {
       "q": "pump vs pumpAndSettle in widget tests?",
       "a": "pump triggers one frame, optionally after a duration. pumpAndSettle keeps pumping until no frames are scheduled, which suits finite animations, but times out with infinite animations like a spinning progress indicator; use pump with durations there.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "await tester.tap(find.text('Save'));\nawait tester.pump(); // trigger one frame\nawait tester.pumpAndSettle(); // only if animations terminate"
+        }
+      ],
+      "alternatives": [
+        "pump(Duration) to drive a known animation interval."
+      ],
+      "whenToUse": [
+        "pump for deterministic steps, pumpAndSettle for finite animations."
+      ],
+      "whenNotToUse": [
+        "Do not settle an infinite spinner or periodic animation."
+      ],
+      "commonMistakes": [
+        "Tests hanging due to active animations and unbounded waiting."
+      ],
+      "interviewFollowUps": [
+        "How can explicit durations reduce flakiness?"
+      ]
     },
     {
       "q": "How do you test a Bloc or Cubit?",

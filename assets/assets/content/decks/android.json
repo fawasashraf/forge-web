@@ -30,12 +30,56 @@
     {
       "q": "remember vs rememberSaveable?",
       "a": "remember keeps a value across recompositions but loses it when the composable leaves composition or the Activity is recreated. rememberSaveable also stores it in saved instance state, surviving configuration changes and process death, for Bundle-compatible or Saver-backed types.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "var count by rememberSaveable { mutableIntStateOf(0) }"
+        }
+      ],
+      "alternatives": [
+        "remember for ephemeral state; SavedStateHandle for ViewModel-owned restoration."
+      ],
+      "whenToUse": [
+        "Small saveable UI state that should survive recreation."
+      ],
+      "whenNotToUse": [
+        "Large data, repositories and durable business state belong outside the saved-state bundle."
+      ],
+      "commonMistakes": [
+        "Assuming remember survives process death or storing large objects in saved state."
+      ],
+      "interviewFollowUps": [
+        "When should state be hoisted to a ViewModel?"
+      ]
     },
     {
       "q": "What is state hoisting in Compose?",
       "a": "Moving state out of a composable to its caller, passing the value down and events up (value plus onValueChange). This makes the composable stateless, reusable and testable, and creates a single source of truth.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "@Composable\nfun Counter(count: Int, onClick: () -> Unit) {\n    Button(onClick = onClick) { Text(\"$count\") }\n}"
+        }
+      ],
+      "alternatives": [
+        "ViewModel state container for screen-level state."
+      ],
+      "whenToUse": [
+        "Reusable composables that render inputs and emit events."
+      ],
+      "whenNotToUse": [
+        "Simple local animation state may remain private to the composable."
+      ],
+      "commonMistakes": [
+        "Hoisting every transient state to a global ViewModel."
+      ],
+      "interviewFollowUps": [
+        "Where is the lowest common owner of shared state?"
+      ]
     },
     {
       "q": "What causes an ANR?",
@@ -55,7 +99,32 @@
     {
       "q": "DataStore vs SharedPreferences?",
       "a": "SharedPreferences has a synchronous API that can block the main thread and weak error handling. Preferences DataStore is asynchronous via coroutines and Flow with transactional updates; Proto DataStore adds typed schemas. Neither is meant for large or relational data; use Room.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val Context.settings by preferencesDataStore(\"settings\")\nval darkKey = booleanPreferencesKey(\"dark\")\nsuspend fun setDark(context: Context, value: Boolean) {\n    context.settings.edit { it[darkKey] = value }\n}"
+        }
+      ],
+      "alternatives": [
+        "Room or encrypted platform storage as appropriate."
+      ],
+      "replacedPatterns": [
+        "DataStore is a modern alternative to SharedPreferences for preferences."
+      ],
+      "whenToUse": [
+        "Small asynchronously persisted preferences, with transactional updates."
+      ],
+      "whenNotToUse": [
+        "Relational queries or large structured datasets; use Room."
+      ],
+      "commonMistakes": [
+        "Creating multiple DataStore instances for the same file."
+      ],
+      "interviewFollowUps": [
+        "When is Proto DataStore preferable to Preferences DataStore?"
+      ]
     },
     {
       "q": "What does Room provide over raw SQLite?",
@@ -80,7 +149,32 @@
     {
       "q": "How should a Compose UI collect a Flow from a ViewModel?",
       "a": "Use collectAsStateWithLifecycle, which collects only while the lifecycle is at least STARTED, stopping work in the background. In Views, use repeatOnLifecycle(STARTED) inside lifecycleScope. Plain collectAsState keeps collecting while composed, even when the app is backgrounded.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "@Composable\nfun Screen(vm: ProfileViewModel) {\n    val state by vm.uiState.collectAsStateWithLifecycle()\n    Text(state.name)\n}"
+        }
+      ],
+      "alternatives": [
+        "repeatOnLifecycle in View-based UI."
+      ],
+      "replacedPatterns": [
+        "Replaces manually starting and stopping many lifecycle-bound observers."
+      ],
+      "whenToUse": [
+        "Collect UI flows with Android lifecycle awareness."
+      ],
+      "whenNotToUse": [
+        "A background service has a different lifecycle and needs explicit collection ownership."
+      ],
+      "commonMistakes": [
+        "Using collectAsState without considering the Android lifecycle for expensive upstream work."
+      ],
+      "interviewFollowUps": [
+        "How does repeatOnLifecycle stop and restart collection?"
+      ]
     },
     {
       "q": "What makes a type stable in Compose and why does it matter?",
@@ -95,7 +189,26 @@
     {
       "q": "LaunchedEffect vs DisposableEffect vs SideEffect?",
       "a": "LaunchedEffect runs a suspend block in a coroutine scoped to composition and restarts when its keys change. DisposableEffect registers something and must return onDispose for cleanup. SideEffect runs after every successful recomposition to publish state to non-Compose code.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "LaunchedEffect(userId) { vm.load(userId) }\nDisposableEffect(source) {\n    val listener = source.subscribe()\n    onDispose { listener.close() }\n}"
+        }
+      ],
+      "whenToUse": [
+        "LaunchedEffect for key-scoped coroutine work; DisposableEffect for cleanup."
+      ],
+      "whenNotToUse": [
+        "Do not perform external side effects directly during composition."
+      ],
+      "commonMistakes": [
+        "Using unstable keys that restart work each recomposition."
+      ],
+      "interviewFollowUps": [
+        "When is SideEffect or rememberUpdatedState appropriate?"
+      ]
     },
     {
       "q": "When do you use derivedStateOf?",
@@ -125,12 +238,59 @@
     {
       "q": "When should you use WorkManager?",
       "a": "For deferrable work that must run reliably even after app exit or reboot, like syncing or uploading logs, with constraints (network, charging) and retries with backoff. It is not for exact timing or work tied to the current screen.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val request = OneTimeWorkRequestBuilder<SyncWorker>()\n    .setConstraints(Constraints.Builder()\n        .setRequiredNetworkType(NetworkType.CONNECTED).build())\n    .build()\nWorkManager.getInstance(context)\n    .enqueueUniqueWork(\"sync\", ExistingWorkPolicy.KEEP, request)"
+        }
+      ],
+      "alternatives": [
+        "AlarmManager for time-specific alarms; foreground service for user-visible ongoing work."
+      ],
+      "whenToUse": [
+        "Deferrable persistent sync/uploads that should survive app restarts."
+      ],
+      "whenNotToUse": [
+        "Exact user timers, immediate UI work or continuous media playback."
+      ],
+      "commonMistakes": [
+        "Assuming periodic work runs at exact wall-clock intervals."
+      ],
+      "interviewFollowUps": [
+        "How does unique work avoid overlapping sync jobs?"
+      ]
     },
     {
       "q": "What changed for foreground services in recent Android versions?",
       "a": "Since Android 14, apps targeting it must declare a foreground service type (e.g. dataSync, location, mediaPlayback) and hold the matching permission. Starting from the background is heavily restricted since Android 12, so prefer WorkManager or user-initiated jobs.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "xml",
+          "code": "<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\"/>\n<uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_SPECIAL_USE\"/>\n<application>\n  <service android:name=\".FocusProgressService\"\n      android:foregroundServiceType=\"specialUse\" android:exported=\"false\">\n    <property android:name=\"android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE\"\n        android:value=\"User-started focus countdown\"/>\n  </service>\n</application>"
+        }
+      ],
+      "alternatives": [
+        "WorkManager for deferred jobs; AlarmManager for exact alarm callbacks."
+      ],
+      "replacedPatterns": [
+        "Typed foreground services replace unrestricted generic foreground work on recent Android versions."
+      ],
+      "whenToUse": [
+        "An ongoing user-started task that visibly needs foreground execution, with an appropriate declared service type."
+      ],
+      "whenNotToUse": [
+        "Routine deferrable work or idle background polling."
+      ],
+      "commonMistakes": [
+        "Starting without timely startForeground, starting from a restricted background state, or selecting an unjustified type."
+      ],
+      "interviewFollowUps": [
+        "How do notification permission, Doze and exact alarm permissions affect a timer?"
+      ]
     },
     {
       "q": "How do Doze and App Standby affect background work?",
@@ -160,7 +320,29 @@
     {
       "q": "Why must PendingIntents declare mutability?",
       "a": "Since Android 12, apps must specify FLAG_IMMUTABLE or FLAG_MUTABLE. Immutable is the safe default so other apps cannot modify the wrapped Intent; use mutable only when the system must fill in data, such as inline replies.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val pending = PendingIntent.getBroadcast(\n    context, widgetId,\n    Intent(context, WidgetReceiver::class.java).setAction(\"next\"),\n    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE\n)"
+        }
+      ],
+      "alternatives": [
+        "Explicit activity/service intent where no deferred system action is needed."
+      ],
+      "whenToUse": [
+        "A fixed action that another process, such as the launcher, may execute."
+      ],
+      "whenNotToUse": [
+        "Use mutable only when the system must fill in fields, such as specific RemoteInput flows."
+      ],
+      "commonMistakes": [
+        "Using identical request codes and intents for actions that must stay distinct."
+      ],
+      "interviewFollowUps": [
+        "What makes two PendingIntents equivalent?"
+      ]
     },
     {
       "q": "What is edge-to-edge and what changed in Android 15?",
@@ -185,7 +367,26 @@
     {
       "q": "Why should every LazyColumn item have a stable key?",
       "a": "Without keys, items are tracked by position, so inserting at the top shifts remembered state, scroll anchoring and animations to the wrong items. A stable key ties item state to identity, enabling animateItem and correct reuse.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "LazyColumn {\n    items(tasks, key = { it.id }) { task ->\n        TaskRow(task)\n    }\n}"
+        }
+      ],
+      "whenToUse": [
+        "Lists where identity must survive inserts, removals or reorder."
+      ],
+      "whenNotToUse": [
+        "A static positional list with no remembered child state."
+      ],
+      "commonMistakes": [
+        "Using index as key for dynamic items or nonunique keys."
+      ],
+      "interviewFollowUps": [
+        "How does key affect rememberSaveable and item animations?"
+      ]
     },
     {
       "q": "When can a Compose lambda parameter cause extra recomposition?",
@@ -205,7 +406,26 @@
     {
       "q": "What does ViewModelScope use and what happens on cancellation?",
       "a": "viewModelScope uses SupervisorJob plus Dispatchers.Main.immediate and is cancelled in onCleared. Running coroutines get cancelled cooperatively, so work that must finish beyond the screen, such as uploads, belongs in WorkManager or an application-scoped scope.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "class ProfileViewModel : ViewModel() {\n    fun refresh() = viewModelScope.launch {\n        repository.refresh()\n    }\n}"
+        }
+      ],
+      "whenToUse": [
+        "Screen-scoped jobs that should cancel when ViewModel is cleared."
+      ],
+      "whenNotToUse": [
+        "Durable sync after leaving the screen should use another explicitly owned scope or WorkManager."
+      ],
+      "commonMistakes": [
+        "Blocking on Main or assuming every child fails the others in a SupervisorJob scope."
+      ],
+      "interviewFollowUps": [
+        "How does cancellation differ across Activity rotation and ViewModel clearing?"
+      ]
     },
     {
       "q": "How do you keep large-screen and foldable layouts correct?",
@@ -221,6 +441,33 @@
       "q": "How do you read an ANR trace?",
       "a": "Get it from Play Console or a bug report, find the main thread's stack and see what it was blocked on: I/O, a lock held by another thread, a binder call or a long loop. Look at the lock owner's thread too. Fix by moving work off main or shortening critical sections.",
       "level": "hard"
+    },
+    {
+      "q": "How do you update an Android home-screen widget and handle actions?",
+      "a": "An AppWidgetProvider receives launcher broadcasts and uses AppWidgetManager to publish RemoteViews for each widget ID. PendingIntent actions trigger receiver callbacks; store state per widget ID and refresh the visible view.",
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val views = RemoteViews(context.packageName, R.layout.forge_widget)\nviews.setTextViewText(R.id.question, question)\nviews.setOnClickPendingIntent(R.id.next, nextPendingIntent)\nAppWidgetManager.getInstance(context).updateAppWidget(widgetId, views)"
+        }
+      ],
+      "alternatives": [
+        "Jetpack Glance for declarative app widgets; WidgetKit on iOS."
+      ],
+      "whenToUse": [
+        "Small, launcher-hosted glanceable controls that work without the app Activity."
+      ],
+      "whenNotToUse": [
+        "Complex screens requiring arbitrary views or rapid animations."
+      ],
+      "commonMistakes": [
+        "Using identical PendingIntent identities for widgets with different actions; assuming the Flutter engine is alive."
+      ],
+      "interviewFollowUps": [
+        "How do Glance widgets differ from Compose UI inside an Activity?"
+      ]
     }
   ]
 }

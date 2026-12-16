@@ -35,7 +35,32 @@
     {
       "q": "What does async/await give over completion handlers?",
       "a": "Linear code that reads top to bottom, errors thrown and caught with try, no forgotten completion calls, and built-in cancellation through tasks. The compiler checks that async functions are awaited from async contexts.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "swift",
+          "code": "func loadProfile() async throws -> Profile {\n    try await api.profile()\n}\nlet profile = try await loadProfile()"
+        }
+      ],
+      "alternatives": [
+        "Completion handlers for older APIs and delegates for multi-event protocols."
+      ],
+      "replacedPatterns": [
+        "async/await replaces deeply nested completion handlers for sequential operations."
+      ],
+      "whenToUse": [
+        "Sequence asynchronous operations with readable error propagation."
+      ],
+      "whenNotToUse": [
+        "A multi-event callback needs AsyncStream rather than a one-shot continuation."
+      ],
+      "commonMistakes": [
+        "Assuming async means background thread; forgetting cancellation or actor isolation."
+      ],
+      "interviewFollowUps": [
+        "How do you convert a callback into a checked continuation?"
+      ]
     },
     {
       "q": "Keychain vs UserDefaults?",

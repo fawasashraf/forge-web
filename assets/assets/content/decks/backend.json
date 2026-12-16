@@ -30,7 +30,26 @@
     {
       "q": "Why must every outbound network call have a timeout?",
       "a": "Without a timeout a slow dependency holds threads, connections and memory until the caller's own pool is exhausted and it fails too: one slow service cascades into an outage. Set both a connect timeout and a request timeout, keep the total under the caller's own deadline, and treat a timeout as unknown outcome (the remote side may have completed the work).",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "go",
+          "code": "ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)\ndefer cancel()\nreq, err := http.NewRequestWithContext(ctx, \"GET\", url, nil)\nif err != nil { return err }\nresp, err := client.Do(req)\nif err != nil { return err }\ndefer resp.Body.Close()"
+        }
+      ],
+      "whenToUse": [
+        "Bound network wait and propagate cancellation."
+      ],
+      "whenNotToUse": [
+        "Do not use a tiny constant budget for long-running streaming."
+      ],
+      "commonMistakes": [
+        "Creating a background context and losing the caller cancellation."
+      ],
+      "interviewFollowUps": [
+        "How do connection, read and overall timeouts differ?"
+      ]
     },
     {
       "q": "Monolith vs microservices: what are the trade-offs?",
@@ -60,7 +79,32 @@
     {
       "q": "How does a server implement an idempotency key?",
       "a": "On a request with Idempotency-Key, insert the key with a hash of the request body and status in-progress under a unique constraint. If the insert conflicts, return the stored response, 409 if still in progress, or 422 if the body hash differs. Otherwise do the work, save the response with the key in the same transaction, and expire keys after a TTL (Stripe keeps them 24 hours).",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "sql",
+          "code": "-- Unique per tenant and logical operation.\nCREATE UNIQUE INDEX one_request\nON requests(tenant_id, idempotency_key);\n\nBEGIN;\n-- Claim key and verify request hash, then mutate and store result\n-- in this same transaction; duplicates return the persisted result.\nCOMMIT;"
+        }
+      ],
+      "alternatives": [
+        "Transactional outbox and downstream provider idempotency key."
+      ],
+      "replacedPatterns": [
+        "Replaces transient in-memory flags/debouncing as the durability guarantee."
+      ],
+      "whenToUse": [
+        "Retries of side-effecting commands, webhooks and payment/order creation."
+      ],
+      "whenNotToUse": [
+        "Read-only requests or operations already protected by natural unique keys."
+      ],
+      "commonMistakes": [
+        "Check-then-insert outside a transaction; creating duplicate external side effects."
+      ],
+      "interviewFollowUps": [
+        "How do you coordinate idempotency with a payment provider that is outside your database?"
+      ]
     },
     {
       "q": "Why retry with exponential backoff and jitter, and what should not be retried?",

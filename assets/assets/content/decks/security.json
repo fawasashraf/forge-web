@@ -25,7 +25,32 @@
     {
       "q": "What is SQL injection and how do parameterized queries stop it?",
       "a": "SQL injection happens when user input is concatenated into a SQL string, so input like ' OR 1=1 -- changes the query's structure. Parameterized queries (prepared statements with ? or $1 placeholders) send the SQL and the values separately, so the database never parses values as code. Escaping by hand is fragile; ORMs are safe unless you use their raw-SQL string APIs.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "python",
+          "code": "cursor.execute(\n    \"SELECT * FROM users WHERE email = ?\",\n    (email,),\n)"
+        }
+      ],
+      "alternatives": [
+        "ORM query builder that binds values."
+      ],
+      "replacedPatterns": [
+        "Parameterized SQL replaces string concatenation of untrusted values."
+      ],
+      "whenToUse": [
+        "Use bound parameters for every untrusted SQL value (SQLite placeholder syntax)."
+      ],
+      "whenNotToUse": [
+        "Identifiers such as column names cannot be passed as normal value parameters; allowlist them."
+      ],
+      "commonMistakes": [
+        "Interpolating user input into SQL or assuming escaping alone is sufficient."
+      ],
+      "interviewFollowUps": [
+        "Why do ORM raw-query APIs still require care?"
+      ]
     },
     {
       "q": "What is XSS and how do you prevent it?",

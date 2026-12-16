@@ -5,12 +5,62 @@
     {
       "q": "How does Kotlin handle nullability?",
       "a": "Types are non-null by default; T? allows null. The compiler forces safe calls (?.), the Elvis operator (?:), smart casts after checks, or !! which throws on null. Platform types from Java are unchecked, so annotate Java code or validate at the boundary.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val name: String? = loadName()\nval display = name?.trim() ?: \"Guest\""
+        }
+      ],
+      "alternatives": [
+        "Sealed result when absence needs a reason."
+      ],
+      "replacedPatterns": [
+        "Compiler-checked nullable types replace convention-only null handling from Java."
+      ],
+      "whenToUse": [
+        "A value can legitimately be absent."
+      ],
+      "whenNotToUse": [
+        "Avoid !! where absence can occur."
+      ],
+      "commonMistakes": [
+        "Using !! as a quick fix rather than handling absence."
+      ],
+      "interviewFollowUps": [
+        "When does Kotlin refuse smart casts?"
+      ]
     },
     {
       "q": "What does a data class generate?",
       "a": "equals, hashCode and toString from primary-constructor properties, componentN functions for destructuring, and copy. Properties declared in the body are excluded from these. Prefer val properties so instances behave as values.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "data class User(val id: Int, val name: String)\nval edited = User(1, \"Ada\").copy(name = \"Grace\")"
+        }
+      ],
+      "alternatives": [
+        "Regular class with custom identity."
+      ],
+      "replacedPatterns": [
+        "Removes handwritten equals, hashCode, toString and copy boilerplate."
+      ],
+      "whenToUse": [
+        "Immutable value-like records, DTOs and state."
+      ],
+      "whenNotToUse": [
+        "Entities with identity independent of all fields or complex invariants."
+      ],
+      "commonMistakes": [
+        "Thinking copy() recursively copies nested mutable objects."
+      ],
+      "interviewFollowUps": [
+        "Which properties participate in equals/hashCode and componentN?"
+      ]
     },
     {
       "q": "val vs var vs const val?",
@@ -20,7 +70,29 @@
     {
       "q": "lateinit vs by lazy?",
       "a": "lateinit var is for non-null mutable properties set later (DI, test setup); reading before set throws. by lazy is for val properties computed on first access and cached, thread-safe by default. lateinit cannot be used with primitives.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "lateinit var adapter: Adapter\nval repository by lazy { Repository() }"
+        }
+      ],
+      "alternatives": [
+        "Nullable property or explicit initialization."
+      ],
+      "whenToUse": [
+        "lateinit for lifecycle-injected nonnullable vars; lazy for first-use initialization."
+      ],
+      "whenNotToUse": [
+        "Use constructor injection for required dependencies if possible."
+      ],
+      "commonMistakes": [
+        "Reading lateinit before setting it, or assuming lazy supports resetting."
+      ],
+      "interviewFollowUps": [
+        "How do LazyThreadSafetyMode options differ?"
+      ]
     },
     {
       "q": "== vs === in Kotlin?",
@@ -40,12 +112,56 @@
     {
       "q": "What is a suspend function?",
       "a": "A function that can pause without blocking its thread and resume later. The compiler turns it into a state machine with a continuation parameter. It can only be called from another suspend function or a coroutine builder.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "suspend fun loadUser(): User = withContext(Dispatchers.IO) {\n    blockingClient.getUser()\n}"
+        }
+      ],
+      "alternatives": [
+        "Callback APIs or futures at interoperability boundaries."
+      ],
+      "whenToUse": [
+        "An operation that can suspend cooperatively without blocking its caller thread."
+      ],
+      "whenNotToUse": [
+        "CPU-heavy or blocking work still needs the appropriate dispatcher."
+      ],
+      "commonMistakes": [
+        "Assuming every suspend function is automatically background-threaded."
+      ],
+      "interviewFollowUps": [
+        "How does a continuation resume after suspension?"
+      ]
     },
     {
       "q": "launch vs async?",
       "a": "launch starts a coroutine for side effects and returns a Job. async returns a Deferred whose await yields a result. Inside a coroutineScope, an exception in either fails the parent; with async the error also surfaces when await is called.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "coroutineScope {\n    val user = async { api.user() }\n    val settings = async { api.settings() }\n    render(user.await(), settings.await())\n}"
+        }
+      ],
+      "alternatives": [
+        "Sequential suspend calls for dependent operations."
+      ],
+      "whenToUse": [
+        "async for a value; launch for a child performing a side effect."
+      ],
+      "whenNotToUse": [
+        "Do not use async merely to call await immediately for sequential work."
+      ],
+      "commonMistakes": [
+        "Launching a long-lived GlobalScope coroutine accidentally."
+      ],
+      "interviewFollowUps": [
+        "How are child failures propagated under coroutineScope?"
+      ]
     },
     {
       "q": "What is a cold Flow?",
@@ -55,12 +171,59 @@
     {
       "q": "Sealed class vs enum in Kotlin?",
       "a": "An enum has a fixed set of singleton instances with the same shape. A sealed class or interface has a fixed set of subtypes that can carry different data and have many instances. Both give exhaustive when expressions.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "sealed interface UiState {\n    data object Loading : UiState\n    data class Ready(val items: List<String>) : UiState\n    data class Failed(val error: Throwable) : UiState\n}"
+        }
+      ],
+      "alternatives": [
+        "Enum or immutable state with orthogonal flags."
+      ],
+      "replacedPatterns": [
+        "Replaces enum plus optional payloads for state variants."
+      ],
+      "whenToUse": [
+        "Finite mutually exclusive states with variant-specific payloads."
+      ],
+      "whenNotToUse": [
+        "A fixed list of simple constants is clearer as an enum."
+      ],
+      "commonMistakes": [
+        "Adding an else branch to an exhaustive when and missing future cases."
+      ],
+      "interviewFollowUps": [
+        "How does sealed interface differ from sealed class?"
+      ]
     },
     {
       "q": "What is structured concurrency?",
       "a": "Coroutines are launched in a scope and form a parent-child tree. A parent waits for its children, cancelling the parent cancels children, and a failing child cancels its parent and siblings by default. This prevents leaked coroutines and lost errors.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "suspend fun load() = coroutineScope {\n    val a = async { loadProfile() }\n    val b = async { loadSettings() }\n    a.await() to b.await()\n}"
+        }
+      ],
+      "alternatives": [
+        "SupervisorJob for independent children."
+      ],
+      "whenToUse": [
+        "Tie child work to the lifetime of a suspend call."
+      ],
+      "whenNotToUse": [
+        "App-wide independent work needs an explicitly owned application scope."
+      ],
+      "commonMistakes": [
+        "Using GlobalScope and losing cancellation on screen exit."
+      ],
+      "interviewFollowUps": [
+        "When should supervisorScope be used instead?"
+      ]
     },
     {
       "q": "Job vs SupervisorJob?",
@@ -80,7 +243,26 @@
     {
       "q": "Why must you not swallow CancellationException?",
       "a": "Catching Exception or Throwable around suspend calls also catches CancellationException, so a cancelled coroutine keeps running and breaks structured concurrency. Rethrow it, or catch narrower exception types. runCatching has the same pitfall.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "try {\n    load()\n} catch (e: CancellationException) {\n    throw e\n} catch (e: IOException) {\n    showError(e)\n}"
+        }
+      ],
+      "whenToUse": [
+        "Handle recoverable I/O errors while preserving coroutine cancellation."
+      ],
+      "whenNotToUse": [
+        "Do not catch Throwable unless you have a strong reason."
+      ],
+      "commonMistakes": [
+        "Swallowing CancellationException in catch(Exception) or runCatching."
+      ],
+      "interviewFollowUps": [
+        "Why can swallowing cancellation make structured concurrency hang?"
+      ]
     },
     {
       "q": "Where does CoroutineExceptionHandler work?",
@@ -90,12 +272,59 @@
     {
       "q": "StateFlow vs SharedFlow?",
       "a": "StateFlow always holds a current value, replays it to new collectors and skips equal consecutive values, which fits UI state. SharedFlow is configurable (replay, buffer) and can emit identical values, which fits events. Both are hot.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "private val _state = MutableStateFlow(UiState())\nval state = _state.asStateFlow()\nprivate val _events = MutableSharedFlow<Event>()"
+        }
+      ],
+      "alternatives": [
+        "Channel for single-consumer queue; LiveData for Java/legacy UI."
+      ],
+      "replacedPatterns": [
+        "StateFlow is a coroutine-native alternative to LiveData in modern Kotlin UI architectures."
+      ],
+      "whenToUse": [
+        "StateFlow for latest durable UI state; SharedFlow for broadcast events."
+      ],
+      "whenNotToUse": [
+        "Do not rely on a zero-replay SharedFlow to deliver while there are no subscribers."
+      ],
+      "commonMistakes": [
+        "Using a mutable public StateFlow or relying on events for critical persistent state."
+      ],
+      "interviewFollowUps": [
+        "How do replay and extraBufferCapacity affect SharedFlow?"
+      ]
     },
     {
       "q": "What does stateIn with SharingStarted.WhileSubscribed(5000) achieve?",
       "a": "It turns a cold flow into a StateFlow shared by collectors and keeps the upstream active for 5 seconds after the last collector stops. That survives configuration changes without restarting, yet stops work when the app stays in the background.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "val ui = repository.stream()\n    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UiState())"
+        }
+      ],
+      "alternatives": [
+        "shareIn for event streams without a mandatory initial value."
+      ],
+      "whenToUse": [
+        "Share an expensive cold source and keep the latest UI value while screens subscribe."
+      ],
+      "whenNotToUse": [
+        "Always-running work may require an eager app-scoped flow."
+      ],
+      "commonMistakes": [
+        "Forgetting a stable initial value or accidentally creating multiple subscriptions."
+      ],
+      "interviewFollowUps": [
+        "What happens to upstream after the five-second timeout?"
+      ]
     },
     {
       "q": "What does flowOn do?",
@@ -110,7 +339,29 @@
     {
       "q": "How do you wrap a callback API as a Flow?",
       "a": "Use callbackFlow: register a listener that calls trySend, and finish with awaitClose to unregister when the collector cancels. Forgetting awaitClose throws or leaks the listener. Use suspendCancellableCoroutine for one-shot callbacks.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "fun changes() = callbackFlow {\n    val listener = Listener { value -> trySend(value) }\n    source.addListener(listener)\n    awaitClose { source.removeListener(listener) }\n}"
+        }
+      ],
+      "alternatives": [
+        "suspendCancellableCoroutine for one result."
+      ],
+      "whenToUse": [
+        "Bridge multi-event callback APIs to cancellable Flow."
+      ],
+      "whenNotToUse": [
+        "A one-shot callback fits suspendCancellableCoroutine."
+      ],
+      "commonMistakes": [
+        "Missing awaitClose cleanup; leaking listeners or ignoring buffer overflow."
+      ],
+      "interviewFollowUps": [
+        "When would you choose conflate or a buffer?"
+      ]
     },
     {
       "q": "What do inline and reified do?",
@@ -155,7 +406,37 @@
     {
       "q": "Why is MutableStateFlow.update preferred over value = value.copy(...)?",
       "a": "Reading value then assigning is not atomic, so concurrent updates can overwrite each other. update runs a compare-and-set loop and retries until the change applies to the latest value, so the transformation must be free of side effects.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "kotlin",
+          "code": "_state.update { it.copy(count = it.count + 1) }"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "kotlin",
+          "code": "_state.value = _state.value.copy(count = _state.value.count + 1)"
+        }
+      ],
+      "alternatives": [
+        "Mutex or actor for larger transactions."
+      ],
+      "replacedPatterns": [
+        "Replaces non-atomic read-modify-write."
+      ],
+      "whenToUse": [
+        "Concurrent atomic transformations of MutableStateFlow value."
+      ],
+      "whenNotToUse": [
+        "For operations with side effects use separate synchronization; the update lambda may rerun."
+      ],
+      "commonMistakes": [
+        "Doing network I/O inside the update lambda."
+      ],
+      "interviewFollowUps": [
+        "Why is reading and assigning state.value not atomic?"
+      ]
     },
     {
       "q": "How would you debug a coroutine that never completes?",

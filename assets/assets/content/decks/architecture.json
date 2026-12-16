@@ -20,7 +20,29 @@
     {
       "q": "What is the repository pattern?",
       "a": "A repository hides where data comes from (network, database, cache) behind an interface expressed in domain terms. Callers ask for data and get it without knowing about sources, which centralizes caching and sync logic and allows fakes in tests.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "abstract interface class UserRepository {\n  Future<User> find(String id);\n}\nclass ProfileController {\n  ProfileController(this.repository);\n  final UserRepository repository;\n}"
+        }
+      ],
+      "alternatives": [
+        "Direct data source for trivial flows; adapter/port for large systems."
+      ],
+      "whenToUse": [
+        "Separate domain/use cases from persistence or network details."
+      ],
+      "whenNotToUse": [
+        "A tiny feature with no meaningful data abstraction may not need additional layers."
+      ],
+      "commonMistakes": [
+        "Repository interfaces leaking transport DTOs or hiding substantial business policy."
+      ],
+      "interviewFollowUps": [
+        "How does a fake repository enable deterministic tests?"
+      ]
     },
     {
       "q": "What is dependency injection?",

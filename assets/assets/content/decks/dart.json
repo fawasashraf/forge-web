@@ -5,72 +5,391 @@
     {
       "q": "final vs const in Dart?",
       "a": "final is assigned once, possibly at runtime. const is a compile-time constant, deeply immutable and canonicalized, so identical const expressions share one instance. A const constructor requires all fields to be final.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final started = DateTime.now();\nconst maxRetries = 3;"
+        }
+      ],
+      "whenToUse": [
+        "final for runtime values assigned once; const for compile-time constants."
+      ],
+      "whenNotToUse": [
+        "Use var for variables that legitimately change."
+      ],
+      "commonMistakes": [
+        "Thinking final makes a mutable collection immutable."
+      ],
+      "interviewFollowUps": [
+        "What happens if a const List is mutated?"
+      ]
     },
     {
       "q": "What does sound null safety guarantee?",
       "a": "Non-nullable types can never hold null at runtime, enforced by the type system, so the compiler can skip null checks. Nullable types use ? and must be checked, promoted or handled with ??, ?. or ! before use.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "String? name = findName();\nfinal display = name?.trim() ?? 'Guest';"
+        }
+      ],
+      "alternatives": [
+        "Non-null defaults or a sealed result for richer absence/error states."
+      ],
+      "replacedPatterns": [
+        "Sound null safety replaces conventions and manual runtime null checks in legacy Dart."
+      ],
+      "whenToUse": [
+        "Model legitimate absence explicitly and handle it at compile time."
+      ],
+      "whenNotToUse": [
+        "Avoid ! when a value can actually be absent."
+      ],
+      "commonMistakes": [
+        "Using late or ! just to silence analyzer errors."
+      ],
+      "interviewFollowUps": [
+        "When does flow analysis promote a nullable local?"
+      ]
     },
     {
       "q": "What does the late keyword do and what is the risk?",
       "a": "late defers initialization of a non-nullable variable; with an initializer it becomes lazily evaluated on first access. Reading it before assignment throws a LateInitializationError at runtime, so it trades a compile-time check for a runtime one.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "late final String config;\nvoid initialize(String value) { config = value; }\n// Access config only after initialize()."
+        }
+      ],
+      "alternatives": [
+        "Constructor injection when possible."
+      ],
+      "whenToUse": [
+        "Initialization guaranteed by lifecycle but not at declaration."
+      ],
+      "whenNotToUse": [
+        "Values that can truly be missing; use nullable state."
+      ],
+      "commonMistakes": [
+        "Reading before initialization causes LateInitializationError."
+      ],
+      "interviewFollowUps": [
+        "How does lazy initialization of late final with an initializer differ from this?"
+      ]
     },
     {
       "q": "What is a record in Dart 3?",
       "a": "An anonymous, immutable, fixed-size aggregate with positional and/or named fields, like (int, String) or ({double lat, double lng}). Records have structural equality and are handy for returning multiple values without declaring a class.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "({int status, String body}) fetchResult() =>\n    (status: 200, body: 'ok');\nfinal (:status, :body) = fetchResult();"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "class Result { final int status; final String body; Result(this.status, this.body); }"
+        }
+      ],
+      "alternatives": [
+        "Small data class; Freezed for complex immutable models."
+      ],
+      "replacedPatterns": [
+        "For simple tuples, records avoid boilerplate Tuple or Result classes."
+      ],
+      "whenToUse": [
+        "Return several related values without defining a new nominal type."
+      ],
+      "whenNotToUse": [
+        "A long-lived domain object with invariants or behavior."
+      ],
+      "commonMistakes": [
+        "Confusing positional record fields with named fields."
+      ],
+      "interviewFollowUps": [
+        "What determines a record type’s shape and equality?"
+      ]
     },
     {
       "q": "What does a sealed class give you?",
       "a": "Its direct subtypes must be declared in the same library, so the compiler knows the full set and can check that switch statements and expressions over it are exhaustive. A sealed class is implicitly abstract.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "sealed class Result {}\nclass Success extends Result {}\nclass Failure extends Result {}\nString describe(Result result) => switch (result) {\n  Success() => 'OK',\n  Failure() => 'Failed',\n};"
+        }
+      ],
+      "alternatives": [
+        "Enum for alternatives without associated data; abstract base for open hierarchies."
+      ],
+      "replacedPatterns": [
+        "Replaces enum-plus-nullable-fields patterns for union-like states."
+      ],
+      "whenToUse": [
+        "Finite alternative states with exhaustive pattern matching."
+      ],
+      "whenNotToUse": [
+        "An open hierarchy meant for arbitrary external implementations."
+      ],
+      "commonMistakes": [
+        "Adding a default branch and losing exhaustiveness benefits."
+      ],
+      "interviewFollowUps": [
+        "What library restriction does sealed impose?"
+      ]
     },
     {
       "q": "What are mixins used for?",
       "a": "Mixins let a class reuse members from several sources without multiple inheritance, applied with 'with'. An 'on' clause restricts which superclasses a mixin can be applied to and lets it call their members.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "mixin Loggable {\n  void log(String text) => print(text);\n}\nclass Worker with Loggable {}"
+        }
+      ],
+      "alternatives": [
+        "Composition/delegation for explicit dependencies."
+      ],
+      "whenToUse": [
+        "Reusable behavior across unrelated class hierarchies."
+      ],
+      "whenNotToUse": [
+        "Behavior that needs injected state or lifecycle management may fit composition."
+      ],
+      "commonMistakes": [
+        "Overusing mixins to hide dependencies and create confusing method resolution."
+      ],
+      "interviewFollowUps": [
+        "What does an on constraint restrict?"
+      ]
     },
     {
       "q": "What are extension methods?",
       "a": "They add methods, getters or operators to existing types without subclassing. They resolve statically from the declared type, so they do not work through dynamic and cannot override existing instance members.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "extension StringTools on String {\n  bool get isBlank => trim().isEmpty;\n}\nfinal empty = '  '.isBlank;"
+        }
+      ],
+      "alternatives": [
+        "Utility function or wrapper type."
+      ],
+      "whenToUse": [
+        "Convenient statically resolved APIs on existing types."
+      ],
+      "whenNotToUse": [
+        "Do not use extensions to simulate dynamic polymorphic methods."
+      ],
+      "commonMistakes": [
+        "Calling an extension on dynamic; conflicts between imported extensions."
+      ],
+      "interviewFollowUps": [
+        "Can an extension override an existing instance method?"
+      ]
     },
     {
       "q": "Future vs Stream?",
       "a": "A Future delivers one value or error later. A Stream delivers a sequence of values or errors over time and may close. Use await for Futures and await for, listen or StreamBuilder for Streams.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Future<String> loadOnce() async => 'ready';\nStream<int> ticks() async* {\n  for (var i = 0; i < 3; i++) yield i;\n}"
+        }
+      ],
+      "alternatives": [
+        "ValueNotifier for synchronous state observation."
+      ],
+      "whenToUse": [
+        "Future for one eventual result; Stream for multiple events."
+      ],
+      "whenNotToUse": [
+        "Do not use a stream for simple synchronous calculations."
+      ],
+      "commonMistakes": [
+        "Forgetting to cancel long-lived stream subscriptions."
+      ],
+      "interviewFollowUps": [
+        "What happens when a stream listener pauses?"
+      ]
     },
     {
       "q": "What is the cascade operator?",
       "a": "The .. operator performs several operations on the same object and evaluates to that object, e.g. builder..add(a)..add(b). ?.. is the null-aware form for the first call in a chain.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final buffer = StringBuffer()\n  ..write('Hello')\n  ..write(' world');"
+        }
+      ],
+      "whenToUse": [
+        "Configure or mutate one receiver with a series of operations."
+      ],
+      "whenNotToUse": [
+        "When later operations must use the result of the earlier method."
+      ],
+      "commonMistakes": [
+        "Confusing cascade receiver with a method return value."
+      ],
+      "interviewFollowUps": [
+        "How does ?.. behave on a nullable receiver?"
+      ]
     },
     {
       "q": "dynamic vs Object? in Dart?",
       "a": "Both accept any value, but Object? keeps static checking: you must cast or check types before calling specific members. dynamic turns off static checks, so typos and wrong calls fail at runtime. Prefer Object?.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Object? raw = jsonDecode(input);\nif (raw is Map<String, dynamic>) {\n  print(raw['name']);\n}"
+        }
+      ],
+      "alternatives": [
+        "Typed DTO parsing at the network boundary."
+      ],
+      "whenToUse": [
+        "Accept unknown typed values, then narrow before operations."
+      ],
+      "whenNotToUse": [
+        "Use dynamic only at boundaries where static typing is not possible yet."
+      ],
+      "commonMistakes": [
+        "Calling members on dynamic without validating the decoded shape."
+      ],
+      "interviewFollowUps": [
+        "What runtime checks does an as cast perform?"
+      ]
     },
     {
       "q": "What are named and required parameters?",
       "a": "Named parameters go in braces and are passed by name, making call sites readable. They are optional unless marked required, which makes omitting them a compile error; non-nullable optional ones need a default.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "void connect({required String host, int port = 443}) {\n  print('$host:$port');\n}\nconnect(host: 'example.com');"
+        }
+      ],
+      "whenToUse": [
+        "Readable configuration with named parameters and explicit required fields."
+      ],
+      "whenNotToUse": [
+        "A simple single obvious argument can remain positional."
+      ],
+      "commonMistakes": [
+        "Making a required nullable parameter and assuming required means non-null."
+      ],
+      "interviewFollowUps": [
+        "How do optional positional parameters differ from named ones?"
+      ]
     },
     {
       "q": "What do switch expressions and patterns enable in Dart 3?",
       "a": "Patterns destructure and test values: records, lists, maps, objects and types, with guards via 'when'. A switch expression returns a value and must be exhaustive, so with sealed types it replaces visitor patterns and if-is chains.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "String label(int code) => switch (code) {\n  200 => 'OK',\n  >= 400 && < 500 => 'Client error',\n  _ => 'Other',\n};"
+        }
+      ],
+      "alternatives": [
+        "Traditional switch statement when executing several statements."
+      ],
+      "replacedPatterns": [
+        "Switch expressions can replace repeated switch assignments and returns."
+      ],
+      "whenToUse": [
+        "Compute a value using exhaustive patterns and guards."
+      ],
+      "whenNotToUse": [
+        "A simple two-way boolean may be clearer with if or ternary."
+      ],
+      "commonMistakes": [
+        "Missing a wildcard for a non-exhaustive integer switch."
+      ],
+      "interviewFollowUps": [
+        "How does a when guard differ from a logical-and pattern?"
+      ]
     },
     {
       "q": "How do you destructure a record or object?",
       "a": "Use a pattern variable declaration: var (name, age) = record; or final Point(:x, :y) = point; where :x binds getter x to a variable of the same name. The same patterns work in switch cases and if-case.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final user = (name: 'Ada', age: 30);\nfinal (:name, :age) = user;"
+        }
+      ],
+      "alternatives": [
+        "Access fields directly for one value."
+      ],
+      "whenToUse": [
+        "Extract fields from structured values without repeated getters."
+      ],
+      "whenNotToUse": [
+        "When validation or transformation requires more explicit code."
+      ],
+      "commonMistakes": [
+        "Using a named pattern that does not match the record shape."
+      ],
+      "interviewFollowUps": [
+        "How do object patterns differ from record patterns?"
+      ]
     },
     {
       "q": "What does if-case do?",
       "a": "if (json case {'id': int id, 'name': String name}) matches a value against a pattern and binds variables only when it matches. It replaces manual type checks and casts when validating parsed data.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "if (json case {'name': String name, 'age': int age}) {\n  print('$name, $age');\n}"
+        }
+      ],
+      "alternatives": [
+        "Traditional is checks and casts."
+      ],
+      "replacedPatterns": [
+        "Patterns consolidate nested shape/type checks."
+      ],
+      "whenToUse": [
+        "Conditional match and bind on structured data."
+      ],
+      "whenNotToUse": [
+        "Simple type tests without destructuring."
+      ],
+      "commonMistakes": [
+        "Assuming map patterns reject extra keys or silently match wrong types."
+      ],
+      "interviewFollowUps": [
+        "How do guard clauses work in pattern cases?"
+      ]
     },
     {
       "q": "Explain the class modifiers base, interface, final and mixin class.",
@@ -90,7 +409,29 @@
     {
       "q": "What do async* and yield do?",
       "a": "An async* function returns a Stream and emits values with yield; yield* forwards another stream. The body runs when listened to and pauses at yield if the subscriber pauses, giving natural backpressure.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Stream<int> countTo(int n) async* {\n  for (var i = 1; i <= n; i++) {\n    yield i;\n  }\n}"
+        }
+      ],
+      "alternatives": [
+        "StreamController for imperative event sources."
+      ],
+      "whenToUse": [
+        "Producer that asynchronously emits successive values."
+      ],
+      "whenNotToUse": [
+        "A single result is better as Future."
+      ],
+      "commonMistakes": [
+        "Forgetting yield* for delegating an entire stream."
+      ],
+      "interviewFollowUps": [
+        "How does cancellation affect an async* generator?"
+      ]
     },
     {
       "q": "How do isolates share data?",
@@ -100,37 +441,204 @@
     {
       "q": "Future.wait vs awaiting in a loop?",
       "a": "Awaiting in a loop runs operations sequentially, so total time is the sum. Future.wait starts them all and waits for every one, so time is roughly the slowest. By default it waits for all and reports the first error; eagerError fails fast.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final results = await Future.wait([\n  api.profile(),\n  api.settings(),\n]);"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "final profile = await api.profile();\nfinal settings = await api.settings();"
+        }
+      ],
+      "alternatives": [
+        "Await sequentially or use bounded concurrent batches."
+      ],
+      "replacedPatterns": [
+        "Avoids unnecessarily serial awaits for independent calls."
+      ],
+      "whenToUse": [
+        "Independent I/O operations that can proceed concurrently."
+      ],
+      "whenNotToUse": [
+        "Sequential dependencies or a backend with strict concurrency limits."
+      ],
+      "commonMistakes": [
+        "Firing huge numbers of requests without bounding concurrency."
+      ],
+      "interviewFollowUps": [
+        "How does Future.wait propagate errors?"
+      ]
     },
     {
       "q": "Why are unawaited futures dangerous?",
       "a": "Errors in a future nobody awaits or handles become uncaught errors, and ordering bugs appear because code continues before work finishes. Lints like unawaited_futures and discarded_futures flag them; use unawaited() to mark intentional fire-and-forget.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "await repository.save(item);\n// Explicit best-effort task; log failures inside the function:\nunawaited(reportMetricsSafely());"
+        }
+      ],
+      "whenToUse": [
+        "Await work whose result, ordering or failures matter."
+      ],
+      "whenNotToUse": [
+        "Fire-and-forget only for explicitly handled best-effort work."
+      ],
+      "commonMistakes": [
+        "Ignoring exceptions from an unawaited Future; unawaited() does not catch them."
+      ],
+      "interviewFollowUps": [
+        "How do zones report uncaught asynchronous errors?"
+      ]
     },
     {
       "q": "What is a Completer used for?",
       "a": "It creates a Future you complete manually with complete or completeError, typically to wrap callback-based APIs or coordinate one-off signals. Completing it twice throws, so guard with isCompleted.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final completer = Completer<String>();\nlegacyFetch((value) {\n  if (!completer.isCompleted) completer.complete(value);\n});\nreturn completer.future;"
+        }
+      ],
+      "alternatives": [
+        "Future constructors or async/await for APIs that already return a Future."
+      ],
+      "whenToUse": [
+        "Adapt a one-shot callback API into a Future."
+      ],
+      "whenNotToUse": [
+        "An already async function needs no manually completed future."
+      ],
+      "commonMistakes": [
+        "Double completion or never completing on failure."
+      ],
+      "interviewFollowUps": [
+        "When would a StreamController be preferable?"
+      ]
     },
     {
       "q": "When do factory constructors make sense?",
       "a": "When a constructor should return a cached instance, a subtype, or the result of parsing (fromJson) instead of always creating a new instance of exactly that class. A factory has no access to this and cannot use initializer lists.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "class User {\n  final String name;\n  User(this.name);\n  factory User.fromJson(Map<String, dynamic> json) =>\n      User(json['name'] as String);\n}"
+        }
+      ],
+      "whenToUse": [
+        "Construction needs parsing, caching or choosing a subtype."
+      ],
+      "whenNotToUse": [
+        "Simple direct initialization is clearer with a generative constructor."
+      ],
+      "commonMistakes": [
+        "Assuming a factory can access this before an instance exists."
+      ],
+      "interviewFollowUps": [
+        "Why can a factory return an existing object?"
+      ]
     },
     {
       "q": "What are enhanced enums?",
       "a": "Enums can declare final fields, a const constructor, methods, getters and implement interfaces, e.g. enum Plan { free(0), pro(9); const Plan(this.price); final int price; }. They keep exhaustive switch checking.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "enum Status {\n  pending('Pending'), done('Done');\n  const Status(this.label);\n  final String label;\n}"
+        }
+      ],
+      "alternatives": [
+        "Sealed classes for richer variants."
+      ],
+      "replacedPatterns": [
+        "Avoids separate switch statements or parallel maps for enum labels."
+      ],
+      "whenToUse": [
+        "A closed set of named values with associated constant metadata."
+      ],
+      "whenNotToUse": [
+        "Different variants have different runtime payload types; consider sealed classes."
+      ],
+      "commonMistakes": [
+        "Putting mutable state in an enum."
+      ],
+      "interviewFollowUps": [
+        "Can enhanced enums implement interfaces?"
+      ]
     },
     {
       "q": "What are extension types and how do they differ from wrapper classes?",
       "a": "An extension type gives a new static interface to an existing representation type with zero runtime cost: no allocation or wrapper at runtime. It is compile-time only, so it can be bypassed with casts and is not a security boundary.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "extension type UserId(int value) {}\nvoid load(UserId id) => print(id.value);\nload(UserId(42));"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "class UserId { final int value; UserId(this.value); }"
+        }
+      ],
+      "alternatives": [
+        "Class wrapper for stronger nominal runtime identity."
+      ],
+      "replacedPatterns": [
+        "Can replace simple wrapper allocation in suitable cases."
+      ],
+      "whenToUse": [
+        "Add a static domain-specific interface without a runtime wrapper allocation."
+      ],
+      "whenNotToUse": [
+        "When runtime type identity, object invariants or polymorphism matter."
+      ],
+      "commonMistakes": [
+        "Assuming the representation cannot be accessed through casts or runtime operations."
+      ],
+      "interviewFollowUps": [
+        "What runtime type does an extension type have?"
+      ]
     },
     {
       "q": "Why do == and hashCode need to be overridden together?",
       "a": "Hash-based collections use hashCode to find a bucket and == to compare. Equal objects must have equal hash codes, otherwise Set and Map lookups miss. Records and packages like freezed or equatable generate both.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "class Id {\n  final int value;\n  const Id(this.value);\n  @override\n  bool operator ==(Object other) => other is Id && value == other.value;\n  @override\n  int get hashCode => value.hashCode;\n}"
+        }
+      ],
+      "alternatives": [
+        "Records or generated immutable value classes."
+      ],
+      "whenToUse": [
+        "Values used in sets, maps or comparisons."
+      ],
+      "whenNotToUse": [
+        "Identity comparison is appropriate for independently mutable entities."
+      ],
+      "commonMistakes": [
+        "Mutating fields used by hashCode after insertion into a hash set."
+      ],
+      "interviewFollowUps": [
+        "Why must equal objects have equal hashes, but not vice versa?"
+      ]
     },
     {
       "q": "Dart compiles with JIT and AOT. When is each used?",
@@ -145,12 +653,72 @@
     {
       "q": "What are null-aware elements (Dart 3.8)?",
       "a": "Inside list, set and map literals, ?expr adds the element only if it is non-null, e.g. [?maybeTag] or {'id': ?id}. It replaces the longer if (x != null) x collection-if form.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "String? subtitle = findSubtitle();\nfinal labels = ['Title', ?subtitle];"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "final labels = [\"Title\", if (subtitle != null) subtitle];"
+        }
+      ],
+      "alternatives": [
+        "Collection if with a local nullable value."
+      ],
+      "replacedPatterns": [
+        "Dart 3.8 removes repetitive null checks for this case."
+      ],
+      "whenToUse": [
+        "Conditionally include an element only when its value is non-null (Dart 3.8+)."
+      ],
+      "whenNotToUse": [
+        "When null itself carries meaning in the collection."
+      ],
+      "commonMistakes": [
+        "Assuming ? removes other falsey values such as empty strings."
+      ],
+      "interviewFollowUps": [
+        "How do null-aware collection elements differ from null-aware spreads?"
+      ]
     },
     {
       "q": "What are dot shorthands (Dart 3.10)?",
       "a": "When the context type is known you can omit the type name for enum values, static members and constructors, e.g. mainAxisAlignment: .center or padding: .all(8). Projects must use a language version of 3.10 or later.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "enum Mode { fast, safe }\nMode mode = .safe;"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "Mode mode = Mode.safe;"
+        }
+      ],
+      "alternatives": [
+        "Qualified member reference."
+      ],
+      "replacedPatterns": [
+        "Alternative to repeating the target type."
+      ],
+      "whenToUse": [
+        "Dart 3.10+ when the target type determines the static member unambiguously."
+      ],
+      "whenNotToUse": [
+        "When context cannot infer a type or an explicit name improves readability."
+      ],
+      "commonMistakes": [
+        "Using dot shorthand without an appropriate context type."
+      ],
+      "interviewFollowUps": [
+        "What happens if several potential types could supply the member?"
+      ]
     },
     {
       "q": "When can Dart promote a class field to non-null after a check?",
@@ -170,7 +738,32 @@
     {
       "q": "Why does a sealed hierarchy beat an enum plus nullable fields for UI state?",
       "a": "Each subtype carries only the data valid in that state, e.g. Loaded(items) or Failed(error), so impossible combinations cannot be represented, and exhaustive switching forces every state to be handled when a new one is added.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "sealed class UiState {}\nclass Loading extends UiState {}\nclass Ready extends UiState {\n  Ready(this.items);\n  final List<String> items;\n}\nclass Failed extends UiState {\n  Failed(this.message);\n  final String message;\n}"
+        }
+      ],
+      "alternatives": [
+        "A single immutable state with explicit invariants for orthogonal fields."
+      ],
+      "replacedPatterns": [
+        "Replaces enum plus nullable payload fields for mutually exclusive cases."
+      ],
+      "whenToUse": [
+        "UI states with different required payloads and exhaustive handling."
+      ],
+      "whenNotToUse": [
+        "Simple flags without associated data may be easier as booleans or enums."
+      ],
+      "commonMistakes": [
+        "Representing impossible combinations such as loading with an error and data accidentally."
+      ],
+      "interviewFollowUps": [
+        "How do you model data while refreshing?"
+      ]
     },
     {
       "q": "What happened to Dart macros?",
@@ -180,7 +773,29 @@
     {
       "q": "Is Iterable.map eager or lazy, and what bug can that cause?",
       "a": "It is lazy: the function runs each time the Iterable is iterated. Iterating twice repeats side effects or expensive work, and a captured variable may have changed. Call toList() once when you need a materialized, stable result.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final mapped = [1, 2, 3].map((n) => n * 2);\nfinal snapshot = mapped.toList();"
+        }
+      ],
+      "alternatives": [
+        "List comprehension for eager materialization."
+      ],
+      "whenToUse": [
+        "Lazy transformations when values may not all be needed."
+      ],
+      "whenNotToUse": [
+        "Use toList when taking a stable snapshot or repeating expensive work."
+      ],
+      "commonMistakes": [
+        "Putting side effects in map and assuming they execute immediately."
+      ],
+      "interviewFollowUps": [
+        "When does a lazy Iterable re-evaluate its transformation?"
+      ]
     },
     {
       "q": "What does the covariant keyword do?",
@@ -190,7 +805,29 @@
     {
       "q": "How would you handle a stream subscription in a long-lived service?",
       "a": "Store the StreamSubscription, cancel it in the owner's dispose or close, and make sure any onError path does not leave it open. For many subscriptions, collect and cancel together. Forgetting cancellation leaks memory and keeps callbacks firing.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "StreamSubscription<int>? subscription;\nvoid start(Stream<int> events) {\n  subscription = events.listen(handle);\n}\nFuture<void> dispose() async {\n  await subscription?.cancel();\n}"
+        }
+      ],
+      "alternatives": [
+        "StreamBuilder or provider-managed subscription for UI-scoped listeners."
+      ],
+      "whenToUse": [
+        "Own and cancel subscriptions with the lifetime of a service."
+      ],
+      "whenNotToUse": [
+        "For finite one-shot data, a Future may be clearer."
+      ],
+      "commonMistakes": [
+        "Starting twice without cancelling the previous subscription."
+      ],
+      "interviewFollowUps": [
+        "How do you propagate backpressure and errors?"
+      ]
     }
   ]
 }

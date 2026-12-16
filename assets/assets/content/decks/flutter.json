@@ -5,7 +5,29 @@
     {
       "q": "StatelessWidget vs StatefulWidget: what is the real difference?",
       "a": "A StatelessWidget builds purely from its constructor config and inherited data. A StatefulWidget pairs an immutable widget with a long-lived State object that survives rebuilds; calling setState marks it dirty so build runs again on the next frame.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "class Counter extends StatefulWidget {\n  const Counter({super.key});\n  @override\n  State<Counter> createState() => _CounterState();\n}\nclass _CounterState extends State<Counter> {\n  int count = 0;\n  @override\n  Widget build(BuildContext context) => TextButton(\n    onPressed: () => setState(() => count++),\n    child: Text('$count'),\n  );\n}"
+        }
+      ],
+      "alternatives": [
+        "ValueNotifier for a small shared value; Riverpod or Bloc for complex shared state."
+      ],
+      "whenToUse": [
+        "Local UI state that survives rebuilds."
+      ],
+      "whenNotToUse": [
+        "Pure UI derived from parameters; use StatelessWidget."
+      ],
+      "commonMistakes": [
+        "Mutating a widget field rather than its State."
+      ],
+      "interviewFollowUps": [
+        "What happens to State when the key changes?"
+      ]
     },
     {
       "q": "What are Flutter's three trees and what does each do?",
@@ -15,17 +37,80 @@
     {
       "q": "What exactly does setState do?",
       "a": "It runs the callback synchronously, marks the element dirty and schedules a frame; build runs during that frame, not immediately. It must not be async, and calling it after dispose throws, so check mounted after awaits.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "void increment() {\n  setState(() => count++);\n}\nFuture<void> load() async {\n  final value = await repository.count();\n  if (!mounted) return;\n  setState(() => count = value);\n}"
+        }
+      ],
+      "alternatives": [
+        "ValueListenableBuilder or a state-management provider for shared/reactive state."
+      ],
+      "whenToUse": [
+        "Updating the State object after a synchronous mutation or a completed future."
+      ],
+      "whenNotToUse": [
+        "Do not wrap an async callback in setState, or use it for side effects only."
+      ],
+      "commonMistakes": [
+        "Calling setState after dispose; doing heavy computation inside the closure."
+      ],
+      "interviewFollowUps": [
+        "Does setState redraw the entire app? Why not?"
+      ]
     },
     {
       "q": "Why prefer const constructors for widgets?",
       "a": "Const widgets are canonicalized compile-time instances. When the same const instance appears on rebuild, the framework sees an identical widget and skips rebuilding that subtree, saving both allocation and build work.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "const Padding(padding: EdgeInsets.all(8), child: Text(\"Ready\"))"
+        }
+      ],
+      "alternatives": [
+        "Extract a small widget to limit the rebuild scope."
+      ],
+      "whenToUse": [
+        "Static subtrees whose arguments are compile-time constants."
+      ],
+      "whenNotToUse": [
+        "A value that depends on runtime state cannot be const."
+      ],
+      "commonMistakes": [
+        "Assuming const prevents rebuilds caused by inherited dependencies."
+      ],
+      "interviewFollowUps": [
+        "What happens when a const widget depends on Theme.of(context)?"
+      ]
     },
     {
       "q": "What is a BuildContext?",
       "a": "It is the Element for a widget, exposed as a handle to its location in the tree. It is used to look up ancestors (Theme.of, Navigator.of, providers). Its position matters: a context above a Scaffold cannot find that Scaffold.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Scaffold(\n  body: Builder(builder: (innerContext) {\n    return TextButton(\n      onPressed: () => ScaffoldMessenger.of(innerContext)\n          .showSnackBar(const SnackBar(content: Text('Saved'))),\n      child: const Text('Save'),\n    );\n  }),\n)"
+        }
+      ],
+      "whenToUse": [
+        "Looking up ancestors or inherited configuration at the actual widget location."
+      ],
+      "whenNotToUse": [
+        "Do not retain a BuildContext in a long-lived service."
+      ],
+      "commonMistakes": [
+        "Using a context above the ancestor needed, or after unmount."
+      ],
+      "interviewFollowUps": [
+        "How does dependOnInheritedWidgetOfExactType differ from a non-listening lookup?"
+      ]
     },
     {
       "q": "Hot reload vs hot restart vs full rebuild?",
@@ -35,17 +120,80 @@
     {
       "q": "State the core layout rule in Flutter.",
       "a": "Constraints go down, sizes go up, parent sets position. A parent passes min/max constraints to each child, the child picks a size within them, and the parent decides where to place it. A child cannot choose a size its constraints forbid.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "SizedBox(\n  width: 200,\n  child: Align(\n    alignment: Alignment.centerLeft,\n    child: SizedBox(width: 80, height: 40),\n  ),\n)"
+        }
+      ],
+      "whenToUse": [
+        "Reason about constraints before choosing a size."
+      ],
+      "whenNotToUse": [
+        "Do not assume intrinsic child sizes override tight parent constraints."
+      ],
+      "commonMistakes": [
+        "Putting Expanded in an unbounded scrolling axis."
+      ],
+      "interviewFollowUps": [
+        "What are tight and loose BoxConstraints?"
+      ]
     },
     {
       "q": "Expanded vs Flexible?",
       "a": "Both share leftover main-axis space in a Row/Column by flex factor. Flexible uses FlexFit.loose, so the child may be smaller than its share. Expanded is Flexible with FlexFit.tight, forcing the child to fill its share.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Row(children: [\n  Expanded(flex: 2, child: Text('Fills share')),\n  Flexible(child: Text('May be smaller')),\n])"
+        }
+      ],
+      "alternatives": [
+        "SizedBox for fixed space; Wrap when items should flow to another line."
+      ],
+      "whenToUse": [
+        "Allocate remaining space along a bounded Row or Column."
+      ],
+      "whenNotToUse": [
+        "Inside the unbounded axis of a ListView."
+      ],
+      "commonMistakes": [
+        "Mixing tight flex with infinite main-axis constraints."
+      ],
+      "interviewFollowUps": [
+        "How do flex factors divide space when one child is inflexible?"
+      ]
     },
     {
       "q": "When do you need a Key?",
       "a": "When widgets of the same type in a collection are added, removed or reordered and carry state. Without keys, elements match by type and position, so state sticks to the wrong item. Use ValueKey/ObjectKey from stable IDs; avoid UniqueKey in build since it recreates state every time.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "for (final item in items)\n  TaskRow(key: ValueKey(item.id), task: item)"
+        }
+      ],
+      "alternatives": [
+        "GlobalKey only when cross-tree identity or imperative access is necessary."
+      ],
+      "whenToUse": [
+        "Preserve per-item state when siblings reorder."
+      ],
+      "whenNotToUse": [
+        "For stable positional children with no identity requirement."
+      ],
+      "commonMistakes": [
+        "Using UniqueKey in every build; using index as identity for reorderable items."
+      ],
+      "interviewFollowUps": [
+        "When is an ObjectKey more appropriate than ValueKey?"
+      ]
     },
     {
       "q": "Debug vs profile vs release builds in Flutter?",
@@ -60,22 +208,126 @@
     {
       "q": "ListView vs ListView.builder?",
       "a": "ListView with a children list builds every child up front. ListView.builder builds items lazily as they scroll into view and recycles off-screen ones, so it is the right choice for long or unbounded lists.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "ListView.builder(\n  itemCount: items.length,\n  itemBuilder: (context, index) => Text(items[index].title),\n)"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "ListView(children: [for (final item in items) Text(item.title)])"
+        }
+      ],
+      "alternatives": [
+        "CustomScrollView with SliverList for mixed scrolling sections."
+      ],
+      "replacedPatterns": [
+        "Lazy builders avoid eagerly allocating the entire widget list."
+      ],
+      "whenToUse": [
+        "Large or dynamic scrolling collections."
+      ],
+      "whenNotToUse": [
+        "Tiny fixed lists can use the children constructor."
+      ],
+      "commonMistakes": [
+        "Omitting itemCount or giving rows unbounded height."
+      ],
+      "interviewFollowUps": [
+        "How do cacheExtent and keep-alive affect memory?"
+      ]
     },
     {
       "q": "What are platform channels and the main channel types?",
       "a": "Asynchronous message passing between Dart and host code using a codec. MethodChannel is for request/response calls, EventChannel streams events to Dart, and BasicMessageChannel sends raw messages. Host handlers run on the platform main thread by default.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "const channel = MethodChannel('forge/focus');\nfinal remaining = await channel.invokeMethod<int>('remaining');"
+        }
+      ],
+      "alternatives": [
+        "Pigeon for generated typed messages, EventChannel for streams, FFI for native C ABI."
+      ],
+      "whenToUse": [
+        "Calling native platform APIs not exposed through Dart."
+      ],
+      "whenNotToUse": [
+        "High-frequency native computations that do not require Android/iOS runtime APIs."
+      ],
+      "commonMistakes": [
+        "Mismatched channel names/types; forgetting to handle PlatformException."
+      ],
+      "interviewFollowUps": [
+        "When should an EventChannel replace repeated MethodChannel polling?"
+      ]
     },
     {
       "q": "Why use MediaQuery.sizeOf(context) instead of MediaQuery.of(context).size?",
       "a": "The aspect-specific accessors register a dependency only on that property, so the widget rebuilds when size changes but not when unrelated values like keyboard insets or text scaling change. MediaQuery.of rebuilds on any change.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final width = MediaQuery.sizeOf(context).width;"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "final width = MediaQuery.of(context).size.width;"
+        }
+      ],
+      "alternatives": [
+        "LayoutBuilder for parent constraints."
+      ],
+      "replacedPatterns": [
+        "The property-specific lookup avoids subscribing to all MediaQuery data."
+      ],
+      "whenToUse": [
+        "A widget depends on only screen size."
+      ],
+      "whenNotToUse": [
+        "When multiple MediaQuery properties are genuinely needed."
+      ],
+      "commonMistakes": [
+        "Using screen width instead of local constraints for a nested responsive component."
+      ],
+      "interviewFollowUps": [
+        "When is LayoutBuilder more appropriate?"
+      ]
     },
     {
       "q": "How do you pass build-time configuration such as an API base URL?",
       "a": "Use --dart-define or --dart-define-from-file and read it with String.fromEnvironment as a compile-time constant, often combined with flavors. These values ship in the binary, so they are not secrets.",
-      "level": "easy"
+      "level": "easy",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "const baseUrl = String.fromEnvironment(\n  'API_URL', defaultValue: 'https://api.example.com',\n);\n// flutter run --dart-define=API_URL=https://staging.example.com"
+        }
+      ],
+      "alternatives": [
+        "Flavors for app identity and native settings; runtime config for dynamic flags."
+      ],
+      "whenToUse": [
+        "Nonsecret compile-time settings such as endpoints."
+      ],
+      "whenNotToUse": [
+        "Credentials or runtime user preferences."
+      ],
+      "commonMistakes": [
+        "Assuming dart-define values are encrypted in an APK."
+      ],
+      "interviewFollowUps": [
+        "How do flavors differ from dart-defines?"
+      ]
     },
     {
       "q": "What is the difference between pubspec.yaml and pubspec.lock?",
@@ -85,7 +337,37 @@
     {
       "q": "Why is creating a Future inside build for FutureBuilder a bug?",
       "a": "build can run many times (parent rebuilds, theme or MediaQuery changes), and each run creates a new Future, restarting the work and flickering the loading state. Create the Future once in initState or in a state-management layer and pass it in.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "late final Future<List<Item>> items;\n@override\nvoid initState() {\n  super.initState();\n  items = repo.load();\n}\n@override\nWidget build(BuildContext context) => FutureBuilder(\n  future: items,\n  builder: (context, snapshot) => Text(\n    snapshot.hasData ? '${snapshot.data!.length}' : 'Loading',\n  ),\n);"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "FutureBuilder(future: repo.load(), builder: buildResult)"
+        }
+      ],
+      "alternatives": [
+        "FutureProvider or a controller when caching and invalidation matter."
+      ],
+      "replacedPatterns": [
+        "Move the future out of build."
+      ],
+      "whenToUse": [
+        "One asynchronous read tied to the lifecycle of a State."
+      ],
+      "whenNotToUse": [
+        "An input-dependent future must change when the input changes."
+      ],
+      "commonMistakes": [
+        "Creating a new future during build causes repeated requests."
+      ],
+      "interviewFollowUps": [
+        "Where do you refresh the future when a widget parameter changes?"
+      ]
     },
     {
       "q": "How does InheritedWidget propagate data efficiently?",
@@ -100,17 +382,80 @@
     {
       "q": "What is didUpdateWidget for?",
       "a": "It is called when the parent rebuilds with a new widget of the same runtimeType and key, reusing this State. Compare oldWidget with widget to react to config changes, e.g. resubscribe to a new stream or update a controller.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "@override\nvoid didUpdateWidget(covariant Profile oldWidget) {\n  super.didUpdateWidget(oldWidget);\n  if (oldWidget.userId != widget.userId) reload(widget.userId);\n}"
+        }
+      ],
+      "whenToUse": [
+        "An existing State receives new configuration with the same type and key."
+      ],
+      "whenNotToUse": [
+        "Initial setup belongs in initState; inherited dependencies in didChangeDependencies."
+      ],
+      "commonMistakes": [
+        "Leaking previous subscriptions when their source changes."
+      ],
+      "interviewFollowUps": [
+        "Why is a setState call often unnecessary inside didUpdateWidget?"
+      ]
     },
     {
       "q": "What is the 'BuildContext across async gaps' issue and the fix?",
       "a": "After an await, the widget may have been disposed, so using its context (Navigator, ScaffoldMessenger) can throw or act on a dead tree. Check context.mounted (or State.mounted) after the await, or capture what you need before awaiting.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "await repository.save();\nif (!context.mounted) return;\nNavigator.of(context).pop();"
+        }
+      ],
+      "alternatives": [
+        "Return a result from the async service and let the mounted UI react."
+      ],
+      "whenToUse": [
+        "Using context after an async gap."
+      ],
+      "whenNotToUse": [
+        "Synchronous operations do not need an extra mounted check."
+      ],
+      "commonMistakes": [
+        "Checking an unrelated State or context before using a different context."
+      ],
+      "interviewFollowUps": [
+        "How can cancellation or a navigation service avoid holding context?"
+      ]
     },
     {
       "q": "Why does a ListView inside a Column throw an unbounded height error?",
       "a": "Column gives children unbounded vertical constraints and ListView wants to be as tall as possible, so its height is infinite. Wrap it in Expanded or a fixed-height box. shrinkWrap also works but forces laying out all items.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Column(children: [\n  const Text('Results'),\n  Expanded(child: ListView.builder(\n    itemCount: results.length,\n    itemBuilder: (_, i) => Text(results[i]),\n  )),\n])"
+        }
+      ],
+      "alternatives": [
+        "Use a single CustomScrollView with SliverToBoxAdapter and SliverList."
+      ],
+      "whenToUse": [
+        "Scrollable list within a bounded Column."
+      ],
+      "whenNotToUse": [
+        "Column itself inside a scroll view with no finite height."
+      ],
+      "commonMistakes": [
+        "Using shrinkWrap on a large list just to silence the exception."
+      ],
+      "interviewFollowUps": [
+        "Explain why the vertical viewport needs a bounded height."
+      ]
     },
     {
       "q": "Why is shrinkWrap: true on large lists a performance problem?",
@@ -120,12 +465,53 @@
     {
       "q": "What are slivers and when would you use them?",
       "a": "Slivers are scroll-aware pieces of a viewport that lay out with sliver constraints. CustomScrollView combines SliverAppBar, SliverList, SliverGrid and others into one lazily built scroll, e.g. a collapsing header above a grid and a list.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "CustomScrollView(slivers: [\n  const SliverAppBar(title: Text('Topics'), pinned: true),\n  SliverList.builder(\n    itemCount: items.length,\n    itemBuilder: (_, i) => ListTile(title: Text(items[i])),\n  ),\n])"
+        }
+      ],
+      "alternatives": [
+        "ListView.builder for one homogeneous scrolling list."
+      ],
+      "whenToUse": [
+        "Combine pinned headers, grids and lazy lists in one scrollable."
+      ],
+      "whenNotToUse": [
+        "Simple lists needing no custom scroll effects."
+      ],
+      "commonMistakes": [
+        "Nesting multiple vertical ListViews unnecessarily."
+      ],
+      "interviewFollowUps": [
+        "How does SliverConstraints differ from BoxConstraints?"
+      ]
     },
     {
       "q": "What does RepaintBoundary do and when is it worth it?",
       "a": "It gives a subtree its own layer so it repaints independently of its surroundings. It helps when a small area repaints often (animations, tickers) next to static content. Each boundary costs memory and compositing, so verify with DevTools' highlight repaints.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "RepaintBoundary(child: ExpensiveChart(data: data))"
+        }
+      ],
+      "whenToUse": [
+        "Isolate an expensive independent painting region."
+      ],
+      "whenNotToUse": [
+        "Do not wrap every widget; extra layers have a memory/compositing cost."
+      ],
+      "commonMistakes": [
+        "Adding boundaries without profiling whether paint actually improved."
+      ],
+      "interviewFollowUps": [
+        "How do you inspect repaint regions in DevTools?"
+      ]
     },
     {
       "q": "How do you diagnose jank in a Flutter app?",
@@ -135,32 +521,175 @@
     {
       "q": "If Dart is async, why can heavy JSON parsing still freeze the UI?",
       "a": "async/await only schedules work on the same isolate's event loop; it is not parallel. CPU-bound work still blocks frames. Move it to another isolate with Isolate.run (or compute), which runs it on a separate thread with its own heap.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final decoded = await Isolate.run(() => jsonDecode(responseBody));"
+        }
+      ],
+      "alternatives": [
+        "compute for Flutter; streaming parse for very large inputs."
+      ],
+      "whenToUse": [
+        "Large CPU-bound JSON decoding on native platforms."
+      ],
+      "whenNotToUse": [
+        "Tiny payloads; isolate startup and transfer overhead may dominate."
+      ],
+      "commonMistakes": [
+        "Thinking async/await alone moves CPU work to another isolate."
+      ],
+      "interviewFollowUps": [
+        "What can be transferred between isolates? What differs on web?"
+      ]
     },
     {
       "q": "Isolate.run vs compute vs Isolate.spawn?",
       "a": "compute is Flutter's helper for one-off work; Isolate.run is the newer Dart API for the same and handles errors cleanly. Both spawn, return one result and exit. For a long-lived worker handling many messages, use Isolate.spawn with SendPort/ReceivePort to avoid repeated spawn cost.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final result = await Isolate.run(() => expensiveCalculation(input));"
+        }
+      ],
+      "alternatives": [
+        "compute for Flutter convenience; Isolate.spawn and ports for persistent workers."
+      ],
+      "whenToUse": [
+        "One CPU-bound native task whose result can be shared back."
+      ],
+      "whenNotToUse": [
+        "I/O-bound waits or tiny computations."
+      ],
+      "commonMistakes": [
+        "Closing over unsendable state; assuming compute uses a separate worker on Flutter web."
+      ],
+      "interviewFollowUps": [
+        "When would a long-lived worker isolate be preferable?"
+      ]
     },
     {
       "q": "Why does AnimationController need vsync?",
       "a": "vsync takes a TickerProvider so ticks align with frames and stop when the widget is not visible (e.g. a route underneath), saving CPU and battery. Use SingleTickerProviderStateMixin or TickerProviderStateMixin, and dispose the controller.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "late final controller = AnimationController(\n  vsync: this, duration: const Duration(milliseconds: 300),\n);\n@override\nvoid dispose() {\n  controller.dispose();\n  super.dispose();\n}"
+        }
+      ],
+      "alternatives": [
+        "AnimatedContainer, TweenAnimationBuilder."
+      ],
+      "whenToUse": [
+        "Explicit animations controlled by a State using TickerProviderStateMixin or SingleTickerProviderStateMixin."
+      ],
+      "whenNotToUse": [
+        "Simple property transitions can use implicit widgets."
+      ],
+      "commonMistakes": [
+        "Never disposing the controller, or omitting the ticker provider."
+      ],
+      "interviewFollowUps": [
+        "What does TickerMode do when a route is inactive?"
+      ]
     },
     {
       "q": "Implicit vs explicit animations?",
       "a": "Implicit ones (AnimatedContainer, AnimatedOpacity, TweenAnimationBuilder) animate automatically when a property changes and manage the controller for you. Explicit ones use an AnimationController with transitions for repeat, reverse, sequencing or gesture-driven control.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "AnimatedContainer(\n  duration: const Duration(milliseconds: 250),\n  width: expanded ? 200 : 100,\n  color: expanded ? Colors.blue : Colors.grey,\n)"
+        }
+      ],
+      "alternatives": [
+        "AnimationController + AnimatedBuilder for explicit control."
+      ],
+      "whenToUse": [
+        "A simple change between target values."
+      ],
+      "whenNotToUse": [
+        "Coordinated timelines, gestures or manual seeking need explicit control."
+      ],
+      "commonMistakes": [
+        "Recreating an AnimationController every build."
+      ],
+      "interviewFollowUps": [
+        "How can one AnimationController drive several tweens?"
+      ]
     },
     {
       "q": "Navigator 1.0 vs the Router API (Navigator 2.0)?",
       "a": "Navigator 1.0 is imperative push/pop. The Router API is declarative: app state produces a list of pages and URL changes are parsed into state, which handles web URLs, deep links and complex back stacks. Packages like go_router wrap it in simpler route definitions.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final router = GoRouter(routes: [\n  GoRoute(path: '/', builder: (_, _) => const HomePage()),\n  GoRoute(path: '/item/:id', builder: (_, state) =>\n      ItemPage(id: state.pathParameters['id']!)),\n]);"
+        }
+      ],
+      "alternatives": [
+        "Navigator.push for simple flows."
+      ],
+      "replacedPatterns": [
+        "Router-based navigation avoids manually synchronizing browser URL and an imperative stack."
+      ],
+      "whenToUse": [
+        "Declarative navigation with URL state, deep links or nested routes."
+      ],
+      "whenNotToUse": [
+        "A tiny app with a few imperative push/pop screens."
+      ],
+      "commonMistakes": [
+        "Maintaining a navigation stack separate from the router state."
+      ],
+      "interviewFollowUps": [
+        "How do you implement redirects and nested shell routes?"
+      ]
     },
     {
       "q": "What is Pigeon and why use it over raw MethodChannels?",
       "a": "Pigeon generates type-safe host and Dart code for platform channels from a Dart interface definition. It removes stringly typed method names and manual map serialization, so mismatches become compile errors rather than runtime failures.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "// Pigeon input (then run the Pigeon generator)\n@HostApi()\nabstract class DeviceApi {\n  String model();\n}"
+        },
+        {
+          "title": "Earlier / alternative approach",
+          "language": "dart",
+          "code": "final model = await channel.invokeMethod<String>(\"model\");"
+        }
+      ],
+      "alternatives": [
+        "Raw MethodChannel with explicit validation."
+      ],
+      "replacedPatterns": [
+        "Pigeon replaces handwritten channel-name strings, casts and message plumbing."
+      ],
+      "whenToUse": [
+        "Stable, typed contracts between Flutter and platform code."
+      ],
+      "whenNotToUse": [
+        "Very small experimental channels where generation overhead is unnecessary."
+      ],
+      "commonMistakes": [
+        "Editing generated files instead of updating the schema and regenerating."
+      ],
+      "interviewFollowUps": [
+        "How do you version or evolve a host API?"
+      ]
     },
     {
       "q": "When would you use dart:ffi instead of platform channels?",
@@ -170,12 +699,56 @@
     {
       "q": "Compare Bloc and Riverpod for state management.",
       "a": "Bloc models events in and states out through streams, giving strong structure, traceability and easy testing at the cost of boilerplate. Riverpod offers compile-safe providers outside the widget tree, with caching, auto-dispose and dependency overrides, and is more flexible but less prescriptive.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final countProvider = StateProvider<int>((ref) => 0);\n// In a Consumer build method:\nfinal count = ref.watch(countProvider);\nref.read(countProvider.notifier).state++;"
+        }
+      ],
+      "alternatives": [
+        "Bloc/Cubit for explicit event/state flows; ValueNotifier for tiny local state. (StateProvider is the legacy convenience API in Riverpod 3; use a Notifier for new complex state.)"
+      ],
+      "whenToUse": [
+        "Shared dependencies and reactive state; choose based on desired explicitness and testing."
+      ],
+      "whenNotToUse": [
+        "Local transient view state does not require a global container."
+      ],
+      "commonMistakes": [
+        "Using ref.read instead of ref.watch to render state; mutating state directly in build."
+      ],
+      "interviewFollowUps": [
+        "How would you choose between a Cubit and a Riverpod Notifier?"
+      ]
     },
     {
       "q": "When are ValueNotifier and ListenableBuilder enough?",
       "a": "For local or small shared state, a ChangeNotifier/ValueNotifier with ListenableBuilder or ValueListenableBuilder rebuilds just the listening subtree with no packages. It lacks built-in async states, scoping and dependency management, so it gets unwieldy in large apps.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final count = ValueNotifier<int>(0);\nValueListenableBuilder<int>(\n  valueListenable: count,\n  builder: (_, value, _) => Text('$value'),\n);\n// When owner is disposed: count.dispose();"
+        }
+      ],
+      "alternatives": [
+        "Riverpod Notifier or Cubit for larger state machines."
+      ],
+      "whenToUse": [
+        "One small observable value with simple ownership."
+      ],
+      "whenNotToUse": [
+        "Complex async state, dependencies or multi-screen coordination."
+      ],
+      "commonMistakes": [
+        "Mutating a list in place; ValueNotifier compares the assigned value."
+      ],
+      "interviewFollowUps": [
+        "What is the difference between ChangeNotifier and ValueNotifier?"
+      ]
     },
     {
       "q": "How do you obfuscate a Flutter release and still read crash stacks?",
@@ -190,7 +763,26 @@
     {
       "q": "How do you make a Flutter app accessible?",
       "a": "Flutter builds a semantics tree mapped to TalkBack and VoiceOver. Use Semantics, labels and tooltips for icons, keep tap targets at least 48x48, support text scaling via TextScaler without overflow, and check contrast. Test with a screen reader and guideline tests.",
-      "level": "medium"
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "Semantics(\n  label: 'Play recording',\n  button: true,\n  child: IconButton(\n    tooltip: 'Play', onPressed: play,\n    icon: const Icon(Icons.play_arrow),\n  ),\n)"
+        }
+      ],
+      "whenToUse": [
+        "Custom UI whose accessible meaning is not conveyed by built-in widgets."
+      ],
+      "whenNotToUse": [
+        "Do not duplicate labels already correctly supplied by native semantics."
+      ],
+      "commonMistakes": [
+        "Ignoring text scaling or relying on colour alone."
+      ],
+      "interviewFollowUps": [
+        "How would you test screen-reader focus order and large text?"
+      ]
     },
     {
       "q": "How is localization set up in Flutter?",
@@ -205,7 +797,26 @@
     {
       "q": "What does a GlobalKey give you and what does it cost?",
       "a": "It is unique app-wide and lets a widget move to a new parent while keeping its State, or reach its State/context from outside. It costs global registry bookkeeping and reparenting work, duplicates crash, and reaching into State breaks encapsulation.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "final formKey = GlobalKey<FormState>();\nForm(key: formKey, child: fields);\n// Later, on submit:\nif (formKey.currentState?.validate() == true) save();"
+        }
+      ],
+      "whenToUse": [
+        "Imperative access to a particular FormState or moving a widget between parents."
+      ],
+      "whenNotToUse": [
+        "Routine list identity; use ValueKey."
+      ],
+      "commonMistakes": [
+        "Creating a new GlobalKey in build or reusing one key on two widgets."
+      ],
+      "interviewFollowUps": [
+        "Why is reparenting a subtree with a GlobalKey expensive?"
+      ]
     },
     {
       "q": "What is a relayout boundary?",
@@ -235,7 +846,26 @@
     {
       "q": "How do you find memory leaks in a Flutter app?",
       "a": "Typical causes are undisposed controllers, uncancelled stream subscriptions and timers, and closures retaining State or context. Use DevTools Memory to take and diff heap snapshots after repeating a flow, and enable leak_tracker in widget tests to flag undisposed objects.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "@override\nvoid dispose() {\n  subscription.cancel();\n  controller.dispose();\n  super.dispose();\n}"
+        }
+      ],
+      "whenToUse": [
+        "Dispose resources owned by a State."
+      ],
+      "whenNotToUse": [
+        "Do not dispose resources owned by another shared provider."
+      ],
+      "commonMistakes": [
+        "Listeners keeping State alive after its route is removed."
+      ],
+      "interviewFollowUps": [
+        "How would you distinguish retained objects from normal cache growth in a heap snapshot?"
+      ]
     },
     {
       "q": "Name changes hot reload cannot apply and why.",
@@ -265,7 +895,56 @@
     {
       "q": "How do you implement verified deep links in a Flutter app?",
       "a": "Host assetlinks.json for Android App Links and an apple-app-site-association file for iOS Universal Links on your domain, declare intent filters and associated domains, then let the Router (e.g. go_router) map the incoming path to routes, with guards for auth.",
-      "level": "hard"
+      "level": "hard",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "xml",
+          "code": "<intent-filter android:autoVerify=\"true\">\n  <action android:name=\"android.intent.action.VIEW\"/>\n  <category android:name=\"android.intent.category.DEFAULT\"/>\n  <category android:name=\"android.intent.category.BROWSABLE\"/>\n  <data android:scheme=\"https\" android:host=\"example.com\"/>\n</intent-filter>"
+        }
+      ],
+      "alternatives": [
+        "Custom schemes for non-verified internal handoff; universal links for iOS."
+      ],
+      "whenToUse": [
+        "Verified HTTPS app links that map to a Flutter route."
+      ],
+      "whenNotToUse": [
+        "Internal-only routes need no public intent filter."
+      ],
+      "commonMistakes": [
+        "Missing assetlinks.json or Apple association file, or trusting arbitrary deep-link parameters."
+      ],
+      "interviewFollowUps": [
+        "How do you handle links during cold start and while app is open?"
+      ]
+    },
+    {
+      "q": "How do Android home-screen widgets work with Flutter?",
+      "a": "The launcher hosts a native AppWidgetProvider and RemoteViews (or Glance) rather than a Flutter widget tree. Flutter shares card data through a native bridge or shared storage; PendingIntents handle actions. iOS uses WidgetKit timelines instead.",
+      "level": "medium",
+      "codeSamples": [
+        {
+          "title": "Example",
+          "language": "dart",
+          "code": "const widgetChannel = MethodChannel('forge/widget');\nawait widgetChannel.invokeMethod<void>('update', {\n  'question': card.front,\n  'answer': card.back,\n});"
+        }
+      ],
+      "alternatives": [
+        "home_widget plugin for shared data/refresh; native Glance or RemoteViews for Android and WidgetKit for iOS."
+      ],
+      "whenToUse": [
+        "Glanceable app data and small actions from the launcher."
+      ],
+      "whenNotToUse": [
+        "Full interactive Flutter screens, animations or high-frequency data updates."
+      ],
+      "commonMistakes": [
+        "Treating Android AppWidget as a normal Flutter Widget; forgetting per-widget state and update limits."
+      ],
+      "interviewFollowUps": [
+        "How would you implement Reveal and Next with PendingIntents?"
+      ]
     }
   ]
 }

@@ -1,0 +1,855 @@
+[
+  {
+    "subject": "flutter",
+    "question": "What exactly does setState do?",
+    "hint": "Think about marking the element dirty, not mutating a widget.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the blank with the method that schedules a rebuild.",
+      "snippet": "void increment() {\n  ___(() => count++);\n}",
+      "answer": "setState",
+      "explanation": "The callback updates state synchronously and marks the element dirty for a future build."
+    },
+    "comparison": {
+      "left": {
+        "name": "setState",
+        "summary": "State owned by one widget",
+        "when": "Small local interactive state",
+        "tradeoff": "Broad widget rebuilds if poorly scoped"
+      },
+      "right": {
+        "name": "Riverpod provider",
+        "summary": "State outside a single widget",
+        "when": "Shared state and business logic",
+        "tradeoff": "More structure and lifecycle decisions"
+      },
+      "scenario": "A button changes a local counter; no other screen reads it.",
+      "answer": "Use setState. Avoid creating shared state infrastructure for a purely local counter."
+    },
+    "followUps": [
+      {
+        "question": "Why should setState not take an async callback?",
+        "answer": "The mutation should finish synchronously before scheduling a build. Await outside the callback; verify mounted before updating."
+      }
+    ]
+  },
+  {
+    "subject": "flutter",
+    "question": "Expanded vs Flexible?",
+    "hint": "Both are flex children, but their fit differs.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the blank to force the child to use all allocated remaining width.",
+      "snippet": "Row(children: [Icon(Icons.person),\n  ___(child: Text(name))\n])",
+      "answer": "Expanded",
+      "explanation": "Expanded is Flexible with FlexFit.tight."
+    },
+    "comparison": {
+      "left": {
+        "name": "Expanded",
+        "summary": "Tight fit in available flex space",
+        "when": "Fill a row or column remainder",
+        "tradeoff": "Needs bounded main-axis constraints"
+      },
+      "right": {
+        "name": "Flexible",
+        "summary": "Loose fit by default",
+        "when": "Child may occupy less space",
+        "tradeoff": "Does not force the child to fill"
+      },
+      "scenario": "A label should only take as much width as it needs, up to the available space.",
+      "answer": "Use Flexible with loose fit."
+    },
+    "followUps": [
+      {
+        "question": "Why can Expanded fail inside an unbounded scroll view?",
+        "answer": "The remaining main-axis space is infinite, so a tight flex allocation cannot be computed."
+      }
+    ]
+  },
+  {
+    "subject": "flutter",
+    "question": "What is the 'BuildContext across async gaps' issue and the fix?",
+    "hint": "The widget may have left the tree while the future was pending.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fix this navigation bug: replace the missing guard after the async gap with the correct property.",
+      "snippet": "await repository.save();\nif (!context.___) return;\nNavigator.of(context).pop();",
+      "answer": "mounted",
+      "explanation": "The context is only usable when its element is still mounted.",
+      "kind": "fix"
+    },
+    "comparison": {
+      "left": {
+        "name": "mounted check",
+        "summary": "Checks whether UI context remains valid",
+        "when": "After async UI work",
+        "tradeoff": "Does not cancel the underlying work"
+      },
+      "right": {
+        "name": "Cancellation",
+        "summary": "Stops work when no longer needed",
+        "when": "Long-running subscriptions or requests",
+        "tradeoff": "Needs cooperative cancellation"
+      },
+      "scenario": "A save finishes after the user closed the route.",
+      "answer": "Guard the context with mounted and cancel work where appropriate."
+    },
+    "followUps": [
+      {
+        "question": "Does mounted prevent a stale response from a different request?",
+        "answer": "No. Use a request identity, cancellation or latest-only logic to prevent stale results."
+      }
+    ]
+  },
+  {
+    "subject": "flutter",
+    "question": "ListView vs ListView.builder?",
+    "hint": "Think about creating children only when they are visible.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the list constructor for lazy child creation.",
+      "snippet": "ListView.___(\n  itemCount: items.length,\n  itemBuilder: (context, i) => Text(items[i]),\n)",
+      "answer": "builder",
+      "explanation": "The builder creates children on demand instead of building the entire list at once."
+    },
+    "comparison": {
+      "left": {
+        "name": "ListView",
+        "summary": "Explicit list of children",
+        "when": "Small static list",
+        "tradeoff": "All widget configurations built up front"
+      },
+      "right": {
+        "name": "ListView.builder",
+        "summary": "Lazy item builder",
+        "when": "Large or dynamic collection",
+        "tradeoff": "Needs correct item count and stable identity"
+      },
+      "scenario": "Render thousands of messages.",
+      "answer": "Use ListView.builder with pagination and stable keys as needed."
+    },
+    "followUps": [
+      {
+        "question": "What is the role of a key when reordering items?",
+        "answer": "It lets Flutter associate existing element/state with the correct logical item."
+      }
+    ]
+  },
+  {
+    "subject": "dart",
+    "question": "final vs const in Dart?",
+    "hint": "One is assigned once at runtime; the other must be known at compile time.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Predict the exact printed output. Does final make this list immutable?",
+      "snippet": "void main() {\n  final numbers = [1];\n  numbers.add(2);\n  print(numbers);\n}",
+      "answer": "[1, 2]",
+      "explanation": "final prevents reassigning numbers, not mutating the list. A const list would reject mutation at runtime.",
+      "kind": "predict"
+    },
+    "comparison": {
+      "left": {
+        "name": "final",
+        "summary": "Single assignment",
+        "when": "Runtime values",
+        "tradeoff": "Referenced mutable object may still change"
+      },
+      "right": {
+        "name": "const",
+        "summary": "Compile-time constant",
+        "when": "Static configuration and canonical values",
+        "tradeoff": "Cannot use runtime expressions"
+      },
+      "scenario": "A timestamp is read during app launch.",
+      "answer": "Use final."
+    },
+    "followUps": [
+      {
+        "question": "Is a final List immutable?",
+        "answer": "No. The reference cannot be reassigned, but elements can still be mutated unless the list itself is immutable."
+      }
+    ]
+  },
+  {
+    "subject": "dart",
+    "question": "Future vs Stream?",
+    "hint": "A single eventual result versus a sequence over time.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the return type for an asynchronous generator.",
+      "snippet": "___<int> counts() async* {\n  yield 1;\n  yield 2;\n}",
+      "answer": "Stream",
+      "explanation": "An async* function produces a Stream, yielding values over time."
+    },
+    "comparison": {
+      "left": {
+        "name": "Future",
+        "summary": "One eventual result or error",
+        "when": "One HTTP response",
+        "tradeoff": "Cannot emit multiple values"
+      },
+      "right": {
+        "name": "Stream",
+        "summary": "Sequence of asynchronous events",
+        "when": "Live updates and ongoing subscriptions",
+        "tradeoff": "Requires subscription lifecycle management"
+      },
+      "scenario": "A screen listens for repeatedly updated database rows.",
+      "answer": "Use a Stream and dispose subscriptions when the owner is finished."
+    },
+    "followUps": [
+      {
+        "question": "What is a single-subscription stream?",
+        "answer": "A stream intended for one listener; use a broadcast stream when multiple listeners should receive events."
+      }
+    ]
+  },
+  {
+    "subject": "dart",
+    "question": "What do switch expressions and patterns enable in Dart 3?",
+    "hint": "Think exhaustive branching on values and types.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the default wildcard pattern.",
+      "snippet": "String label(int value) => switch (value) {\n  0 => \"zero\",\n  ___ => \"other\",\n};",
+      "answer": "_",
+      "explanation": "The wildcard matches every remaining value; the expression is exhaustive."
+    },
+    "comparison": {
+      "left": {
+        "name": "switch expression",
+        "summary": "Produces a value using patterns",
+        "when": "Exhaustive alternatives",
+        "tradeoff": "Patterns must cover all cases"
+      },
+      "right": {
+        "name": "if/else",
+        "summary": "Conditional control flow",
+        "when": "Arbitrary boolean expressions",
+        "tradeoff": "Exhaustiveness is not enforced in the same way"
+      },
+      "scenario": "Map all variants of a sealed result to a label.",
+      "answer": "Use an exhaustive switch expression with explicit variants."
+    },
+    "followUps": [
+      {
+        "question": "Why avoid a wildcard when switching on a sealed class?",
+        "answer": "A wildcard can hide newly added variants instead of prompting a compile-time exhaustiveness error."
+      }
+    ]
+  },
+  {
+    "subject": "kotlin",
+    "question": "How does Kotlin handle nullability?",
+    "hint": "Safe calls and fallback values replace unchecked dereferencing.",
+    "exercise": {
+      "language": "kotlin",
+      "prompt": "Fill the operator that supplies the fallback.",
+      "snippet": "val length = name?.length ___ 0",
+      "answer": "?:",
+      "explanation": "The Elvis operator returns its right operand only when the left is null."
+    },
+    "comparison": {
+      "left": {
+        "name": "?. and ?:",
+        "summary": "Safe access and null fallback",
+        "when": "Nullable external input",
+        "tradeoff": "Fallback may hide unexpected missing data"
+      },
+      "right": {
+        "name": "!!",
+        "summary": "Asserts non-null",
+        "when": "Only when a non-null invariant is proven",
+        "tradeoff": "Throws on null"
+      },
+      "scenario": "A network field may be missing.",
+      "answer": "Use safe calls and explicit fallback or validation; avoid !!."
+    },
+    "followUps": [
+      {
+        "question": "What is a platform type?",
+        "answer": "A type from Java whose nullability is not fully known to Kotlin; validate it at the boundary."
+      }
+    ]
+  },
+  {
+    "subject": "kotlin",
+    "question": "launch vs async?",
+    "hint": "One returns a Job; the other returns a Deferred result.",
+    "exercise": {
+      "language": "kotlin",
+      "prompt": "Fill the builder that produces a value you can await.",
+      "snippet": "val result = scope.___ { repo.fetch() }\nval data = result.await()",
+      "answer": "async",
+      "explanation": "async returns Deferred<T>; launch returns Job."
+    },
+    "comparison": {
+      "left": {
+        "name": "launch",
+        "summary": "Starts a coroutine returning Job",
+        "when": "Side effect with no returned value",
+        "tradeoff": "Exceptions still follow parent scope rules"
+      },
+      "right": {
+        "name": "async",
+        "summary": "Starts a coroutine returning Deferred",
+        "when": "Concurrent computations with results",
+        "tradeoff": "Must await/use result and manage failures"
+      },
+      "scenario": "Fetch two independent values concurrently, then combine them.",
+      "answer": "Use async in coroutineScope and await both; use cancellation and structured concurrency."
+    },
+    "followUps": [
+      {
+        "question": "What happens if one child fails in coroutineScope?",
+        "answer": "The scope cancels its other children and propagates the failure, unless supervision changes failure propagation."
+      }
+    ]
+  },
+  {
+    "subject": "kotlin",
+    "question": "StateFlow vs SharedFlow?",
+    "hint": "One always holds current state; the other broadcasts events.",
+    "exercise": {
+      "language": "kotlin",
+      "prompt": "Fill the hot state holder that requires an initial value.",
+      "snippet": "private val _count = ___(0)\nval count = _count.asStateFlow()",
+      "answer": "MutableStateFlow",
+      "explanation": "StateFlow always exposes a current value and conflates equal values."
+    },
+    "comparison": {
+      "left": {
+        "name": "StateFlow",
+        "summary": "Hot observable current state",
+        "when": "Screen UI state",
+        "tradeoff": "Equal values may be conflated"
+      },
+      "right": {
+        "name": "SharedFlow",
+        "summary": "Hot configurable broadcast",
+        "when": "Events for active collectors",
+        "tradeoff": "Replay and buffering must be chosen explicitly"
+      },
+      "scenario": "After rotation, a screen should immediately show the latest loaded data.",
+      "answer": "Use StateFlow collected with lifecycle awareness."
+    },
+    "followUps": [
+      {
+        "question": "Is SharedFlow guaranteed to deliver an event to a collector that is not active?",
+        "answer": "No. Replay controls what late subscribers see; reliable effects may instead need persisted state."
+      }
+    ]
+  },
+  {
+    "subject": "android",
+    "question": "remember vs rememberSaveable?",
+    "hint": "One stores composition state; the other participates in saved state.",
+    "exercise": {
+      "language": "kotlin",
+      "prompt": "Fill the helper to preserve a small text field through recreation.",
+      "snippet": "var name by ___ { mutableStateOf(\"\") }",
+      "answer": "rememberSaveable",
+      "explanation": "rememberSaveable saves supported values through saved instance state."
+    },
+    "comparison": {
+      "left": {
+        "name": "remember",
+        "summary": "Retains value across recomposition",
+        "when": "Temporary UI state",
+        "tradeoff": "Lost when composition is destroyed"
+      },
+      "right": {
+        "name": "rememberSaveable",
+        "summary": "Saves supported small UI state",
+        "when": "Rotation and eligible process recreation",
+        "tradeoff": "Not durable storage; size constraints"
+      },
+      "scenario": "Keep an unfinished text field through rotation.",
+      "answer": "Use rememberSaveable or SavedStateHandle depending on state ownership."
+    },
+    "followUps": [
+      {
+        "question": "Where should durable user data live?",
+        "answer": "In a repository backed by storage, not saved instance state."
+      }
+    ]
+  },
+  {
+    "subject": "android",
+    "question": "How should a Compose UI collect a Flow from a ViewModel?",
+    "hint": "Stop collecting UI updates when the screen is not active.",
+    "exercise": {
+      "language": "kotlin",
+      "prompt": "Fill the Compose lifecycle-aware state collection method.",
+      "snippet": "val uiState by viewModel.state.___()",
+      "answer": "collectAsStateWithLifecycle",
+      "explanation": "Lifecycle-aware collection stops when the lifecycle falls below its minimum active state."
+    },
+    "comparison": {
+      "left": {
+        "name": "collectAsState",
+        "summary": "Collects in composition",
+        "when": "Platform-neutral Compose",
+        "tradeoff": "Not Android lifecycle-aware by itself"
+      },
+      "right": {
+        "name": "collectAsStateWithLifecycle",
+        "summary": "Collects according to lifecycle",
+        "when": "Android UI state",
+        "tradeoff": "Requires lifecycle-runtime-compose"
+      },
+      "scenario": "Collect a ViewModel StateFlow on Android.",
+      "answer": "Prefer collectAsStateWithLifecycle."
+    },
+    "followUps": [
+      {
+        "question": "Does stopping collection always stop upstream work?",
+        "answer": "Not necessarily; that depends on the sharing policy and other collectors."
+      }
+    ]
+  },
+  {
+    "subject": "rest",
+    "question": "PUT vs PATCH vs POST?",
+    "hint": "Think replacement, partial update and processing a request.",
+    "exercise": {
+      "language": "http",
+      "prompt": "Fill the method for replacing the representation of a known resource.",
+      "snippet": "___ /users/42 HTTP/1.1\nContent-Type: application/json\n\n{\"name\":\"Ana\"}",
+      "answer": "PUT",
+      "explanation": "PUT requests replacement/creation of the target resource representation; repeating identical intent is idempotent."
+    },
+    "comparison": {
+      "left": {
+        "name": "PUT",
+        "summary": "Replace at known URI",
+        "when": "Full representation update",
+        "tradeoff": "Omitted fields may be replaced"
+      },
+      "right": {
+        "name": "PATCH",
+        "summary": "Apply a patch",
+        "when": "Partial updates",
+        "tradeoff": "Not inherently idempotent"
+      },
+      "scenario": "Change only a display name without replacing the profile.",
+      "answer": "Prefer PATCH with a defined patch format and concurrency control."
+    },
+    "followUps": [
+      {
+        "question": "Does idempotent mean the response status must be identical every time?",
+        "answer": "No. It means repeating an identical request has the same intended effect on the server."
+      }
+    ]
+  },
+  {
+    "subject": "rest",
+    "question": "How do idempotency keys make POST safe to retry?",
+    "hint": "A stable client-generated identifier must be persisted with the effect.",
+    "exercise": {
+      "language": "http",
+      "prompt": "Fill the conventional header used by an API that supports idempotent POST retries.",
+      "snippet": "POST /orders HTTP/1.1\n___: order-2f39\nContent-Type: application/json",
+      "answer": "Idempotency-Key",
+      "explanation": "The server must atomically bind the key to the request and stored result; the header alone does nothing."
+    },
+    "comparison": {
+      "left": {
+        "name": "POST with idempotency key",
+        "summary": "Deduplicate a logical operation",
+        "when": "Payments/orders with retries",
+        "tradeoff": "Requires storage, scope and conflict handling"
+      },
+      "right": {
+        "name": "PUT with client ID",
+        "summary": "Write a resource at known URI",
+        "when": "Client chooses stable resource ID",
+        "tradeoff": "Not suitable for every command"
+      },
+      "scenario": "A payment request times out after the server may have committed it.",
+      "answer": "Retry with the original key, or query operation status; never generate a new key for that same payment."
+    },
+    "followUps": [
+      {
+        "question": "What if two concurrent calls reuse a key with different bodies?",
+        "answer": "Scope the key to the caller and operation, compare a request fingerprint, reject a mismatch, and ensure atomic uniqueness."
+      }
+    ]
+  },
+  {
+    "subject": "grpc",
+    "question": "How do you safely remove a protobuf field?",
+    "hint": "Never allow an old field number to acquire a new meaning.",
+    "exercise": {
+      "language": "protobuf",
+      "prompt": "Fill the declaration that prevents reuse of removed field number 4.",
+      "snippet": "message User {\n  string name = 1;\n  ___ 4;\n}",
+      "answer": "reserved",
+      "explanation": "Reserve removed numbers (and preferably names) to avoid incompatible reinterpretation."
+    },
+    "comparison": {
+      "left": {
+        "name": "reserved number",
+        "summary": "Prevents tag reuse",
+        "when": "Removing an obsolete protobuf field",
+        "tradeoff": "Old client semantics still need consideration"
+      },
+      "right": {
+        "name": "new field number",
+        "summary": "Adds an independent field",
+        "when": "Evolving a schema",
+        "tradeoff": "Old clients ignore unknown fields"
+      },
+      "scenario": "Remove an outdated field and introduce another field.",
+      "answer": "Reserve the old tag and name, add the new field with a fresh tag."
+    },
+    "followUps": [
+      {
+        "question": "Can you rename a field without breaking binary protobuf?",
+        "answer": "The wire tag remains compatible if type is unchanged, but JSON names and generated source APIs can break."
+      }
+    ]
+  },
+  {
+    "subject": "grpc",
+    "question": "gRPC vs REST: when do you pick which?",
+    "hint": "Consider browser interoperability, contracts and streaming.",
+    "exercise": {
+      "language": "protobuf",
+      "prompt": "Fill the keyword for server-streaming replies.",
+      "snippet": "service Feed {\n  rpc Watch(Request) returns (___ Event);\n}",
+      "answer": "stream",
+      "explanation": "The response stream allows one request to receive multiple messages."
+    },
+    "comparison": {
+      "left": {
+        "name": "REST/JSON",
+        "summary": "Resource-oriented HTTP interface",
+        "when": "Public APIs and broad browser support",
+        "tradeoff": "Contracts and streaming may need additional conventions"
+      },
+      "right": {
+        "name": "gRPC/Protobuf",
+        "summary": "Typed RPC and streaming",
+        "when": "Internal service communication",
+        "tradeoff": "Browser gateways and tooling complexity"
+      },
+      "scenario": "Internal backend services exchange frequent typed streaming messages.",
+      "answer": "gRPC is a strong choice; public web clients may use an HTTP gateway."
+    },
+    "followUps": [
+      {
+        "question": "Does gRPC automatically make a mutating RPC safe to retry?",
+        "answer": "No. Define operation-level idempotency using a stable request ID/metadata and server-side deduplication."
+      }
+    ]
+  },
+  {
+    "subject": "go",
+    "question": "What does defer do and when do deferred calls run?",
+    "hint": "Cleanup runs on function exit, in reverse registration order.",
+    "exercise": {
+      "language": "go",
+      "prompt": "Fill the keyword that schedules cleanup.",
+      "snippet": "f, err := os.Open(path)\nif err != nil { return err }\n___ f.Close()",
+      "answer": "defer",
+      "explanation": "defer schedules a call at function return; arguments are evaluated when registered."
+    },
+    "comparison": {
+      "left": {
+        "name": "defer",
+        "summary": "Scoped cleanup on return",
+        "when": "Close files or release locks",
+        "tradeoff": "Inside a long loop cleanup may be delayed"
+      },
+      "right": {
+        "name": "explicit close",
+        "summary": "Cleanup at selected point",
+        "when": "Close promptly within a loop",
+        "tradeoff": "Easy to miss error branches"
+      },
+      "scenario": "Open a resource for the duration of a small function.",
+      "answer": "Use defer after checking the open error."
+    },
+    "followUps": [
+      {
+        "question": "What order do multiple defers run in?",
+        "answer": "Last in, first out."
+      }
+    ]
+  },
+  {
+    "subject": "go",
+    "question": "Buffered vs unbuffered channels?",
+    "hint": "Does send require a receiver to be ready?",
+    "exercise": {
+      "language": "go",
+      "prompt": "Fill the capacity for a channel that can hold one value.",
+      "snippet": "ch := make(chan int, ___)\nch <- 42",
+      "answer": "1",
+      "explanation": "A capacity of one allows a single send before a receiver is ready."
+    },
+    "comparison": {
+      "left": {
+        "name": "Unbuffered channel",
+        "summary": "Rendezvous send/receive",
+        "when": "Synchronous handoff",
+        "tradeoff": "Sender waits for receiver"
+      },
+      "right": {
+        "name": "Buffered channel",
+        "summary": "Queue up to capacity",
+        "when": "Absorb short bursts",
+        "tradeoff": "Can hide backpressure until full"
+      },
+      "scenario": "A producer must wait until the consumer accepts each value.",
+      "answer": "Use an unbuffered channel and design cancellation."
+    },
+    "followUps": [
+      {
+        "question": "Who should close a channel?",
+        "answer": "Normally the sender/owner once no more values will be sent; never close while other senders may send."
+      }
+    ]
+  },
+  {
+    "subject": "python",
+    "question": "Why is a mutable default argument a bug?",
+    "hint": "Default argument expressions are evaluated once when defining the function.",
+    "exercise": {
+      "language": "python",
+      "prompt": "Predict the output from the second print.",
+      "snippet": "def append_item(item, values=[]):\n    values.append(item)\n    return values\n\nprint(append_item(1))\nprint(append_item(2))",
+      "answer": "[1, 2]",
+      "explanation": "The default list is allocated once at function definition, so both calls append to the same list. Use None and allocate a fresh list inside.",
+      "kind": "predict"
+    },
+    "comparison": {
+      "left": {
+        "name": "Mutable default",
+        "summary": "One persistent default object",
+        "when": "Intentional shared cache only with care",
+        "tradeoff": "Unintended cross-call state"
+      },
+      "right": {
+        "name": "None sentinel",
+        "summary": "Create a fresh value per call",
+        "when": "Optional mutable parameter",
+        "tradeoff": "Must distinguish omitted vs explicit None if meaningful"
+      },
+      "scenario": "Each caller should receive an independent list.",
+      "answer": "Use None and allocate inside the function."
+    },
+    "followUps": [
+      {
+        "question": "When are default expressions evaluated?",
+        "answer": "At function definition time, not on each invocation."
+      }
+    ]
+  },
+  {
+    "subject": "python",
+    "question": "What is a generator and how does yield work?",
+    "hint": "A generator suspends its execution and produces values lazily.",
+    "exercise": {
+      "language": "python",
+      "prompt": "Fill the keyword to emit one value and resume later.",
+      "snippet": "def squares(n):\n    for i in range(n):\n        ___ i * i",
+      "answer": "yield",
+      "explanation": "yield suspends the generator and returns one item per iteration."
+    },
+    "comparison": {
+      "left": {
+        "name": "List",
+        "summary": "Materialized sequence",
+        "when": "Repeated random access",
+        "tradeoff": "Memory grows with all items"
+      },
+      "right": {
+        "name": "Generator",
+        "summary": "Lazy iterator",
+        "when": "Large or streamed data",
+        "tradeoff": "Usually consumed once"
+      },
+      "scenario": "Process millions of records without storing them all.",
+      "answer": "Use a generator/iterator and consume incrementally."
+    },
+    "followUps": [
+      {
+        "question": "Can a generator be restarted after exhaustion?",
+        "answer": "No; create a new generator instance."
+      }
+    ]
+  },
+  {
+    "subject": "databases",
+    "question": "WHERE vs HAVING with GROUP BY?",
+    "hint": "Filter input rows before grouping; filter aggregate groups afterward.",
+    "exercise": {
+      "language": "sql",
+      "prompt": "Fill the clause that filters groups by aggregate count.",
+      "snippet": "SELECT team, COUNT(*)\nFROM employees\nGROUP BY team\n___ COUNT(*) > 5;",
+      "answer": "HAVING",
+      "explanation": "HAVING filters grouped results after aggregation."
+    },
+    "comparison": {
+      "left": {
+        "name": "WHERE",
+        "summary": "Filters source rows",
+        "when": "Restrict input before aggregation",
+        "tradeoff": "Cannot normally use aggregate expressions"
+      },
+      "right": {
+        "name": "HAVING",
+        "summary": "Filters groups",
+        "when": "Conditions on COUNT/SUM",
+        "tradeoff": "Runs logically after grouping"
+      },
+      "scenario": "Show teams with more than five active employees.",
+      "answer": "WHERE active = true before GROUP BY; HAVING COUNT(*) > 5 afterward."
+    },
+    "followUps": [
+      {
+        "question": "Can WHERE reduce work compared with HAVING?",
+        "answer": "Often yes, because it can filter early and may exploit indexes."
+      }
+    ]
+  },
+  {
+    "subject": "databases",
+    "question": "INNER JOIN vs LEFT JOIN vs FULL OUTER JOIN?",
+    "hint": "An outer join preserves unmatched rows from its chosen side.",
+    "exercise": {
+      "language": "sql",
+      "prompt": "Fill the join type to keep users with no orders.",
+      "snippet": "SELECT u.id, o.id\nFROM users u\n___ JOIN orders o ON o.user_id = u.id;",
+      "answer": "LEFT",
+      "explanation": "LEFT JOIN retains all left-side rows, with NULL values for unmatched right-side columns."
+    },
+    "comparison": {
+      "left": {
+        "name": "INNER JOIN",
+        "summary": "Returns matching pairs",
+        "when": "Only matched entities",
+        "tradeoff": "Drops unmatched rows"
+      },
+      "right": {
+        "name": "LEFT JOIN",
+        "summary": "Preserves rows from left side",
+        "when": "Optional relationships",
+        "tradeoff": "NULL handling and multiple matches"
+      },
+      "scenario": "List every customer including those without purchases.",
+      "answer": "Use LEFT JOIN, counting non-null order IDs if aggregating."
+    },
+    "followUps": [
+      {
+        "question": "Why might WHERE o.status = ... undo the outer join?",
+        "answer": "The filter rejects NULL-extended rows; put appropriate right-side match conditions in ON."
+      }
+    ]
+  },
+  {
+    "subject": "architecture",
+    "question": "What is dependency injection?",
+    "hint": "Dependencies are supplied instead of created or looked up internally.",
+    "exercise": {
+      "language": "dart",
+      "prompt": "Fill the constructor modifier to make the repository mandatory.",
+      "snippet": "class OrdersViewModel {\n  OrdersViewModel({___ this.repo});\n  final OrdersRepository repo;\n}",
+      "answer": "required",
+      "explanation": "Explicit required constructor injection makes dependencies visible and replaceable."
+    },
+    "comparison": {
+      "left": {
+        "name": "Constructor injection",
+        "summary": "Dependencies passed explicitly",
+        "when": "Business logic and testable units",
+        "tradeoff": "May expose large dependency lists"
+      },
+      "right": {
+        "name": "Service locator",
+        "summary": "Dependencies looked up globally",
+        "when": "Composition boundary or legacy wiring",
+        "tradeoff": "Hidden dependencies and runtime failures"
+      },
+      "scenario": "Unit-test a view model without real networking.",
+      "answer": "Inject a fake repository into its constructor."
+    },
+    "followUps": [
+      {
+        "question": "Where should concrete dependencies be assembled?",
+        "answer": "At a composition root or provider boundary rather than inside domain logic."
+      }
+    ]
+  },
+  {
+    "subject": "kubernetes",
+    "question": "Liveness vs readiness vs startup probes?",
+    "hint": "One says whether traffic should arrive; another says whether to restart.",
+    "exercise": {
+      "language": "yaml",
+      "prompt": "Fill the probe for deciding whether a Pod should receive traffic.",
+      "snippet": "___:\n  httpGet:\n    path: /ready\n    port: 8080",
+      "answer": "readinessProbe",
+      "explanation": "Readiness failure removes the Pod from eligible service endpoints; it does not restart the container."
+    },
+    "comparison": {
+      "left": {
+        "name": "Readiness",
+        "summary": "Accept traffic when ready",
+        "when": "Dependencies and warm-up",
+        "tradeoff": "Overly strict checks can remove healthy capacity"
+      },
+      "right": {
+        "name": "Liveness",
+        "summary": "Detect a stuck container",
+        "when": "Unrecoverable internal failure",
+        "tradeoff": "Bad checks can cause restart loops"
+      },
+      "scenario": "Database unavailable temporarily but the app can reconnect.",
+      "answer": "Readiness can reflect inability to serve; avoid restarting the app merely because the database is unavailable."
+    },
+    "followUps": [
+      {
+        "question": "What does startupProbe do?",
+        "answer": "It gives slow-starting apps time to initialize before liveness/readiness probes begin."
+      }
+    ]
+  },
+  {
+    "subject": "ai",
+    "question": "What is retrieval-augmented generation (RAG)?",
+    "hint": "Retrieve relevant source material before generation.",
+    "exercise": {
+      "language": "python",
+      "prompt": "Fill the method commonly used by an in-memory vector search abstraction to retrieve nearest matches (shown here as a function).",
+      "snippet": "def answer(query):\n    passages = ___(query, top_k=5)\n    return generate(query, passages)",
+      "answer": "retrieve",
+      "explanation": "Retrieval finds candidate evidence; generation uses evidence. This is illustrative pseudocode, not a specific library API."
+    },
+    "comparison": {
+      "left": {
+        "name": "RAG",
+        "summary": "Retrieve evidence at inference",
+        "when": "Changing private knowledge",
+        "tradeoff": "Retrieval quality and source trust"
+      },
+      "right": {
+        "name": "Fine-tuning",
+        "summary": "Adjust model parameters",
+        "when": "Stable behavior or style",
+        "tradeoff": "Training and maintenance, not reliable live factual updates"
+      },
+      "scenario": "Answers must reflect frequently updated company docs.",
+      "answer": "Prefer retrieval with provenance, access controls and evaluation."
+    },
+    "followUps": [
+      {
+        "question": "Does RAG eliminate hallucinations?",
+        "answer": "No. Retrieval may miss the evidence and the model can misinterpret it; verify citations and support."
+      }
+    ]
+  }
+]
